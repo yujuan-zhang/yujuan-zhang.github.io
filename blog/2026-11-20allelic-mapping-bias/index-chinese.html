@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="dcterms.date" content="2026-11-20" />
+  <title>等位基因失衡的 P 值再小，也可能只是比对偏差</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>body{font-family:system-ui,-apple-system,sans-serif;color:#243447;line-height:1.8;max-width:930px;margin:52px auto;padding:0 26px}h1{font-size:2.5rem;line-height:1.2;max-width:800px}h2{margin-top:2.5rem;color:#15354d}a{color:#087f83}img{width:100%;height:auto}pre{overflow:auto;padding:20px;background:#f1f5f9;border-radius:10px;font-size:14px;line-height:1.55}table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{padding:10px 14px;border-bottom:1px solid #d9e2eb;text-align:left}th{background:#eaf2f5}p:has(em){color:#61758a;font-size:.9rem}nav#TOC{background:#f5f8fc;border-radius:12px;padding:16px 25px;margin:25px 0}nav#TOC ul{list-style:none;padding-left:0}nav#TOC li{margin:2px 0}nav#TOC a{text-decoration:none;font-size:.9rem}.date{color:#61758a}@media(max-width:650px){body{margin-top:85px}h1{font-size:2rem}table{font-size:.8rem}td,th{padding:7px}}</style><style>.blog-language{position:fixed;right:24px;top:20px;z-index:1000;border:1px solid #087f8c;border-radius:7px;background:white;padding:7px 16px;text-decoration:none;color:#087f8c;box-shadow:0 2px 8px #0001}</style><script>document.addEventListener('DOMContentLoaded',function(){var zh=location.pathname.endsWith('index-chinese.html');var a=document.createElement('a');a.className='blog-language';a.href=zh?'index.html':'index-chinese.html';a.textContent=zh?'English':'Chinese';a.setAttribute('aria-label',zh?'Read in English':'阅读中文版');document.body.appendChild(a);});</script>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">等位基因失衡的 P 值再小，也可能只是比对偏差</h1>
+<p class="date">2026-11-20</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#一比对后的比例已经经过选择"
+id="toc-一比对后的比例已经经过选择">一、比对后的比例，已经经过选择</a></li>
+<li><a href="#二reads-更多可能只是让错误解释更有底气"
+id="toc-二reads-更多可能只是让错误解释更有底气">二、reads
+更多，可能只是让错误解释更有底气</a></li>
+<li><a href="#三为什么交换等位基因再比对是个有用检查"
+id="toc-三为什么交换等位基因再比对是个有用检查">三、为什么交换等位基因再比对，是个有用检查</a></li>
+<li><a href="#四个体化参考也不是自动保证"
+id="toc-四个体化参考也不是自动保证">四、个体化参考，也不是自动保证</a></li>
+<li><a href="#五比对校正只是推断的一部分"
+id="toc-五比对校正只是推断的一部分">五、比对校正，只是推断的一部分</a></li>
+</ul>
+</nav>
+<p>一个杂合位点，60% 的 ATAC 片段携带参考等位基因，二项检验的 P
+值很小。这是不是就证明了等位基因特异的可及性？</p>
+<p>它可以提供值得追查的候选。但检验看到的是处理后留下的片段，看不到丢掉的分子。<strong>两种等位基因的比对保留率不同，可以产生与真实生物学失衡一样的比例。</strong></p>
+<p>今天算清这个歧义，再看为什么加深测序不能自动消除它。</p>
+<h2 id="一比对后的比例已经经过选择">一、比对后的比例，已经经过选择</h2>
+<p>设输入分子中参考等位基因的真实比例为
+pi，两种等位基因通过比对和过滤的概率分别为
+q_ref、q_alt。那么在保留下来的分子里，参考比例为：</p>
+<pre class="text"><code>p_observed = pi × q_ref / [pi × q_ref + (1 − pi) × q_alt]</code></pre>
+<p>这是教学用的选择模型，没有模拟比对器，而是把多个处理步骤概括为两个保留概率。</p>
+<p>输入平衡时，pi = 0.5，若 q_ref = 0.9、q_alt = 0.6，观测比例就是
+0.6。另一种情境中，真实比例是 0.6、两者保留率相同，结果仍是
+0.6。仅凭最终等位基因计数，分不开这两种解释。</p>
+<h2 id="二reads-更多可能只是让错误解释更有底气">二、reads
+更多，可能只是让错误解释更有底气</h2>
+<p>构造三组都恰好有 60% 参考片段的数据，保留总量分别为
+150、1,500、15,000。这是固定的教学计数，不是随机抽样或真实实验。</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>observed_fraction <span class="ot">&lt;-</span> <span class="cf">function</span>(pi, q_ref, q_alt) {</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  pi <span class="sc">*</span> q_ref <span class="sc">/</span> (pi <span class="sc">*</span> q_ref <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">-</span> pi) <span class="sc">*</span> q_alt)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">observed_fraction</span>(<span class="fl">0.5</span>, <span class="fl">0.9</span>, <span class="fl">0.6</span>) <span class="co"># 0.6: balanced biology, biased retention</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">observed_fraction</span>(<span class="fl">0.6</span>, <span class="fl">1.0</span>, <span class="fl">1.0</span>) <span class="co"># 0.6: imbalanced biology, equal retention</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">150</span>, <span class="dv">1500</span>, <span class="dv">15000</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="fu">sapply</span>(n, <span class="cf">function</span>(total) <span class="fu">binom.test</span>(<span class="fl">0.6</span> <span class="sc">*</span> total, total, <span class="at">p =</span> <span class="fl">0.5</span>)<span class="sc">$</span>p.value)</span></code></pre></div>
+<p>保留比例的区间越来越窄，名义 P
+值越来越小。但两种计算都没有估计缺失的保留概率。</p>
+<figure>
+<img src="figures/bias.png" alt="固定偏差比例下的精度与显著性" />
+<figcaption aria-hidden="true">固定偏差比例下的精度与显著性</figcaption>
+</figure>
+<p><em>图 1：原创 base R 计算图。左侧为二项模型下保留比例的精确 95%
+置信区间，虚线是偏差情境里设定的真实输入比例；右侧显示偏离 0.5
+保留比例的名义证据。没有分析真实测序 reads。</em></p>
+<p>二项检验没有坏：在这个情境里，保留后的比例确实不等于
+0.5。问题是，没检查观测过程，就把这种差异解释成生物学不对称。</p>
+<p><a href="examples/bias_demo.R">已执行脚本</a>检查两种情境，保存<a
+href="examples/results.csv">计数、区间和 P 值</a>，并重新绘图。运行
+<code>Rscript examples/bias_demo.R</code> 即可，只需要 base R。</p>
+<h2
+id="三为什么交换等位基因再比对是个有用检查">三、为什么交换等位基因再比对，是个有用检查</h2>
+<p><a href="https://pubmed.ncbi.nlm.nih.gov/26366987/">WASP
+原始论文</a>处理了等位基因特异比对中的伪影。<a
+href="https://github.com/bmvdgeijn/WASP/blob/master/mapping/README.md">其比对流程</a>识别覆盖已知
+SNP 的 reads，替换成其他等位基因后重新比对，并移除不满足一致性检查的
+reads。</p>
+<p>这里问的是一个反事实问题：如果等位基因换了，这条 read
+还能留在同一位置吗？它比“原始比对的质量分数高不高”更具体。对当前序列的比对很有信心，不保证替换等位基因后仍然对称。</p>
+<p>这里是对流程的阅读，不是复现，也不是建议孤立运行某个脚本。双端处理、变异输入和过滤步骤，都要遵循实际实现的文档。</p>
+<h2 id="四个体化参考也不是自动保证">四、个体化参考，也不是自动保证</h2>
+<p>包含个体等位基因的参考可以减少某些错配，却不能证明不同序列具有相同的唯一可比对性。<a
+href="https://www.nature.com/articles/nmeth.3582">WASP
+研究</a>专门检验了个体化基因组方法的局限。换参考改变了观测过程，不代表从此不用检查它。</p>
+<p>真实分析中，先核对杂合基因型、参考版本、等位基因方向和样本身份。参考与替代是坐标约定，不是母源与父源。跨位点汇总到单倍型，需要一致的相位；某个位点标签翻转，就可能抹掉或制造区域模式。</p>
+<h2 id="五比对校正只是推断的一部分">五、比对校正，只是推断的一部分</h2>
+<p>即使检查了比对偏差，拷贝数改变区域的生物学零假设也未必是
+50:50。两种等位基因拷贝数不同，会改变期望分子贡献。PCR
+重复、碱基识别错误和归属不确定，也会影响有效计数。</p>
+<p>单细胞 ATAC
+每个细胞覆盖稀疏，很容易想把所有数据合起来。汇总可以帮助估计比例，但要保留供体与细胞状态。对于某个位点，杂合供体才提供相应的生物学信息；同一供体的几千个片段，不会变成几千个独立的人。</p>
+<p>我会保存过滤前后参考与替代片段数、基因型及相位置信度、比对移除摘要、拷贝数背景和检验位点范围。效应与不确定性应和多重检验校正结果一起看。只有先定义零假设和计数单位，小
+P 值才有明确含义。</p>
+<p><strong>范围说明：</strong> 来源核查日期为 2026 年 11 月 20
+日。只运行确定性的选择模型和精确二项检验，没有比对 BAM，没有执行
+WASP，也没有估计真实生物学等位基因效应。本文拆解选择偏差，不评测比对器，也不提供完整等位基因分析流程。</p>
+</body>
+</html>

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="dcterms.date" content="2026-11-06" />
+  <title>先别急着说转录因子被激活：chromVAR 用了什么背景？</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>body{font-family:system-ui,-apple-system,sans-serif;color:#243447;line-height:1.8;max-width:930px;margin:52px auto;padding:0 26px}h1{font-size:2.5rem;line-height:1.2;max-width:800px}h2{margin-top:2.5rem;color:#15354d}a{color:#087f83}img{width:100%;height:auto}pre{overflow:auto;padding:20px;background:#f1f5f9;border-radius:10px;font-size:14px;line-height:1.55}table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{padding:10px 14px;border-bottom:1px solid #d9e2eb;text-align:left}th{background:#eaf2f5}p:has(em){color:#61758a;font-size:.9rem}nav#TOC{background:#f5f8fc;border-radius:12px;padding:16px 25px;margin:25px 0}nav#TOC ul{list-style:none;padding-left:0}nav#TOC li{margin:2px 0}nav#TOC a{text-decoration:none;font-size:.9rem}.date{color:#61758a}@media(max-width:650px){body{margin-top:85px}h1{font-size:2rem}table{font-size:.8rem}td,th{padding:7px}}</style><style>.blog-language{position:fixed;right:24px;top:20px;z-index:1000;border:1px solid #087f8c;border-radius:7px;background:white;padding:7px 16px;text-decoration:none;color:#087f8c;box-shadow:0 2px 8px #0001}</style><script>document.addEventListener('DOMContentLoaded',function(){var zh=location.pathname.endsWith('index-chinese.html');var a=document.createElement('a');a.className='blog-language';a.href=zh?'index.html':'index-chinese.html';a.textContent=zh?'English':'Chinese';a.setAttribute('aria-label',zh?'Read in English':'阅读中文版');document.body.appendChild(a);});</script>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">先别急着说转录因子被激活：chromVAR 用了什么背景？</h1>
+<p class="date">2026-11-06</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#一先弄清楚比较的是什么"
+id="toc-一先弄清楚比较的是什么">一、先弄清楚比较的是什么</a></li>
+<li><a href="#二四个峰就能看出问题"
+id="toc-二四个峰就能看出问题">二、四个峰，就能看出问题</a></li>
+<li><a href="#三随机抽一些峰不一定就是好背景"
+id="toc-三随机抽一些峰不一定就是好背景">三、随机抽一些峰，不一定就是好背景</a></li>
+<li><a href="#四真正跑数据时我会留下什么"
+id="toc-四真正跑数据时我会留下什么">四、真正跑数据时，我会留下什么</a></li>
+<li><a href="#五motif-的名字不是蛋白测量结果"
+id="toc-五motif-的名字不是蛋白测量结果">五、motif
+的名字，不是蛋白测量结果</a></li>
+</ul>
+</nav>
+<p>某个 motif
+的分数在一群细胞里特别高，图也很漂亮。接下来很容易写成：“这个转录因子被激活了。”</p>
+<p>我会先往回看一步：这个分数用了什么背景峰？这个问题没那么吸引眼球，却常常决定后面的解释靠不靠谱。</p>
+<p>今天用四行矩阵拆开 <strong>chromVAR</strong>
+的一部分计算。这不是新方法发布：<a
+href="https://www.nature.com/articles/nmeth.4401">原始论文发表于 2017
+年</a>，通过汇总带有相同 motif
+或其他注释的峰，在稀疏可及性数据里提取变化，同时处理技术偏差。读新的单细胞图谱时，理解分数的参照仍然很有用。</p>
+<h2 id="一先弄清楚比较的是什么">一、先弄清楚比较的是什么</h2>
+<p>假设计数矩阵的行是峰，列是细胞。先算每个峰占整个数据集总计数的比例，再乘以某个细胞的总计数，就得到这个峰在该细胞中的期望计数。</p>
+<p>对一组含 motif 的峰，分别加总观测值与期望值，再计算：</p>
+<pre class="text"><code>原始偏差 =（观测值 − 期望值）/ 期望值</code></pre>
+<p><a
+href="https://github.com/GreenleafLab/chromVAR/blob/master/R/compute_deviations.R">作者的实现</a>还会减去背景偏差的均值，得到校正后的偏差；再除以背景偏差的标准差，得到偏差
+Z 分数。两者的单位不同，校正偏差 0.5 和 Z 分数 0.5 不是一回事。</p>
+<p>这里的期望来自汇总数据，不是一个未经处理的对照样本，也不是转录因子绝对结合量的预测。</p>
+<h2 id="二四个峰就能看出问题">二、四个峰，就能看出问题</h2>
+<p>下面的计数完全是为教学构造的，没有来自真实实验的条目。</p>
+<table>
+<thead>
+<tr>
+<th>峰</th>
+<th>本例中的角色</th>
+<th style="text-align: right;">细胞 1</th>
+<th style="text-align: right;">细胞 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>p1</td>
+<td>含目标 motif 的峰</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr>
+<td>p2</td>
+<td>假设可比的对照峰</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr>
+<td>p3</td>
+<td>另一种对照选择</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">40</td>
+</tr>
+<tr>
+<td>p4</td>
+<td>其他峰</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">40</td>
+</tr>
+<tr>
+<td>合计</td>
+<td></td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">100</td>
+</tr>
+</tbody>
+</table>
+<p>每个峰在全数据的 200 个计数里都占 50，因此两个细胞中的期望计数都是
+25。p1 的原始偏差分别是 <code>(40-25)/25 = 0.6</code> 和
+<code>(10-25)/25 = -0.6</code>。</p>
+<p>减去 p2 的偏差，两个结果都变成 0。如果换成 p3，差异反而加倍，变成 1.2
+和 -1.2。</p>
+<p>motif 峰的计数一个都没改。改的是我们拿什么来比较。</p>
+<figure>
+<img src="figures/deviations.png" alt="不同背景选择下的偏差" />
+<figcaption aria-hidden="true">不同背景选择下的偏差</figcaption>
+</figure>
+<p><em>图
+1：原创计算图，展示人工构造数据的精确结果。背景由手工指定，只演示计算逻辑，没有模拟
+chromVAR
+的背景抽样，也不能据此认定真实数据中的某种信号就是技术偏差。</em></p>
+<p>用代码算一遍：</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>counts <span class="op">=</span> [[<span class="dv">40</span>, <span class="dv">10</span>], [<span class="dv">40</span>, <span class="dv">10</span>], [<span class="dv">10</span>, <span class="dv">40</span>], [<span class="dv">10</span>, <span class="dv">40</span>]]</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>depth <span class="op">=</span> [<span class="bu">sum</span>(row[c] <span class="cf">for</span> row <span class="kw">in</span> counts) <span class="cf">for</span> c <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2</span>)]</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>expected <span class="op">=</span> [[<span class="bu">sum</span>(row) <span class="op">/</span> <span class="bu">sum</span>(depth) <span class="op">*</span> d <span class="cf">for</span> d <span class="kw">in</span> depth]</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> row <span class="kw">in</span> counts]</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>raw <span class="op">=</span> [[(o <span class="op">-</span> e) <span class="op">/</span> e <span class="cf">for</span> o, e <span class="kw">in</span> <span class="bu">zip</span>(row, exp)]</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>       <span class="cf">for</span> row, exp <span class="kw">in</span> <span class="bu">zip</span>(counts, expected)]</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>matched <span class="op">=</span> [raw[<span class="dv">0</span>][c] <span class="op">-</span> raw[<span class="dv">1</span>][c] <span class="cf">for</span> c <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2</span>)]</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>wrong <span class="op">=</span> [raw[<span class="dv">0</span>][c] <span class="op">-</span> raw[<span class="dv">2</span>][c] <span class="cf">for</span> c <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2</span>)]</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(raw[<span class="dv">0</span>], matched, wrong)</span></code></pre></div>
+<pre class="text"><code>[0.6, -0.6] [0.0, 0.0] [1.2, -1.2]</code></pre>
+<p><a href="examples/background_demo.py">完整脚本</a>会检查数字、保存 <a
+href="examples/results.json">JSON 结果</a>，并生成配套
+SVG。正文图由已执行的 <a href="examples/plot_deviations.R">base R
+脚本</a>生成。只用 Python 标准库，本文已经实际执行。</p>
+<p>只有一组对照，无法估计一个有用的背景标准差。因此这里算到校正偏差就停下。再报一个
+Z 分数，就超出了这个小例子提供的信息。</p>
+<h2
+id="三随机抽一些峰不一定就是好背景">三、随机抽一些峰，不一定就是好背景</h2>
+<p><a
+href="https://bioconductor.org/packages/release/bioc/vignettes/chromVAR/inst/doc/Introduction.html">官方教程</a>说明，背景峰会匹配
+<strong>GC 含量和平均可及性</strong>。可以用
+<code>getBackgroundPeaks()</code> 取得背景峰索引，再显式传给
+<code>computeDeviations()</code>。</p>
+<p>这种比较关心的是：相对于这些测量属性相近的峰，目标 motif
+所在的峰是否还有额外变化？如果改成从全体峰中均匀随机抽取，问题就变了。背景数量再多，也可能与目标峰系统性地不同。</p>
+<p>小例子还有一个不能略过的限制：p2 和 p3
+的平均计数相同，而且我们没有提供序列和 GC
+信息。因此，无法从这四行判断真实匹配程序会更倾向谁。“可比对照”是人为设定的情境，不是程序从数据里识别出的结论。匹配两个属性，也不保证所有变化来源都一样。</p>
+<p>校正后等于零，表示相对于这个参照没有额外偏差。它不等于区域关闭，更不等于转录因子不存在。</p>
+<h2 id="四真正跑数据时我会留下什么">四、真正跑数据时，我会留下什么</h2>
+<p>下面是<strong>没有实际执行的接入模板</strong>，函数接口已对照官方文档检查。它需要真实的过滤后计数、行顺序一致的
+motif 注释，以及匹配的基因组；本文不附带这些输入。</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Prerequisites: filtered peak-by-cell counts in a SummarizedExperiment,</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co"># genomic rowRanges and matching motif annotations in exactly the same order.</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># genome must be a BSgenome object matching the peak coordinate assembly.</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(chromVAR)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">20261106</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>counts_gc <span class="ot">&lt;-</span> <span class="fu">addGCBias</span>(counts_filtered, <span class="at">genome =</span> genome)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>bg <span class="ot">&lt;-</span> <span class="fu">getBackgroundPeaks</span>(counts_gc)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>dev <span class="ot">&lt;-</span> <span class="fu">computeDeviations</span>(counts_gc, <span class="at">annotations =</span> motif_ix,</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>                         <span class="at">background_peaks =</span> bg)</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>corrected <span class="ot">&lt;-</span> <span class="fu">deviations</span>(dev)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">deviationScores</span>(dev)</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(<span class="fu">list</span>(<span class="at">background =</span> bg, <span class="at">deviations =</span> dev), <span class="st">&quot;chromvar-results.rds&quot;</span>)</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span></code></pre></div>
+<p>除了保存
+RDS，我还会保存峰坐标和顺序。背景索引记的是行号：换了峰的排列，行号就指向了别处。设置随机种子，不能修好基因组版本不匹配，也不能修好错位的注释。</p>
+<p>比较分数前，先检查三件事：</p>
+<ul>
+<li><strong>身份是否一致：</strong> 计数矩阵、基因组坐标和 motif
+注释，是不是同一批峰、同一种排列？</li>
+<li><strong>参照是否一致：</strong>
+待比较的细胞，是否使用同一套峰集合和背景生成过程？</li>
+<li><strong>结果是否稳定：</strong>
+分别看不同生物学样本，并适当改变过滤条件或背景抽样，主要模式还在不在？</li>
+</ul>
+<p>每个样本单独运行，汇总期望和抽到的背景都可能改变。把这些 Z
+分数放到同一张图上，不会自动让它们的参照变得相同。解释跨样本差异之前，应先把分析设计交代清楚。</p>
+<h2 id="五motif-的名字不是蛋白测量结果">五、motif
+的名字，不是蛋白测量结果</h2>
+<p>motif 是 DNA
+上的一类序列模式。不同转录因子可能识别相近的模式。如果两个因子在注释矩阵中的
+motif 命中列完全相同，依赖这些列的可及性计算就没有信息把它们区分开。</p>
+<p>这件事不需要换一个更大的模型才能理解。可以加入
+RNA、蛋白测量或靶向占据实验寻找额外证据，但这些测量回答的问题不同，要分别说明。</p>
+<p>写图注时，我会先写“含 motif X 的峰具有更高的 chromVAR 偏差 Z
+分数”。要进一步说某个具体蛋白被激活，还需要另一块证据。</p>
+<p><strong>范围与运行说明：</strong>
+本例是确定性的教学数据，不是性能评测，也不是 chromVAR 的完整复刻。Python
+计算、base R 绘图和 SVG 生成已经运行；R
+模板和原始测序分析没有运行。来源核查日期为 2026 年 11 月 6
+日。在本文目录执行 <code>python3 examples/background_demo.py</code>
+可以重算。</p>
+</body>
+</html>

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh" xml:lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="dcterms.date" content="2026-10-19" />
+  <title>两个峰重叠，就证明两种修饰共存吗？读 2026 年 CoCUT&amp;Tag</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>body{font-family:system-ui,-apple-system,sans-serif;color:#243447;line-height:1.8;max-width:930px;margin:52px auto;padding:0 26px}h1{font-size:2.5rem;line-height:1.2;max-width:800px}h2{margin-top:2.5rem;color:#15354d}a{color:#087f83}img{width:100%;height:auto}pre{overflow:auto;padding:20px;background:#f1f5f9;border-radius:10px;font-size:14px;line-height:1.55}table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{padding:10px 14px;border-bottom:1px solid #d9e2eb;text-align:left}th{background:#eaf2f5}p:has(em){color:#61758a;font-size:.9rem}nav#TOC{background:#f5f8fc;border-radius:12px;padding:16px 25px;margin:25px 0}nav#TOC ul{list-style:none;padding-left:0}nav#TOC li{margin:2px 0}nav#TOC a{text-decoration:none;font-size:.9rem}.date{color:#61758a}@media(max-width:650px){body{margin-top:85px}h1{font-size:2rem}table{font-size:.8rem}td,th{padding:7px}}</style><style>.ml-language{position:fixed;right:24px;top:20px;z-index:1000;border:1px solid #087e8b;border-radius:7px;background:white;padding:7px 16px;text-decoration:none;color:#087e8b;box-shadow:0 2px 8px #0001}</style><script>document.addEventListener('DOMContentLoaded',function(){var zh=/index-chinese\.html$/.test(location.pathname);var a=document.createElement('a');a.className='ml-language';a.href=zh?'index.html':'index-chinese.html';a.textContent=zh?'English':'Chinese';a.setAttribute('aria-label',zh?'Read in English':'阅读中文版');document.body.appendChild(a);});</script>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">两个峰重叠，就证明两种修饰共存吗？读 2026 年
+CoCUT&amp;Tag</h1>
+<p class="date">2026-10-19</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#一cocuttag-有意思的地方在哪里"
+id="toc-一cocuttag-有意思的地方在哪里">一、CoCUT&amp;Tag
+有意思的地方在哪里</a></li>
+<li><a href="#二三个数据集能画出一样的汇总信号"
+id="toc-二三个数据集能画出一样的汇总信号">二、三个数据集，能画出一样的汇总信号</a></li>
+<li><a href="#三同一个细胞也未必是同一条分子"
+id="toc-三同一个细胞也未必是同一条分子">三、同一个细胞，也未必是同一条分子</a></li>
+<li><a href="#四建矩阵之前我会先问这几个问题"
+id="toc-四建矩阵之前我会先问这几个问题">四、建矩阵之前，我会先问这几个问题</a></li>
+<li><a href="#五真实数据里的零比示意图麻烦"
+id="toc-五真实数据里的零比示意图麻烦">五、真实数据里的零，比示意图麻烦</a></li>
+</ul>
+</nav>
+<p>两条基因组浏览器轨道叠得很漂亮：一条是 H3K4 甲基化，另一条是
+H3K27me3。接下来很容易写出一句：“这个启动子同时带有两种修饰。”</p>
+<p>先停一下。<strong>同时出现在哪个细胞里，又出现在哪条 DNA
+分子上？</strong>
+浏览器把数据汇总之后，恰好藏起了回答这两个问题需要的信息。</p>
+<p>今天借一项 2026 年的新方法，拆开这个问题，再用几行代码算一遍。</p>
+<h2 id="一cocuttag-有意思的地方在哪里">一、CoCUT&amp;Tag
+有意思的地方在哪里</h2>
+<p>2026 年 4 月 29 日发布的 <a
+href="https://www.biorxiv.org/content/10.64898/2026.04.27.721191v1">CoCUT&amp;Tag
+预印本</a>，利用合成抗原肽重复序列和纳米抗体辅助靶向
+Tn5，在单细胞中测量同一条 DNA
+分子上两种染色质特征的关联。这里讨论的是预印本版本，不能把它直接当作已经同行评议的性能标准。</p>
+<p>吸引我的，是它试图保留分子之间的联系。两种修饰各自测到了，和两种修饰被连在一起测到了，回答的问题确实不同。以后读多标记表观组文章，值得先看清这一点。</p>
+<p>作者提供了<a
+href="https://zenodo.org/records/19827669">分析代码归档</a>。归档方便固定代码版本，但并不等于输入文件和运行环境已经齐全。本文没有重跑作者的测序分析。</p>
+<h2
+id="二三个数据集能画出一样的汇总信号">二、三个数据集，能画出一样的汇总信号</h2>
+<p>假设只看一个基因组区域，有 A、B 两种泛指的标记，以及 100
+个细胞。先做一个理想化假设：每个细胞有没有标记，我们都知道得很准确。</p>
+<figure>
+<img src="figures/populations.svg" alt="三组人工构造的细胞" />
+<figcaption aria-hidden="true">三组人工构造的细胞</figcaption>
+</figure>
+<p><em>图
+1：原创教学示意。每个方块代表一个人工构造的细胞，颜色表示两种标记的有无，不代表
+reads 数。不是论文实测结果。</em></p>
+<p>第一组，50 个细胞同时有 A 和 B，另外 50 个都没有。第三组，50 个只有
+A，另外 50 个只有 B。中间一组，四种状态各占 25 个。</p>
+<p>三组里，有 A 的细胞都占一半，有 B
+的也都占一半。如果再假设阳性细胞贡献的信号相同，那么汇总后的两条轨道总量一样。但真正双阳性的细胞比例，分别是
+50%、25% 和 0。</p>
+<p>算一下就很直观：</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>populations <span class="op">=</span> {</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;together&quot;</span>: [(<span class="dv">1</span>, <span class="dv">1</span>)] <span class="op">*</span> <span class="dv">50</span> <span class="op">+</span> [(<span class="dv">0</span>, <span class="dv">0</span>)] <span class="op">*</span> <span class="dv">50</span>,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;independent&quot;</span>: [(<span class="dv">1</span>, <span class="dv">1</span>), (<span class="dv">1</span>, <span class="dv">0</span>), (<span class="dv">0</span>, <span class="dv">1</span>), (<span class="dv">0</span>, <span class="dv">0</span>)] <span class="op">*</span> <span class="dv">25</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;apart&quot;</span>: [(<span class="dv">1</span>, <span class="dv">0</span>)] <span class="op">*</span> <span class="dv">50</span> <span class="op">+</span> [(<span class="dv">0</span>, <span class="dv">1</span>)] <span class="op">*</span> <span class="dv">50</span>,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, cells <span class="kw">in</span> populations.items():</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">len</span>(cells)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    a <span class="op">=</span> <span class="bu">sum</span>(x <span class="cf">for</span> x, y <span class="kw">in</span> cells) <span class="op">/</span> n</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> <span class="bu">sum</span>(y <span class="cf">for</span> x, y <span class="kw">in</span> cells) <span class="op">/</span> n</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    joint <span class="op">=</span> <span class="bu">sum</span>(x <span class="op">*</span> y <span class="cf">for</span> x, y <span class="kw">in</span> cells) <span class="op">/</span> n</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(name, a, b, joint)</span></code></pre></div>
+<pre class="text"><code>together    0.5 0.5 0.50
+independent 0.5 0.5 0.25
+apart       0.5 0.5 0.00</code></pre>
+<p><a href="examples/cooccurrence_demo.py">完整脚本</a>会保存<a
+href="examples/results.json">结果文件</a>，并用断言检查计算。只需要
+Python 标准库，本文已经实际运行。</p>
+<p>这还给出一个范围：当 P(A) 和 P(B) 都是 0.5
+时，两者同时出现的概率可以从 0 到 0.5。直接把两个 0.5
+相乘，得到的是“彼此独立”这个特定假设下的
+0.25；数据本身并没有替我们证明独立。</p>
+<h2
+id="三同一个细胞也未必是同一条分子">三、同一个细胞，也未必是同一条分子</h2>
+<p>如果一种技术给两种信号标上了经过验证的同一细胞身份，确实可以排除“两种信号始终来自不同细胞”这种简单解释。</p>
+<p>但一个细胞里有很多 DNA
+分子，同一区域也可能来自不同等位基因。细胞身份相同，还不能把两个信号连到同一条分子上。</p>
+<figure>
+<img src="figures/evidence.svg" alt="区域、细胞和片段三个层次" />
+<figcaption aria-hidden="true">区域、细胞和片段三个层次</figcaption>
+</figure>
+<p><em>图
+2：原创概念图，说明三个不同层次的关联，不代表不同技术的定量性能排名。</em></p>
+<p>保留片段关联的测量，进一步缩小了问题范围。不过，具体能说到多细，仍然取决于片段长度和实验设计。“同一条回收的
+DNA
+片段”不能顺手写成“同一条组蛋白尾部”，更不能直接变成“发生物理相互作用”或“导致基因激活”。</p>
+<p>因此，画热图时最好明确每个数到底是什么：重叠区域数、双阳性细胞数，还是被判定为关联的片段数。统一叫“共占据评分”，反而把关键区别藏起来了。</p>
+<h2
+id="四建矩阵之前我会先问这几个问题">四、建矩阵之前，我会先问这几个问题</h2>
+<p>第一次尝试重分析，我会先选一个实验，暂时保留片段层面的信息，弄清楚它们的含义：</p>
+<ul>
+<li>标记身份怎么编码？什么样的观测才算关联证据？</li>
+<li>不同文库会不会重复使用同一细胞条形码？连接数据时有没有带上文库身份？</li>
+<li>去重复和比对过滤，会不会丢掉后面分析需要的关联信息？</li>
+<li>哪些对照用来估计背景、标记误分配和双细胞？</li>
+<li>做完这些筛选，每种标记还剩多少可用覆盖？</li>
+</ul>
+<p>这些是建议检查的问题，并不是说作者某个输出文件已经全部回答了它们。</p>
+<p>一个很容易发生的错误，是把两个标记矩阵合并，看到细胞名字相同，就认为获得了分子层面的关联。合并操作建立的是行与行之间的对应，无法找回预处理阶段已经丢掉的物理联系。</p>
+<h2
+id="五真实数据里的零比示意图麻烦">五、真实数据里的零，比示意图麻烦</h2>
+<p>上面的例子假设检测完全准确。单细胞数据没有这么省心。一个零，既可能代表该区域没有这种修饰，也可能只是实验没有捕获到。</p>
+<p>再设一个简单模型：真正双阳性的细胞中，A 和 B 各有 0.4
+的概率被检测到，而且检测过程彼此独立。那么能被观察为双阳性的比例只有
+0.16。看到重叠少，不一定就是生物学上的互斥。如果捕获过程相关，这个计算也会改变。</p>
+<p>所以比较两类细胞时，我会先看可用覆盖是否接近，再做控制深度的下采样，并分别检查不同供体。下采样能帮助判断深度的影响，但不能修好抗体特异性，也不能把所有零变成可靠的阴性。</p>
+<p>下一张想看的图，是按生物学重复分开的“覆盖量与关联信号”关系图。先看哪里开始缺少证据，再讨论复杂的调控故事，解释会踏实得多。</p>
+<p><strong>运行说明：</strong>
+本文的二元数据和两幅图均为原创教学材料。Python
+示例已经执行；没有下载原始测序数据，也没有复现 CoCUT&amp;Tag
+的实验结论。在本文目录运行
+<code>python3 examples/cooccurrence_demo.py</code> 即可重算。</p>
+</body>
+</html>

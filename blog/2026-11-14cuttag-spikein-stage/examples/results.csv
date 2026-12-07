@@ -1,0 +1,4 @@
+"sample","target","host","standard","cpm","target_per_standard","cpm_fold","standard_fold"
+"A_reference",100,10000,100,10000,1,1,1
+"B_stable_standard",50,5000,100,10000,0.5,1,0.5
+"B_half_standard",50,5000,50,10000,1,1,1

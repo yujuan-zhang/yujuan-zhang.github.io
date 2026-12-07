@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="dcterms.date" content="2026-11-16" />
+  <title>都是甲基化 60%，DNA 修饰状态可能完全不同</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>body{font-family:system-ui,-apple-system,sans-serif;color:#243447;line-height:1.8;max-width:930px;margin:52px auto;padding:0 26px}h1{font-size:2.5rem;line-height:1.2;max-width:800px}h2{margin-top:2.5rem;color:#15354d}a{color:#087f83}img{width:100%;height:auto}pre{overflow:auto;padding:20px;background:#f1f5f9;border-radius:10px;font-size:14px;line-height:1.55}table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{padding:10px 14px;border-bottom:1px solid #d9e2eb;text-align:left}th{background:#eaf2f5}p:has(em){color:#61758a;font-size:.9rem}nav#TOC{background:#f5f8fc;border-radius:12px;padding:16px 25px;margin:25px 0}nav#TOC ul{list-style:none;padding-left:0}nav#TOC li{margin:2px 0}nav#TOC a{text-decoration:none;font-size:.9rem}.date{color:#61758a}@media(max-width:650px){body{margin-top:85px}h1{font-size:2rem}table{font-size:.8rem}td,th{padding:7px}}</style><style>.blog-language{position:fixed;right:24px;top:20px;z-index:1000;border:1px solid #087f8c;border-radius:7px;background:white;padding:7px 16px;text-decoration:none;color:#087f8c;box-shadow:0 2px 8px #0001}</style><script>document.addEventListener('DOMContentLoaded',function(){var zh=location.pathname.endsWith('index-chinese.html');var a=document.createElement('a');a.className='blog-language';a.href=zh?'index.html':'index-chinese.html';a.textContent=zh?'English':'Chinese';a.setAttribute('aria-label',zh?'Read in English':'阅读中文版');document.body.appendChild(a);});</script>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">都是甲基化 60%，DNA 修饰状态可能完全不同</h1>
+<p class="date">2026-11-16</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#一先看化学含义再看百分比那一列"
+id="toc-一先看化学含义再看百分比那一列">一、先看化学含义，再看百分比那一列</a></li>
+<li><a href="#二总量相同可以藏着状态变化"
+id="toc-二总量相同可以藏着状态变化">二、总量相同，可以藏着状态变化</a></li>
+<li><a href="#三模型必须真的区分了所需状态"
+id="toc-三模型必须真的区分了所需状态">三、模型必须真的区分了所需状态</a></li>
+<li><a href="#四过滤改变了百分比背后的群体"
+id="toc-四过滤改变了百分比背后的群体">四、过滤改变了百分比背后的群体</a></li>
+<li><a href="#五检验差异之前我会保留什么"
+id="toc-五检验差异之前我会保留什么">五、检验差异之前，我会保留什么</a></li>
+</ul>
+</nav>
+<p>两个样本都显示“甲基化 60%”，是不是说明 DNA 修饰状态没变？</p>
+<p>只有分子、分母和实验含义一致，才有资格这样比较。今天把
+<strong>5mC、5hmC，以及哪些调用被保留</strong>分开看。这在比较亚硫酸氢盐测序与现代纳米孔修饰调用时尤其重要。</p>
+<h2
+id="一先看化学含义再看百分比那一列">一、先看化学含义，再看百分比那一列</h2>
+<p><a href="https://pubmed.ncbi.nlm.nih.gov/24008380/">Booth 等人的 oxBS
+实验方案</a>说明，常规亚硫酸氢盐测序会把 5mC 和 5hmC 都读成
+C；氧化亚硫酸氢盐测序改变这种读出，结合常规实验，可以区分两类修饰。</p>
+<p>在理想转化模型下，常规实验中受保护的 C 比例反映的是 5mC 加
+5hmC，不能直接改名为“只有 5mC
+的比例”。真实转化效率和其他实验偏差，还需要各自的对照。</p>
+<p>这是测量对象的区别，不是在宣布某种技术永远更好。</p>
+<h2 id="二总量相同可以藏着状态变化">二、总量相同，可以藏着状态变化</h2>
+<p>在同一个假想胞嘧啶位置，为两个样本各构造 100 次有效调用。A 有 50 个
+5mC、10 个 5hmC、40 个未修饰 C；B 分别有 20、40、40 个。</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">sample =</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>),</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>                <span class="at">m =</span> <span class="fu">c</span>(<span class="dv">50</span>, <span class="dv">20</span>), <span class="at">h =</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">40</span>), <span class="at">canonical =</span> <span class="fu">c</span>(<span class="dv">40</span>, <span class="dv">40</span>))</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>valid <span class="ot">&lt;-</span> d<span class="sc">$</span>m <span class="sc">+</span> d<span class="sc">$</span>h <span class="sc">+</span> d<span class="sc">$</span>canonical</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>combined <span class="ot">&lt;-</span> (d<span class="sc">$</span>m <span class="sc">+</span> d<span class="sc">$</span>h) <span class="sc">/</span> d<span class="sc">$</span>valid  <span class="co"># 0.6, 0.6</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>m_fraction <span class="ot">&lt;-</span> d<span class="sc">$</span>m <span class="sc">/</span> d<span class="sc">$</span>valid       <span class="co"># 0.5, 0.2</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>h_fraction <span class="ot">&lt;-</span> d<span class="sc">$</span>h <span class="sc">/</span> d<span class="sc">$</span>valid       <span class="co"># 0.1, 0.4</span></span></code></pre></div>
+<p>合并比例都是 60%。但 5mC 从 50% 降到 20%，5hmC 从 10% 升到 40%。</p>
+<figure>
+<img src="figures/states.png" alt="人工构造的修饰状态组成" />
+<figcaption aria-hidden="true">人工构造的修饰状态组成</figcaption>
+</figure>
+<p><em>图 1：原创 base R
+计算图，采用确定性的教学计数。不是实测分子，也没有模拟任何一种测序化学过程。合并比例相同，不能证明化学状态稳定。</em></p>
+<p>这张表同样不能证明具体分子从 5mC 转成了
+5hmC。它只规定了群体组成；追踪化学变化路径，还需要额外证据。</p>
+<p><a href="examples/states_demo.R">已执行脚本</a>会检查比例，保存<a
+href="examples/results.csv">结果表</a>，并重新绘图。在本文目录运行
+<code>Rscript examples/states_demo.R</code> 即可，只需要 base R。</p>
+<h2
+id="三模型必须真的区分了所需状态">三、模型必须真的区分了所需状态</h2>
+<p><a
+href="https://software-docs.nanoporetech.com/dorado/latest/basecaller/mods/">Dorado
+官方文档</a>区分了不同修饰模型和序列背景。文件里有“修饰
+C”一列，不代表它就单独测出了 5hmC。应记录实际使用的
+basecaller、修饰模型、兼容化学版本和序列背景。</p>
+<p><a
+href="https://software-docs.nanoporetech.com/modkit/intro_pileup.html">Modkit
+pileup
+文档</a>也区分了选择输出哪些修饰记录，与合并修饰。这是不同操作：只导出
+5mC 记录，在概念上不等于把 5mC 与 5hmC 合成一个比例。</p>
+<p>比较表格前，先确认状态与链方向是否保留，再查对应软件版本的有效覆盖定义。总比对深度和有效修饰调用覆盖，不应悄悄共用一个名字。</p>
+<h2
+id="四过滤改变了百分比背后的群体">四、过滤改变了百分比背后的群体</h2>
+<p>回到样本 A。假设某个置信度过滤去掉 20 个 5mC 和 5 个 5hmC
+调用，保留所有未修饰调用，剩下的计数就是 30、5、40。</p>
+<p>合并比例变成
+<code>35/75 = 46.7%</code>。底层样本组成没有改变，改变的是选中的调用集合。这里故意设定了选择过程，不是在预测真实模型怎样过滤各类状态。</p>
+<p><a
+href="https://software-docs.nanoporetech.com/modkit/faq.html">Modkit
+FAQ</a>说明，低置信度的位点级修饰调用可能进入失败计数，而不是有效计数；文档还介绍了自动估计概率阈值的机制。因此，阈值和失败计数应该和比例一起保存。</p>
+<p>模型对单个分子调用的置信度，也不是群体中某种修饰的比例。平均概率与统计过滤后分类调用，是两种不同估计方式；替换时必须交代清楚。</p>
+<h2 id="五检验差异之前我会保留什么">五、检验差异之前，我会保留什么</h2>
+<p>对每个位点、每个生物学样本，保留各状态计数、有效覆盖、排除调用摘要、链处理方式、参考坐标和模型版本。比较同一套位点与序列背景，不要直接平均覆盖范围不同的两个文件。</p>
+<p>两个实验都报 60%，可能一个来自 10 个调用中的 6 个，另一个来自 1,000
+个中的 600 个。点估计相同，采样精度不同。reads
+再多，也不会自动增加独立生物学样本。</p>
+<p>跨技术比较时，先确定共同目标：只看 5mC、只看
+5hmC，还是在特定假设下看合并的受保护
+C。再问每种技术是否真的估计了这个量。列名相同，还远远不够。</p>
+<p><strong>范围说明：</strong> 来源核查日期为当地时间 2026 年 11 月 16
+日。仅运行人工数据的 R 计算与绘图，没有处理亚硫酸氢盐或纳米孔
+reads。本文不评测修饰调用器，也不验证某个模型的准确率。</p>
+</body>
+</html>
