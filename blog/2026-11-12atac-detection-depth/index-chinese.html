@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="dcterms.date" content="2026-11-12" />
+  <title>总量标准化了，检出却没有：scATAC-seq 的深度问题</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>body{font-family:system-ui,-apple-system,sans-serif;color:#243447;line-height:1.8;max-width:930px;margin:52px auto;padding:0 26px}h1{font-size:2.5rem;line-height:1.2;max-width:800px}h2{margin-top:2.5rem;color:#15354d}a{color:#087f83}img{width:100%;height:auto}pre{overflow:auto;padding:20px;background:#f1f5f9;border-radius:10px;font-size:14px;line-height:1.55}table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{padding:10px 14px;border-bottom:1px solid #d9e2eb;text-align:left}th{background:#eaf2f5}p:has(em){color:#61758a;font-size:.9rem}nav#TOC{background:#f5f8fc;border-radius:12px;padding:16px 25px;margin:25px 0}nav#TOC ul{list-style:none;padding-left:0}nav#TOC li{margin:2px 0}nav#TOC a{text-decoration:none;font-size:.9rem}.date{color:#61758a}@media(max-width:650px){body{margin-top:85px}h1{font-size:2rem}table{font-size:.8rem}td,th{padding:7px}}</style><style>.blog-language{position:fixed;right:24px;top:20px;z-index:1000;border:1px solid #087f8c;border-radius:7px;background:white;padding:7px 16px;text-decoration:none;color:#087f8c;box-shadow:0 2px 8px #0001}</style><script>document.addEventListener('DOMContentLoaded',function(){var zh=location.pathname.endsWith('index-chinese.html');var a=document.createElement('a');a.className='blog-language';a.href=zh?'index.html':'index-chinese.html';a.textContent=zh?'English':'Chinese';a.setAttribute('aria-label',zh?'Read in English':'阅读中文版');document.body.appendChild(a);});</script>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">总量标准化了，检出却没有：scATAC-seq 的深度问题</h1>
+<p class="date">2026-11-12</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#一先回到标准化之前"
+id="toc-一先回到标准化之前">一、先回到标准化之前</a></li>
+<li><a href="#二十倍的计数速率变成不断变化的检出比"
+id="toc-二十倍的计数速率变成不断变化的检出比">二、十倍的计数速率，变成不断变化的检出比</a></li>
+<li><a href="#三为什么缩放每一列解决不了这个变化"
+id="toc-三为什么缩放每一列解决不了这个变化">三、为什么缩放每一列，解决不了这个变化</a></li>
+<li><a href="#四tf-idf-是具体变换不是一句效果保证"
+id="toc-四tf-idf-是具体变换不是一句效果保证">四、TF-IDF
+是具体变换，不是一句效果保证</a></li>
+<li><a href="#五删掉分量之前我会先看什么"
+id="toc-五删掉分量之前我会先看什么">五、删掉分量之前，我会先看什么</a></li>
+</ul>
+</nav>
+<p>“明明已经标准化了，为什么测序深度还会出现在降维结果里？”</p>
+<p>在 scATAC-seq
+中，把一列数缩放到同一个总量，和让所有细胞检测到同样的信息，是两件事。零乘上一个系数，还是零。如果先把计数变成
+0/1，还会多丢一层信息：检测到十个片段和一个片段，都只记成一。</p>
+<p>今天用一个简单模型把这个过程拆开。先不找真实数据，也不让聚类算法替我们解释发生了什么。</p>
+<h2 id="一先回到标准化之前">一、先回到标准化之前</h2>
+<p>假设两个峰的潜在采样速率相差十倍，而且随着采样增加，这两个速率保持不变。为了把计算讲清楚，暂时设：</p>
+<pre class="text"><code>峰 i 的观测计数 ~ Poisson(d × rate_i)</code></pre>
+<p>d 表示相对采样量，不是经过校准的测序 reads 数。rate
+概括这个假想观测过程的速率。这里没有模拟有限分子复杂度、等位基因、PCR
+等实验细节，因此只是教学模型，不是对真实 scATAC 文库拟合的结论。</p>
+<p>一个峰至少被观测到一次的概率是：</p>
+<pre class="text"><code>P(计数 &gt; 0) = 1 − exp(−d × rate_i)</code></pre>
+<p>这条关系会弯曲。一个已经接近一的概率，不可能随着采样量翻倍而继续翻倍。</p>
+<h2
+id="二十倍的计数速率变成不断变化的检出比">二、十倍的计数速率，变成不断变化的检出比</h2>
+<p>设低速率峰为 0.01，高速率峰为 0.1：</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">10</span>, <span class="dv">100</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>p_rare <span class="ot">&lt;-</span> <span class="sc">-</span><span class="fu">expm1</span>(<span class="sc">-</span>d <span class="sc">*</span> <span class="fl">0.01</span>)   <span class="co"># 1 - exp(-d * 0.01)</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>p_common <span class="ot">&lt;-</span> <span class="sc">-</span><span class="fu">expm1</span>(<span class="sc">-</span>d <span class="sc">*</span> <span class="fl">0.1</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(d, p_rare, p_common, <span class="at">ratio =</span> p_common <span class="sc">/</span> p_rare)</span></code></pre></div>
+<p>两者的计数速率比始终是十。但在采样量为 1、10、100
+时，非零概率的比值约为 <strong>9.56、6.64、1.58</strong>。</p>
+<figure>
+<img src="figures/detection.png" alt="固定速率下的检出概率曲线" />
+<figcaption aria-hidden="true">固定速率下的检出概率曲线</figcaption>
+</figure>
+<p><em>图 1：原创 base R 计算图，展示指定 Poisson
+教学模型的精确概率。不是模拟得到的测序观测，也不是实测结果。两种峰的潜在速率从头到尾都没有改变。</em></p>
+<p>采样少的时候，两种概率都近似等于采样量乘以速率。采样多起来，高速率峰先接近必然检出；最终两者都接近一，二元检出概率的比值也就接近一。</p>
+<p><a href="examples/detection_demo.R">已运行的 R
+脚本</a>会检查计算，保存<a
+href="examples/results.csv">三个采样点的结果</a>和<a
+href="examples/detection_curve.csv">完整曲线</a>，并重新绘图。在本文目录执行
+<code>Rscript examples/detection_demo.R</code> 即可，只需要 base R。</p>
+<h2
+id="三为什么缩放每一列解决不了这个变化">三、为什么缩放每一列，解决不了这个变化</h2>
+<p>考虑一个二元的峰—细胞矩阵。把每列非零值都除以该细胞检出的峰数，可以让列和变成一。但它找不回漏检的低速率峰，也恢复不了被压成一个一的原始计数。</p>
+<p>对某个实际观测列，如果两个峰都被检出，列缩放会给它们乘上同一个系数，列内比值不会改变。而在上面的总体模型中，两个二元条目的期望比会随采样变化。只靠一个共同缩放系数，不能从这些条目重建原来的速率比。</p>
+<p>这里还需要分清：检出概率的比，不等于随机标准化结果之比的期望。我们计算的是前者。要说明的是，检出过程已经在标准化之前改变了特征权重，而不是声称推导出了所有算法的期望输出。</p>
+<p>二值化仍然可能有用。这个计算揭示的是取舍，并不能证明保留计数总是更好。计数本身也会受偏差和饱和影响。</p>
+<h2 id="四tf-idf-是具体变换不是一句效果保证">四、TF-IDF
+是具体变换，不是一句效果保证</h2>
+<p><a href="https://stuartlab.org/signac/reference/runtfidf">Signac 的
+<code>RunTFIDF</code> 文档</a>列出了四种实现及缩放参数。TF、IDF
+和对数放在哪里，并不完全相同。记录方法、参数和输入是否二值化，比只写“使用
+TF-IDF”更有用。</p>
+<p><a
+href="https://stuartlab.org/pdf/Single-cell%20chromatin%20state%20analysis%20with%20Signac.pdf">Signac
+原始论文</a>介绍了 TF-IDF 后接 SVD，并指出第一 LSI
+分量通常捕获深度。这种经验观察值得用来设计检查，但不是数学保证：不能据此认定第一分量永远应该删除，也不能认定后面的分量都没有深度影响。</p>
+<p>本文的 Poisson 例子没有实现 TF-IDF 或
+LSI，只拆出了一种机制，说明标准化后的表示为什么仍可能携带采样信息。</p>
+<h2 id="五删掉分量之前我会先看什么">五、删掉分量之前，我会先看什么</h2>
+<p>Signac 的 <a
+href="https://stuartlab.org/signac/reference/depthcor"><code>DepthCor</code>
+官方接口</a>计算总计数与各降维分量的相关性。如果已经有准备好的对象，可以这样检查：</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 仅演示接口，未执行；需要预先准备好的 Signac 对象。</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>Signac<span class="sc">::</span><span class="fu">DepthCor</span>(<span class="at">object =</span> atac, <span class="at">assay =</span> <span class="st">&quot;peaks&quot;</span>, <span class="at">reduction =</span> <span class="st">&quot;lsi&quot;</span>, <span class="at">n =</span> <span class="dv">30</span>)</span></code></pre></div>
+<p>我会看多个分量，再把同一张嵌入图分别按可用计数、检出峰数、生物学样本和可能的细胞身份着色。如果深度恰好也随细胞类型变化，一个很高的相关系数，并不能把技术采样和生物学拆开。</p>
+<p>可以再做一个敏感性分析：在片段或计数层面对高覆盖细胞下采样，重新跑相关预处理。对一套固定、已经去重复的片段，这只检查从这套片段中继续抽样的影响，不等于重新建库，也找不回从来没捕获的分子。重复下采样，还能看到这一步带来的随机性。</p>
+<p>如果想单独考察深度，先固定一套峰集合。如果同时重新叫峰，就又多了一个变化来源。某个分量与深度相关，或者
+UMAP 看起来更干净，都不应该单独成为取舍结果的依据。</p>
+<p><strong>运行与范围说明：</strong> 来源核查日期为 2026 年 11 月 12
+日。base R 概率计算和绘图已经运行，Signac
+接口示例没有运行。没有下载原始测序数据。这个模型说明一种机制，并给出检查方向，不估计任何具体实验中的效应大小。</p>
+</body>
+</html>

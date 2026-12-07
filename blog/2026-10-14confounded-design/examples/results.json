@@ -1,0 +1,62 @@
+{
+  "confounded_design": [
+    [
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      1,
+      1
+    ],
+    [
+      1,
+      1,
+      1
+    ],
+    [
+      1,
+      1,
+      1
+    ]
+  ],
+  "confounded_rank": 2,
+  "columns": 3,
+  "least_squares_coefficients": [
+    4.000000000000001,
+    1.9999999999999996,
+    1.9999999999999991
+  ],
+  "pure_batch_coefficients": [
+    4.0,
+    4.0,
+    0.0
+  ],
+  "pure_condition_coefficients": [
+    4.0,
+    0.0,
+    4.0
+  ],
+  "same_fitted_values": [
+    4.0,
+    4.0,
+    4.0,
+    8.0,
+    8.0,
+    8.0
+  ],
+  "balanced_rank": 3,
+  "numpy_version": "2.3.5",
+  "status": "All synthetic checks passed"
+}

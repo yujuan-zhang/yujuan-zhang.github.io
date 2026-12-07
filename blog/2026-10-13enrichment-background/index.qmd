@@ -1,0 +1,133 @@
+---
+title: "Your Pathway Is Significant. Compared with Which Genes?"
+date: 2026-10-13
+categories: [bioinformatics, RNA-seq, enrichment-analysis]
+description: "A reproducible example of how the gene universe changes over-representation analysis."
+image: figures/background.svg
+resources:
+  - index-chinese.html
+  - figures/**
+  - examples/**
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+You have 100 selected genes. Twenty belong to an immune-related gene set. The enrichment result looks convincing.
+
+Before interpreting it, ask a less exciting question: **Which genes could have entered the selected list?**
+
+That question determines the background, or gene universe. It is part of the statistical model, not an optional setting at the bottom of a function call.
+
+## 1. Twenty hits can mean two different things
+
+Consider a constructed example. Your experiment tested 2,000 genes, including 400 members of a particular set. You select 100 genes, of which 20 belong to that set.
+
+Now compare two backgrounds:
+
+| Quantity | Tested genes | Whole-genome background |
+| --- | ---: | ---: |
+| Background genes, N | 2,000 | 20,000 |
+| Set members in background, K | 400 | 500 |
+| Selected genes, n | 100 | 100 |
+| Selected set members, k | 20 | 20 |
+| Expected overlap, nK/N | 20 | 2.5 |
+| Fold enrichment, (k/n)/(K/N) | 1 | 8 |
+| One-sided raw p-value | 0.542 | 5.26 × 10⁻¹³ |
+
+These are calculations on synthetic counts, not results from an RNA-seq experiment. In the larger background, we add 18,000 genes, only 100 of which belong to the set. In this scenario, those extra genes were not eligible for selection in the experiment.
+
+The hit list did not change. The reference population did. Relative to tested genes, 20 hits are exactly the expected number. Relative to the expanded background, they look surprisingly abundant.
+
+![The selected list stays fixed while its reference population changes](figures/background.svg)
+
+*Figure 1. Original schematic using the constructed counts above. A larger denominator is not automatically a better background.*
+
+This does not mean a larger universe always lowers p-values. Both N and K matter. Nor should you choose the background that gives the result you prefer.
+
+## 2. What the test actually asks
+
+Over-representation analysis (ORA) tests a thresholded list against a reference population. The [enrichment foundations documentation](https://yulab-smu.top/biomedical-knowledge-mining-book/enrichment-foundations.html) describes the one-sided hypergeometric test.
+
+The corresponding table is:
+
+| | In the gene set | Outside the gene set |
+| --- | ---: | ---: |
+| Selected | k | n − k |
+| Not selected | K − k | N − K − n + k |
+
+The null model draws n genes uniformly without replacement from N background genes. The p-value is the probability of at least k set members under that model. Real genes can violate its assumptions; the test does not establish pathway activity or causality.
+
+Here is the reproducible calculation from the [companion Python script](examples/background_demo.py), which uses only the standard library:
+
+```python
+from math import lgamma, exp, fsum
+
+def logchoose(n, k):
+    if not 0 <= k <= n:
+        return float('-inf')
+    return lgamma(n + 1) - lgamma(k + 1) - lgamma(n - k + 1)
+
+def upper_tail(N, K, n, k):
+    return min(1.0, fsum(
+        exp(logchoose(K, i) + logchoose(N - K, n - i)
+            - logchoose(N, n))
+        for i in range(k, min(n, K) + 1)
+    ))
+
+print(upper_tail(2000, 400, 100, 20))    # about 0.542
+print(upper_tail(20000, 500, 100, 20))   # about 5.26e-13
+```
+
+The example uses valid contingency counts. The full script checks their feasibility and verifies the implementation against direct combinatorics on a small problem. These are raw p-values for one set. Testing many sets requires multiplicity correction; a small raw p-value alone is not a final report.
+
+## 3. Build the background before reading the result
+
+For a differential-expression list, start from genes genuinely eligible for that contrast after the relevant filtering. Do not use the significant genes themselves as the background. Do not automatically include every gene in the genome.
+
+A gene with no usable evidence, a gene removed before testing, and a tested nonsignificant gene are not interchangeable. If independent filtering determines which genes can meet your adjusted-p-value selection rule, document how that affects eligibility. Missing adjusted p-values need investigation rather than a blanket rule.
+
+For a targeted panel, panel membership is the starting point. For a cell-type-specific analysis, eligibility can differ across cell types. Different backgrounds then answer different conditional questions; compare them with care.
+
+Annotation adds another layer. The [GO enrichment guide](https://yulab-smu.top/biomedical-knowledge-mining-book/go-enrichment.html) documents `enrichGO` and its background argument. Check ID type, species, unmapped genes, duplicates, and the effective annotated universe. Supplying 12,000 IDs does not guarantee that all 12,000 enter the test.
+
+```r
+# Template only; not run here. Both vectors contain unique ENTREZID strings.
+# background_ids: eligible genes for this contrast, not only significant genes.
+stopifnot(is.character(background_ids), is.character(selected_ids))
+stopifnot(!anyDuplicated(background_ids), !anyDuplicated(selected_ids))
+stopifnot(all(selected_ids %in% background_ids))
+
+result <- clusterProfiler::enrichGO(
+    gene = selected_ids,
+    universe = background_ids,
+    OrgDb = org.Hs.eg.db::org.Hs.eg.db,
+    keyType = "ENTREZID",
+    ont = "BP",
+    pAdjustMethod = "BH"
+)
+```
+
+Record the selection rule, input and mapped counts, annotation date or release, and package versions. The assertion checks your supplied IDs; it does not prove every ID has a relevant GO annotation.
+
+## 4. A good universe does not remove every bias
+
+Even eligible genes may have different probabilities of entering a differential-expression list. [Young et al. (2010)](https://link.springer.com/article/10.1186/gb-2010-11-2-r14) introduced GOseq to address selection bias associated with gene length and expression in RNA-seq enrichment.
+
+That is a separate issue from including genes that never had a chance to be selected. A suitable universe fixes the population being compared; it does not make detection power equal across genes. Whether length correction is appropriate depends on the assay and selection process. Do not automatically carry bulk read-count assumptions into UMI data.
+
+![Three checks before biological interpretation](figures/checks.svg)
+
+*Figure 2. Original workflow schematic. Eligibility, annotation coverage, and selection bias are separate checks.*
+
+Before writing “the immune pathway is activated,” examine which genes drive the overlap, whether they rise or fall, and what the assay measures. ORA of a mixed up/down list does not supply a direction. Closely overlapping GO terms can also repeat the same evidence.
+
+A useful report says what was selected, what it was compared with, and how robust the result is to a scientifically justified alternative. Try alternatives to understand uncertainty, not to search for significance.
+
+Run the complete numerical example from this directory:
+
+```bash
+python3 examples/background_demo.py
+```
+
+*Sources checked October 13, 2026. Python calculations were run and their outputs saved in [results.json](examples/results.json). The R snippet is an unexecuted template. No biological dataset was analyzed.*

@@ -1,0 +1,84 @@
+---
+title: "No Row Is Not a Zero: Reading the 2026 cPeaks Reference Study"
+date: 2026-11-21
+categories: [bioinformatics, epigenomics, scATAC-seq, methods]
+description: "How feature discovery can miss rare-state evidence, and what a common peak reference changes, with a runnable example."
+image: figures/features.png
+resources:
+  - index-chinese.html
+  - figures/**
+  - examples/**
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+A rare cell population has no distinctive ATAC peaks in the final matrix. Is its chromatin really unremarkable, or did the feature-selection step never give it a row?
+
+That question comes before clustering. A region omitted from a matrix is not a region measured and found closed.
+
+A **2026 cPeaks study** offers a timely reason to revisit this distinction: should every dataset discover its own feature coordinates, or can a common reference help?
+
+## 1. What cPeaks contributes
+
+Published on February 9, 2026, [the Nature Communications paper](https://www.nature.com/articles/s41467-026-69461-6) constructs a generic accessibility reference from 624 bulk ATAC-seq datasets, defining about 1.4 million consensus peaks and extending coverage using a neural-network model. The authors evaluate it as an alternative feature reference for single-cell analysis.
+
+This is a feature-definition proposal. A reference interval is not evidence that the corresponding region is accessible in your sample. You still need to count your fragments, check coverage and interpret the resulting measurements.
+
+The [author repository](https://github.com/MengQiuchen/cPeaks) and [tutorial](https://mengqiuchen.github.io/cPeaks/Tutorials) provide the resource and usage entry points. I have not downloaded the reference or reproduced the paper's benchmarks for this post.
+
+## 2. Why pooled discovery can overlook a rare signal
+
+Use a deliberately simple mixture. A rare state constitutes 1% of cells. A hypothetical region has a 0.3 probability of detection in that state and 0.001 in the remaining cells. Its pooled probability is:
+
+```text
+0.01 × 0.3 + 0.99 × 0.001 = 0.00399
+```
+
+A strong state-specific contrast becomes a small average. That arithmetic does not mean a real peak caller must miss it: peak calling depends on local background, spatial structure and coverage, none of which this calculation implements.
+
+The point is that cell composition affects the evidence supplied to feature discovery. Aggregating by informative states can expose a signal that is diluted in a global pool, provided there are enough informative fragments and adequate replication.
+
+## 3. Missing rows and zero entries are different
+
+Here is a separate four-cell construction. Every cell has the same shared feature. A second region distinguishes cells 3–4, but suppose it is absent from the chosen feature set.
+
+```r
+rare_fraction <- 0.01
+p_rare <- 0.3
+p_common <- 0.001
+p_pooled <- rare_fraction * p_rare + (1 - rare_fraction) * p_common
+# 0.00399; this is a mixture probability, not a peak-calling P-value.
+
+x <- rbind(shared = c(1, 1, 1, 1), rare_region = c(0, 0, 1, 1))
+as.matrix(dist(t(x)))[1, 3]                       # 1
+as.matrix(dist(t(x["shared", , drop = FALSE])))[1, 3] # 0
+```
+
+Dropping the distinguishing row makes cells 1 and 3 identical in this representation. No downstream method using only that reduced matrix can reconstruct their difference from information it never received. Other features or raw fragments could still provide evidence; the calculation says nothing about their availability.
+
+![Feature dilution and an omitted distinguishing row](figures/features.png)
+
+*Figure 1. Original base-R teaching figure. Left: exact mixture probabilities. Right: a separately constructed count matrix. Neither panel contains cPeaks measurements or peak-caller output; the rare-state proportion in the left panel does not describe the four cells on the right.*
+
+The [executed script](examples/feature_demo.R) verifies the probabilities and distances, saves [the matrix](examples/constructed_matrix.csv) and [results](examples/results.csv), and regenerates the plot. Run `Rscript examples/feature_demo.R`; only base R is needed.
+
+## 4. A common reference changes the trade-off
+
+A fixed coordinate system can make datasets easier to compare and reduces dependence on each dataset's ability to call peaks. But it also inherits the reference's coverage, resolution and construction choices. A region absent from that reference can still matter in an unusual tissue or perturbation.
+
+The cPeaks paper distinguishes observed and predicted resource entries. Preserve that provenance when interpreting a candidate. A model-predicted interval can be a useful place to measure; prediction alone does not establish accessibility or regulatory function in your cells.
+
+For comparison, [ArchR's documented workflow](https://www.archrproject.com/bookdown/calling-peaks-w-macs2.html) builds group coverages before reproducible peak calling and merges group-specific sets. Its reproducibility settings describe agreement across generated pseudobulk replicates. Those feature-discovery replicates should not automatically be counted as independent donors in a downstream biological test.
+
+## 5. What I would compare on a real dataset
+
+I would quantify the same retained fragments against a fixed reference and a carefully constructed dataset-specific peak set, keeping cell QC unchanged for the first comparison. Then inspect which regions each representation includes, especially around independently supported rare populations.
+
+Do not compare only the number of peaks or the visual separation of a UMAP. Region widths, overlapping intervals and fragment-assignment rules can change count totals. A shared row name is not enough: retain genomic assembly, coordinates, reference release and whether a feature was observed or predicted.
+
+If evaluating annotation or cross-dataset transfer, keep the test set separate from reference tuning. Choosing intervals using the held-out dataset can give that comparison extra information. State explicitly which datasets contributed to feature construction.
+
+A useful report would show coverage of relevant loci, informative fragment capture, stability across donors and sensitivity to feature choice. The conclusion may be that one reference is convenient for a particular task, rather than that a universal feature set has settled every regulatory question.
+
+**Scope.** Sources were checked on November 21, 2026. Only the constructed base-R example was executed. No cPeaks files or primary sequencing data were downloaded, and no ArchR workflow was run. The example motivates a feature-reference audit; it does not reproduce or independently validate the 2026 paper's performance claims.

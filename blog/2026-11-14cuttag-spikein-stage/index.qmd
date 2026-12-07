@@ -1,0 +1,95 @@
+---
+title: "When Did Your Spike-in Enter the CUT&Tag Experiment?"
+date: 2026-11-14
+categories: [bioinformatics, epigenomics, CUT-Tag, normalization]
+description: "What a reference can calibrate depends on its entry point and behavior, illustrated with runnable count arithmetic."
+image: figures/normalization.png
+resources:
+  - index-chinese.html
+  - figures/**
+  - examples/**
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+The sample sheet has a reassuring column: “spike-in: yes.”
+
+That is not enough information to interpret a CUT&Tag comparison. My next questions would be: **what was added, how much, and at which step?** A standard introduced after a loss cannot tell us how much material was lost before it arrived.
+
+This post follows that timing problem through a small numerical example. It is about designing and interpreting a reference, rather than choosing a universal normalization flag.
+
+## 1. A standard has a starting point
+
+Consider three hypothetical controls. Their exact implementation must be validated for the assay; these are roles, not interchangeable recipes.
+
+| Material and entry point | What it may help monitor | What it cannot retrospectively monitor |
+|---|---|---|
+| Reference nuclei mixed in before early processing | Shared subsequent handling and capture, subject to reference behavior | Loss of experimental cells before mixing |
+| Compatible reference molecules added after DNA recovery | Subsequent library processing, if they enter it appropriately | Earlier targeting and recovery |
+| An indexed reference library added for sequencing | Its behavior during pooling and sequencing | Preparation of the experimental library |
+
+Even an early standard is not a perfect twin of the sample. Different nuclei, epitopes and antibodies can respond differently to a perturbation or handling step. Timing determines which failures it could observe; matching behavior determines whether it actually tracks them.
+
+The word “spike-in” alone answers neither question.
+
+## 2. What the denominator can do to a result
+
+Here are three constructed count summaries. All quantities use the same fragment-counting convention. The host total includes the target region. These numbers are for arithmetic, not a sampling simulation or an experiment.
+
+| Scenario | Target fragments | All host fragments | Standard fragments |
+|---|---:|---:|---:|
+| Reference A | 100 | 10,000 | 100 |
+| B with stable standard | 50 | 5,000 | 100 |
+| B with half the standard | 50 | 5,000 | 50 |
+
+Scaling by host total makes the target look unchanged in both B rows: it remains 1% of host fragments. Scaling by the standard retains a twofold loss in the second row. In the third row, the standard also halves and the target-to-standard ratio looks unchanged again.
+
+```r
+d <- data.frame(
+  sample = c("reference", "half_target", "half_target_half_standard"),
+  target = c(100, 50, 50),
+  host = c(10000, 5000, 5000),
+  standard = c(100, 100, 50)
+)
+d$cpm <- d$target / d$host * 1e6
+d$ratio <- d$target / d$standard
+d$cpm / d$cpm[1]     # 1, 1, 1
+d$ratio / d$ratio[1] # 1, 0.5, 1
+```
+
+![Normalization under stable and changing standards](figures/normalization.png)
+
+*Figure 1. Original base-R plot of exact synthetic calculations. “Half target” describes the constructed count table, not a measured per-cell biological loss. The third column illustrates a changed reference, not a recommendation to alter spike-in dose.*
+
+The [executed base-R script](examples/normalization_demo.R) checks the folds, writes [the results](examples/results.csv), and redraws the plot. Run `Rscript examples/normalization_demo.R` from this article's directory.
+
+The same arithmetic allows several explanations. A lower target-to-standard ratio could reflect a biological change, altered target capture, or increased standard recovery. The ratio is a measurement relative to the reference. Calling it an absolute amount per cell requires additional information about cell input and assay behavior.
+
+## 3. E. coli reads depend on the actual CUT&Tag preparation
+
+The [original CUT&Tag paper](https://www.nature.com/articles/s41467-019-09982-5) establishes the assay. For the normalization details, the [authors' analysis tutorial](https://yezhengstat.github.io/CUTTag_tutorial/index.html) explicitly limits its carry-over E. coli strategy: different purified pATn5 batches can contain different amounts of bacterial DNA, so the tutorial does not use it to normalize between those batches or experiments.
+
+A present-day reagent may differ. [EpiCypher's CUT&Tag documentation](https://support.epicypher.com/docs/e-coli-dna-cut-and-tag) says its pAG-Tn5 is depleted of contaminating nucleic acids and that residual E. coli DNA cannot serve as its normalization reference. That statement describes that preparation, not every CUT&Tag protocol.
+
+Conversely, [Cell Signaling Technology describes a Drosophila-nuclei strategy](https://www.cellsignal.com/learn-and-support/technical-support/is-cut-tag-assay-compatible-with-spike-in-sample-normalization/000002332) with a reference-specific antibody added early. This is a different experimental design, not a software replacement for carry-over DNA.
+
+Before copying a scale-factor formula, identify which material the formula assumes exists. A successful alignment to a bacterial genome establishes neither a fixed input dose nor a calibrated standard.
+
+## 4. A fraction is not a dose
+
+A standard's fraction of sequenced fragments is `S / (H + S)`, where H is host and S is standard. Even when standard recovery is constant, a drop in host recovery increases that fraction. Requiring identical standard percentages across all biological conditions can therefore reject the behavior the reference was meant to reveal.
+
+Still, too few usable standard fragments make the denominator noisy. There is no universal percentage that settles both calibration and precision. Inspect usable counts, mapping specificity, processing history and consistency among appropriate replicates. If contamination or cross-mapping explains the reads, a small P-value on a downstream comparison will not repair the reference.
+
+Counts must also mean the same thing. Mixing paired-end read counts for one genome with fragment counts for the other can introduce a hidden factor, especially when filtering differs. Document the counting rule before calculating a ratio.
+
+## 5. What I would add to the sample sheet
+
+I would record the standard's identity, amount, addition step, reagent lot, experimental cell input, and whether the reference was present during targeting. On the analysis side, I would retain the host and standard usable fragment counts, reference assemblies, alignment assignment rules and the exact scaling formula.
+
+Then I would separate display from statistical inference. This post's ratios are transparent arithmetic for interpretation; they are not a differential-testing model. A count-based analysis needs an appropriate model and normalization factors or offsets in the form that software expects. A scaled bigWig is not a substitute for a raw count matrix and its design.
+
+Most importantly, write the claim at the scale the experiment supports: “target signal relative to the validated reference” is often defensible. “Histone modification per cell fell by half” requires more than the presence of foreign reads.
+
+**Scope.** Sources were checked on November 14, 2026. The synthetic R calculation and plot were run. No sequencing data were downloaded, no CUT&Tag pipeline was executed, and no commercial protocol was experimentally compared. The examples explain reference assumptions; they do not establish a preferred kit or a universal spike-in dose.

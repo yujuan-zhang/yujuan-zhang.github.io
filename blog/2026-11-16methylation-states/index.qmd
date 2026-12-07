@@ -1,0 +1,77 @@
+---
+title: "Two Samples at 60% Methylation Can Have Different DNA Modifications"
+date: 2026-11-16
+categories: [bioinformatics, epigenomics, methylation, nanopore]
+description: "Separate 5mC, 5hmC and valid-call coverage before comparing percentages, with runnable R."
+image: figures/states.png
+resources:
+  - index-chinese.html
+  - figures/**
+  - examples/**
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+Two samples both show “60% methylation.” Does that mean the DNA modification state is unchanged?
+
+Only if the numerator, denominator and assay mean the same thing. Today we will separate **5mC**, **5hmC** and **which calls were retained**. Those distinctions matter when comparing bisulfite data with modern nanopore modification calls.
+
+## 1. Start with chemistry, not the percentage column
+
+The [Booth and colleagues oxBS protocol](https://pubmed.ncbi.nlm.nih.gov/24008380/) explains that conventional bisulfite sequencing reads both 5mC and 5hmC as cytosine. Oxidative bisulfite sequencing changes that readout so that comparison with a conventional bisulfite experiment can separate the two modifications.
+
+Under an idealized conversion model, a conventional bisulfite protected-C fraction reflects 5mC plus 5hmC. It should not automatically be relabeled as a 5mC-only fraction. Real conversion efficiency and other assay biases need their own controls.
+
+This is a measurement distinction, not a claim that one technology is always preferable.
+
+## 2. The same total can hide a change of state
+
+Construct two samples with 100 valid calls at the same hypothetical cytosine. Sample A contains 50 5mC, 10 5hmC and 40 canonical C calls. Sample B contains 20, 40 and 40, respectively.
+
+```r
+d <- data.frame(sample = c("A", "B"),
+                m = c(50, 20), h = c(10, 40), canonical = c(40, 40))
+d$valid <- d$m + d$h + d$canonical
+d$combined <- (d$m + d$h) / d$valid  # 0.6, 0.6
+d$m_fraction <- d$m / d$valid       # 0.5, 0.2
+d$h_fraction <- d$h / d$valid       # 0.1, 0.4
+```
+
+Both combined fractions are 60%. The 5mC fraction falls from 50% to 20%, while 5hmC rises from 10% to 40%.
+
+![Constructed chemical-state composition](figures/states.png)
+
+*Figure 1. Original base-R plot of deterministic teaching counts. These are not experimentally measured molecules or a simulation of either sequencing chemistry. The equal combined fractions do not establish chemical stability.*
+
+Nor does the table establish that specific molecules converted from 5mC to 5hmC. It only specifies population compositions. Tracking a chemical trajectory requires additional evidence.
+
+The [executed script](examples/states_demo.R) checks the fractions, saves [the table](examples/results.csv), and regenerates the plot. Run `Rscript examples/states_demo.R` from this article's directory; only base R is needed.
+
+## 3. A model must actually distinguish the requested states
+
+The [Dorado documentation](https://software-docs.nanoporetech.com/dorado/latest/basecaller/mods/) distinguishes modification models and sequence contexts. Do not infer separate 5hmC measurements from a file merely because it contains a “modified C” column. Record the basecaller, modification model, compatible chemistry and context actually used.
+
+The [Modkit pileup documentation](https://software-docs.nanoporetech.com/modkit/intro_pileup.html) also distinguishes selecting modification records from combining modifications. Those operations answer different questions. Exporting only 5mC records is not the same conceptual operation as merging 5mC and 5hmC into a combined fraction.
+
+Before comparing tables, check whether the output preserves separate states and strands, and read the valid-coverage definition for the exact software version. Total aligned depth and valid modification-call coverage should not silently share a label.
+
+## 4. Filtering changes the population behind the percentage
+
+Now return to sample A. Suppose a hypothetical confidence filter removes 20 of its 5mC calls and 5 of its 5hmC calls, retaining all canonical calls. The retained counts are 30, 5 and 40.
+
+The combined fraction becomes `35/75 = 46.7%`, even though we changed no underlying sample composition. We selected a different subset of calls. This deliberate selection is not a prediction of how a real model filters states.
+
+The [Modkit FAQ](https://software-docs.nanoporetech.com/modkit/faq.html) states that low-confidence position-level modification calls can be counted as failures rather than valid calls. It also describes automatic probability-threshold estimation. Therefore, preserve thresholds and failure counts alongside the reported fraction.
+
+A model's confidence for one molecular call is not the same quantity as the fraction of molecules assigned a modification. Averaging probabilities and counting retained categorical calls are different estimators; they should not be substituted without stating the method.
+
+## 5. What I would keep before testing a difference
+
+For each site and biological sample, retain the state-specific counts, valid coverage, excluded-call summaries, strand treatment, reference coordinates and model version. Compare identical sites and contexts rather than averaging two files with different coverage masks.
+
+If two experiments report 60%, one may have six modified calls out of ten and the other 600 out of 1,000. The point estimate matches; its sampling precision does not. More reads also do not create more independent biological samples.
+
+For cross-assay comparison, first define the shared target: 5mC alone, 5hmC alone or a combined protected-C readout under specified assumptions. Then ask whether each assay actually estimates it. The same column heading is not enough.
+
+**Scope.** Sources were checked on November 16, 2026, local time. Only the constructed R calculation and figure were run; no bisulfite or nanopore reads were processed. The example does not benchmark modification callers or validate the accuracy of any model.

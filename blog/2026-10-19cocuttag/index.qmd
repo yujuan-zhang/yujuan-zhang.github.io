@@ -1,0 +1,104 @@
+---
+title: "Overlapping Peaks Are Not Co-occupancy: Reading the 2026 CoCUT&Tag Preprint"
+date: 2026-10-19
+categories: [bioinformatics, single-cell, epigenomics, CUT-Tag]
+description: "What region overlap, shared cell identity and linked DNA fragments actually tell us, with a runnable synthetic example."
+image: figures/populations.svg
+resources:
+  - index-chinese.html
+  - figures/**
+  - examples/**
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+Two browser tracks line up beautifully. One is H3K4 methylation, the other H3K27me3. The tempting sentence is: “This promoter carries both marks.”
+
+Before writing it, ask a smaller question: **both in which cell, and on which molecule?** A genome browser collapses precisely the information needed to answer that.
+
+This post uses a 2026 method as a starting point, then works through a small example you can run without downloading sequencing data.
+
+## 1. What caught my attention in CoCUT&Tag
+
+The April 29, 2026 [CoCUT&Tag preprint](https://www.biorxiv.org/content/10.64898/2026.04.27.721191v1) describes synthetic antigen-peptide repeats and nanobodies for targeting Tn5, enabling measurement of two chromatin features linked to the same DNA molecule in individual cells. I am discussing the preprint version, rather than treating it as a peer-reviewed benchmark.
+
+That is the interesting measurement: retaining a link that separate tracks discard. It also makes the distinction between “several features profiled” and “features physically linked” worth checking in every multi-mark assay.
+
+The authors provide an [archived analysis-code release](https://zenodo.org/records/19827669). An archive is a useful starting point for fixing the code version; it does not supply all the inputs, dependencies, or successful execution by itself. I have not rerun their sequencing analysis here.
+
+## 2. Three datasets that would fool the same summary
+
+Imagine a single genomic region, two generic marks A and B, and 100 cells. For now, pretend the presence or absence of each mark is known perfectly.
+
+![Three synthetic cell populations](figures/populations.svg)
+
+*Figure 1. Original teaching diagram. Each square is one synthetic cell; colors encode binary states, not read counts. These are constructed examples, not measurements from the paper.*
+
+In the first population, 50 cells carry both marks and 50 carry neither. In the third, 50 carry A alone and 50 carry B alone. The middle population contains 25 cells in each possible state.
+
+Every population has A in half its cells and B in half its cells. Under equal per-positive-cell signal in this toy construction, pooled tracks would have the same totals. Yet the fraction carrying both marks is 50%, 25%, or zero.
+
+Here is the calculation:
+
+```python
+populations = {
+    "together": [(1, 1)] * 50 + [(0, 0)] * 50,
+    "independent": [(1, 1), (1, 0), (0, 1), (0, 0)] * 25,
+    "apart": [(1, 0)] * 50 + [(0, 1)] * 50,
+}
+for name, cells in populations.items():
+    n = len(cells)
+    a = sum(x for x, y in cells) / n
+    b = sum(y for x, y in cells) / n
+    joint = sum(x * y for x, y in cells) / n
+    print(name, a, b, joint)
+```
+
+```text
+together    0.5 0.5 0.50
+independent 0.5 0.5 0.25
+apart       0.5 0.5 0.00
+```
+
+The [complete script](examples/cooccurrence_demo.py) writes [these results](examples/results.json) and checks them with assertions. It uses only Python's standard library and was run for this post.
+
+The arithmetic gives a useful bound. If P(A) = P(B) = 0.5, the joint probability can lie anywhere from 0 to 0.5. Multiplying 0.5 by 0.5 selects the independence case. It does not discover co-occupancy from the data.
+
+## 3. Same cell is another step, not the final step
+
+Suppose an assay gives both signals the same verified cell identity. This rules out the simplest explanation in which they always come from different cells. But a cell contains many DNA molecules, including different alleles. The two signals can still come from different copies of a region.
+
+![Three levels of linkage](figures/evidence.svg)
+
+*Figure 2. Original conceptual diagram. These are different levels of linkage, not a quantitative ranking of assay performance.*
+
+A linked-fragment measurement addresses a tighter question. Even then, fragment length and the assay's molecular design determine the scale of the claim. “Same recovered DNA fragment” should not casually become “same histone tail,” “direct physical interaction,” or “causes gene activation.”
+
+For that reason, a heatmap should say what each entry counts: overlapping regions, cells positive for both signals, or fragments classified as linked. Calling all three “co-occupancy scores” hides the most useful distinction.
+
+## 4. What I would check before building the matrix
+
+For a first reanalysis, I would begin with one experiment and keep the fragment-level information until its meaning is clear. My questions would be:
+
+- How is target identity encoded, and which observations qualify as linked evidence?
+- Can cell barcodes recur across libraries? If so, does the key include library identity?
+- Are duplicate removal and mapping filters applied in a way that preserves the required linkage?
+- What controls quantify background, target misassignment, and cell doublets?
+- How much usable coverage remains for each target after those decisions?
+
+These are proposed audit questions, not a claim that a particular output file from the authors already answers them.
+
+A particularly easy mistake is to merge the two mark matrices, notice shared cell names, and infer molecular linkage. The merge creates a relationship between rows. It cannot reconstruct a physical relationship that preprocessing discarded.
+
+## 5. Missing reads complicate the neat example
+
+The toy example assumes perfect detection. Single-cell data do not offer that luxury. A zero can mean the mark was absent, or that the experiment failed to capture it at that region.
+
+Suppose a genuinely double-positive cell has independent detection probabilities of 0.4 for A and 0.4 for B. Only 0.16 of such cells would be observed as double-positive under that deliberately simplified model. A low observed overlap therefore need not imply biological exclusion. Correlated capture would change even this calculation.
+
+This suggests a practical sensitivity check: compare populations at similar usable coverage, repeat summaries after controlled downsampling, and inspect donor-level consistency. Downsampling addresses depth differences; it does not repair antibody specificity or convert zeros into reliable negatives.
+
+The next figure I would want is therefore a coverage-versus-linkage plot, separated by biological replicate, rather than a single impressive pooled track. It would show where the evidence becomes sparse before any elaborate interpretation begins.
+
+**Reproducibility note.** The binary example and both diagrams are original teaching material. The Python script was executed; no primary sequencing data were downloaded, and no experimental result from CoCUT&Tag was reproduced. To run the example locally, use `python3 examples/cooccurrence_demo.py` from this article's directory.

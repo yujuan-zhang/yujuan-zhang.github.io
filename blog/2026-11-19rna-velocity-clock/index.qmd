@@ -1,0 +1,86 @@
+---
+title: "RNA Velocity Has Rates. Where Is the Clock?"
+date: 2026-11-19
+categories: [bioinformatics, single-cell, RNA-velocity, modeling]
+description: "Exact kinetic solutions show how identical molecular states can fit different time scales, with runnable base R."
+image: figures/clock.png
+resources:
+  - index-chinese.html
+  - figures/**
+  - examples/**
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+A velocity plot shows longer arrows in one population. Can we say those cells differentiate twice as fast? If latent time runs from zero to one, does 0.5 mean halfway through a day?
+
+Not without a clock. A model can describe a direction or an ordering while leaving the conversion to physical time unidentified.
+
+Today we will demonstrate that ambiguity inside a basic RNA-kinetics model, using exact solutions rather than fitted sequencing data.
+
+## 1. The model has rates, but where are their time units?
+
+The [scVelo dynamical-model paper](https://www.nature.com/articles/s41587-020-0591-3) extends RNA velocity beyond the steady-state formulation by modeling transcription and splicing dynamics. A basic induction model uses unspliced RNA u and spliced RNA s:
+
+```text
+du/dt = alpha − beta × u
+ds/dt = beta × u − gamma × s
+```
+
+Here alpha is transcription, beta splicing and gamma degradation. For this teaching calculation they remain constant and both RNA quantities start at zero. We do not model switching, branching or measurement noise.
+
+Suppose all three rates are multiplied by ten. The same sequence of molecular states is traversed in one tenth of the time. That is a different physical clock, but the same path in unspliced–spliced space.
+
+## 2. Two clocks, identical molecular states
+
+Use rates `(alpha, beta, gamma) = (4, 1, 0.5)` over time 0–6. Compare rates `(40, 10, 5)` over time 0–0.6. For unequal beta and gamma, the induction solution is available analytically:
+
+```r
+trajectory <- function(t, alpha, beta, gamma) {
+  u <- alpha / beta * (1 - exp(-beta * t))
+  s <- alpha * ((1 - exp(-gamma * t)) / gamma -
+       (exp(-beta * t) - exp(-gamma * t)) / (gamma - beta))
+  data.frame(u, s, velocity = beta * u - gamma * s)
+}
+t <- seq(0, 6, length.out = 301)
+a <- trajectory(t,      4,  1, 0.5)
+b <- trajectory(t / 10, 40, 10, 5)
+stopifnot(max(abs(a$u - b$u)) < 1e-12,
+          max(abs(a$s - b$s)) < 1e-12,
+          max(abs(b$velocity - 10 * a$velocity)) < 1e-11)
+```
+
+The assertions pass. At corresponding time points, u and s agree to numerical precision. The spliced-RNA derivatives differ tenfold.
+
+![The same phase trajectory under two time scales](figures/clock.png)
+
+*Figure 1. Original base-R plot of exact ODE solutions. These are teaching trajectories, not simulated count observations, real cells or scVelo output. Left: the paths overlap. Right: they unfold on different hypothetical time scales.*
+
+The [executed base-R script](examples/clock_demo.R) regenerates the plot and saves [states, times and derivatives](examples/results.csv). Run `Rscript examples/clock_demo.R`; no extra packages are needed.
+
+## 3. What information is missing?
+
+A snapshot supplies states, not elapsed time between matched observations. In this construction, assigning every cell's latent time t to t/10 and scaling the rates produces the same states. Without additional timing information or assumptions about how cells populate the trajectory, those states alone cannot select one clock.
+
+This is one specific scale ambiguity. It does not prove that every parameter or relative relationship is unidentifiable. Nor does it make direction inference useless. It tells us which conclusion requires an additional anchor.
+
+In an experiment, known collection times, suitable metabolic-labeling measurements or independently established kinetic information may help constrain a time scale, depending on the model and design. A numerical unit assigned by software is not itself such a measurement.
+
+## 4. Latent time is not automatically hours
+
+The [documented scVelo `latent_time` interface](https://scvelo.readthedocs.io/en/stable/scvelo.tl.latent_time.html) includes root/end information and a `t_max` time-scale parameter. The cited interface documents a 20-hour overall transcriptional-timescale prior when `t_max` is unset; a prior is not an observed duration. Choosing a maximum time changes a scale convention; it does not independently validate that a particular cell occupied a state at that many hours.
+
+Keep the distinction between an inferred order and a calibrated duration in the figure legend. A cell halfway along the numerical range also need not represent half of a biological process: that statement depends on what the inferred coordinate means.
+
+## 5. An arrow also depends on its representation
+
+The [scVelo basics tutorial](https://scvelo.readthedocs.io/en/stable/VelocityBasics.html) describes projecting velocities and inspecting vector-field coherence. These are useful diagnostics, but an embedding's plotted arrow is not a laboratory ruler for differentiation speed.
+
+Changing feature scaling, projection or plotting conventions can alter displayed lengths. Coherent neighboring arrows assess consistency of the estimated field, not independent agreement with a known elapsed time. I would inspect gene-level phase portraits and sensitivity to preprocessing before interpreting the final stream plot.
+
+For a real analysis, I would retain the input spliced/unspliced layers, selected genes, fitted parameters, time convention, model version and the evidence used to choose roots. If external collection times informed the fit, evaluation against those same times should not be described as independent validation.
+
+The useful claim may be “the inferred field is consistent with movement toward this state.” Saying “these cells reach that state in six hours” requires a different level of calibration.
+
+**Scope.** Sources were checked on November 19, 2026. Only the exact base-R induction calculation and plot were run. No sequencing data were downloaded, scVelo was not executed, and no biological time scale was estimated. The example isolates a common rate/time rescaling, rather than benchmarking trajectory inference.

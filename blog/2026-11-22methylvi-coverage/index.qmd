@@ -1,0 +1,83 @@
+---
+title: "Why MethylVI Needs Coverage, Not Just Methylation Percentages"
+date: 2026-11-22
+categories: [bioinformatics, single-cell, methylation, machine-learning]
+description: "Reading a 2026 model through four count pairs: no coverage, observed zero and equal fractions with unequal evidence."
+image: figures/coverage.png
+resources:
+  - index-chinese.html
+  - figures/**
+  - examples/**
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+A single-cell methylation matrix contains two entries of 0.5. One comes from one methylated observation out of two; the other from fifty out of a hundred. A third entry has no coverage at all.
+
+If we save only percentages and fill the missing entry with zero, we erase two distinctions before fitting a model: **how much was observed, and whether anything was observed**.
+
+The 2026 MethylVI paper is a useful starting point for thinking about those inputs rather than treating methylation data like another expression matrix.
+
+## 1. Two count matrices, not just one fraction matrix
+
+[Weinberger and colleagues' MethylVI paper](https://www.nature.com/articles/s42256-026-01225-9), published April 28, 2026 in Nature Machine Intelligence, presents probabilistic modeling of single-cell bisulfite sequencing for representation learning, integration and differential methylation, with extensions for multiomic data.
+
+The [official scvi-tools model guide](https://docs.scvi-tools.org/en/latest/user_guide/models/methylvi.html) specifies region-aggregated methylated-count and coverage matrices for each methylation context. Its observation model can use a beta-binomial distribution. Coverage is part of the statistical description, not merely a QC column discarded after normalization.
+
+We will not train that model here. Instead, we will inspect a small probability calculation that explains why the two-count representation matters.
+
+## 2. Four entries that should not be collapsed
+
+Use four constructed region–cell observations: 0/0, 0/10, 1/2 and 50/100. The first has no measured fraction; the second has observed evidence for a low fraction; the last two share a point estimate but differ in coverage.
+
+For a standalone teaching exercise, give each unknown methylation probability an independent uniform Beta(1,1) prior and a binomial likelihood. The resulting posterior is Beta(1 + mc, 1 + cov − mc).
+
+```r
+mc <- c(0, 0, 1, 50)
+cov <- c(0, 10, 2, 100)
+stopifnot(all(mc >= 0), all(mc <= cov))
+fraction <- ifelse(cov > 0, mc / cov, NA_real_)
+# NA, 0, 0.5, 0.5
+
+# Separate elementary Bayesian exercise, not the MethylVI model:
+a <- 1 + mc
+b <- 1 + cov - mc
+data.frame(mean = a / (a + b),
+           lower = qbeta(0.025, a, b),
+           upper = qbeta(0.975, a, b))
+```
+
+![Coverage and uncertainty in an elementary Bayesian calculation](figures/coverage.png)
+
+*Figure 1. Original base-R calculation for constructed observations. Points show posterior means and bars show central 95% posterior intervals under independent Beta(1,1) priors. The open point for 0/0 is a prior mean, not an estimated measurement of 50% methylation. This is not MethylVI output or sequencing data.*
+
+With no coverage, the likelihood contributes no information and the posterior stays the prior. With more observed trials, the elementary model concentrates more tightly. The [executed script](examples/coverage_demo.R) verifies those distinctions, saves [the results](examples/results.csv), and regenerates the figure. Run `Rscript examples/coverage_demo.R`; only base R is needed.
+
+## 3. This conjugate example is not the generative model
+
+The exercise fits separate probabilities with no shared structure. MethylVI learns a latent representation and links predicted methylation levels to that representation; it can share information across cells and regions. Its [implementation documentation](https://docs.scvi-tools.org/en/latest/api/reference/scvi.external.methylvi.METHYLVAE.html) describes the beta-binomial likelihood option.
+
+Our plotted intervals therefore do not describe MethylVI uncertainty or reproduce its inference. In particular, the tightness of a real fitted prediction can depend on learned structure and model assumptions, not only local coverage.
+
+A prediction for a region with no local observations should remain labeled as model-derived. A smooth heatmap does not turn missing measurements into direct evidence.
+
+## 4. Region aggregation changes the quantity too
+
+Coverage alone is not the whole story. Two cells can cover different cytosines within the same region. If those cytosines have different methylation tendencies, a regional fraction can change because the observed positions changed.
+
+The binomial exercise deliberately assumes repeated observations of one common probability. It does not model within-region heterogeneity, dependence between observations, conversion error or varying cell composition. A beta-binomial can allow extra variation, but adding dispersion is not a guarantee that every source of bias has been identified.
+
+I would inspect region definitions, cytosine context and coverage composition before interpreting an integrated representation. Keeping CpG and non-CpG measurements explicit is especially useful when the assay and biology make both relevant.
+
+## 5. What I would validate before a real run
+
+The methylated and coverage layers must refer to identical cells and regions in identical order. Counts should be nonnegative, appropriately integer-valued, and satisfy `mc <= cov`. Confirm what the upstream workflow counts as an observation; duplicate or overlapping evidence should follow a documented rule.
+
+Do not represent an unobserved region as confidently unmethylated. Retaining `mc = 0, cov = 0` preserves the absence of local evidence in a count-based input, while `mc = 0, cov = 10` represents something different. Neither should become interchangeable merely because a plotting function wants a complete matrix.
+
+For a first evaluation, I would compare latent patterns with donor and coverage summaries, inspect held-out observations where appropriate, and keep any label-informed tuning separate from validation. More latent dimensions cannot rescue mismatched input layers.
+
+The [authors' reproducibility repository](https://github.com/suinleelab/methylVI-reproducibility) is the route to paper-specific preprocessing and benchmarks. This article supplies a small input audit, not a substitute for that workflow.
+
+**Scope.** Sources were checked on November 22, 2026. Only the constructed base-R calculation and plot were run. No scBS-seq data were downloaded and MethylVI was not executed. The example explains evidence and coverage; it does not establish model performance or methylation-calling accuracy.

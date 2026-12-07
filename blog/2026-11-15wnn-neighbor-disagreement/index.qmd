@@ -1,0 +1,87 @@
+---
+title: "Before Trusting a Joint UMAP, Compare RNA and ATAC Neighbors"
+date: 2026-11-15
+categories: [bioinformatics, single-cell, multiomics, epigenomics]
+description: "A runnable eight-cell neighborhood audit shows why modality disagreement is not automatically failure or complementary biology."
+image: figures/neighbors.png
+resources:
+  - index-chinese.html
+  - figures/**
+  - examples/**
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+The RNA UMAP separates two groups. The ATAC UMAP separates two different groups. After integration, a joint embedding looks tidy. Has the disagreement been resolved?
+
+Not necessarily. A joint representation is a choice about how to combine information. Before trusting it, I would inspect which cells count as neighbors in each modality.
+
+This post builds a small neighborhood audit for paired RNA–ATAC data. It uses exact artificial coordinates, so we can distinguish complementary structure from a broken cell join without needing a large dataset.
+
+## 1. What a modality weight means
+
+The [original WNN paper, Hao and colleagues, Cell 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8238499/), introduces a framework for learning cell-specific relative utility of modalities measured in the same cells. It combines information into a joint representation rather than assuming one modality is equally useful everywhere.
+
+The [official Seurat vignette](https://satijalab.org/seurat/articles/weighted_nearest_neighbor_analysis.html) demonstrates cell-specific modality weights and joint RNA–ATAC analysis. A large RNA weight is a property of that analysis and its representations. It is not a statement that a cell is “80% controlled by RNA,” nor a direct assay-quality measurement or a probability that an annotation is correct.
+
+Those interpretations would require a different measurement model.
+
+## 2. Two clean partitions can disagree
+
+Construct eight cells. In RNA space, cells 1–4 are close together and cells 5–8 are close together. In ATAC space, odd-numbered cells are together and even-numbered cells are together.
+
+Neither modality is random noise. They encode different partitions of the same cell identities.
+
+![Complementary neighborhood partitions in constructed coordinates](figures/neighbors.png)
+
+*Figure 1. Original base-R plot. Coordinates are deterministic teaching values, not counts, measured molecular quantities or a UMAP. Cell labels are offset vertically to keep the eight nearby points identifiable.*
+
+Take the three nearest neighbors of each cell, excluding itself. Cell 1 has RNA neighbors {2, 3, 4} and ATAC neighbors {3, 5, 7}. The intersection contains one cell and the union contains five. Their Jaccard overlap is therefore **1/5 = 0.2**.
+
+```r
+rna  <- c(0, .1, .2, .3, 10, 10.1, 10.2, 10.3)
+atac <- c(0, 10, .1, 10.1, .2, 10.2, .3, 10.3)
+knn <- function(x, k = 3) {
+  d <- as.matrix(dist(x))
+  diag(d) <- Inf  # a cell must not be its own neighbor
+  t(apply(d, 1, function(v) order(v)[seq_len(k)]))
+}
+a <- knn(rna)
+b <- knn(atac)
+sapply(1:8, function(i) {
+  length(intersect(a[i, ], b[i, ])) /
+    length(union(a[i, ], b[i, ]))
+})
+# 0.2 0.2 0.2 0.2 0.2 0.2 0.2 0.2
+```
+
+Every cell has overlap 0.2 here. If we compare the RNA neighborhoods with themselves, every overlap is 1. The [executed base-R script](examples/neighbor_demo.R) checks both results, saves [the neighbors and scores](examples/results.csv), and regenerates the figure.
+
+This is a neighborhood diagnostic, not an implementation of WNN or its weight-learning procedure. It does not predict which weights Seurat would assign to these coordinates.
+
+## 3. Low overlap is a question, not a failure label
+
+In this construction, the disagreement is genuine complementary structure by design. In a real experiment, a low overlap could also reflect low coverage, batch effects, a cell-ID mismatch or an unmodeled biological program.
+
+The overlap alone cannot choose among those explanations. It depends on the selected features, reductions, dimensions, distance metric and neighborhood size. Trying several reasonable values of k is more informative than treating 0.2 as a universal cutoff.
+
+The minimum audit starts with identity: verify that both reductions refer to the same cells and that row order is correct. Next inspect modality-specific QC and biological sample labels. Finally, examine markers or regions that distinguish the conflicting neighborhoods. If the ATAC partition follows usable fragments while the RNA partition follows donor, a smooth joint embedding will not fix either interpretation.
+
+## 4. Inspect the graph before the UMAP
+
+A UMAP is a visualization derived from a chosen representation or graph. Its visual smoothness is not a test that both modalities agree. Two embeddings can also rotate or change shape while preserving similar neighbor relationships, making direct coordinate comparison misleading.
+
+For a real paired dataset, I would retain RNA-only, ATAC-only and joint neighborhoods. Then summarize overlap and neighbor identities by donor, cell state and usable depth. Rare states deserve separate inspection: a high dataset-wide average can hide a small population whose neighbors change substantially.
+
+It can help to ask whether a joint neighbor is supported by RNA, ATAC, both or neither of the two original k-neighbor sets. That last category need not be an error: joint construction can change rankings. It is a reason to inspect the combined evidence, rather than silently labeling every joint edge as agreement between modalities.
+
+## 5. What would convince me the integration helped?
+
+First, the combined representation should preserve useful structure supported by independent measurements or credible markers. Second, the result should not depend entirely on a single high-coverage donor. Third, important conclusions should survive reasonable choices of features, dimensions and neighborhood size.
+
+If labels were used to tune those choices, agreement with the same labels is no longer an independent validation. Keep the tuning information separate from evidence used to assess the final result.
+
+For reporting, I would save cell IDs, reductions, features, dimensions, k, modality weights, graph names and software versions. A figure legend should identify whether it shows an RNA, ATAC or joint embedding. These details make a neighborhood change reviewable instead of merely attractive.
+
+**Reproducibility.** Sources were checked on November 15, 2026. Run `Rscript examples/neighbor_demo.R` from this article's directory; no additional packages are needed. Only the constructed geometry and plot were run. No primary sequencing data were downloaded, and Seurat/WNN was not executed. The example demonstrates why disagreement deserves inspection, not that integration or either modality is wrong.

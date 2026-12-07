@@ -1,0 +1,128 @@
+---
+title: "Before Calling a TF Active: What Is the Background in chromVAR?"
+date: 2026-11-06
+categories: [bioinformatics, single-cell, epigenomics, scATAC-seq]
+description: "A four-peak example explains raw deviations, matched backgrounds, and why motif scores need a reference."
+image: figures/deviations.png
+resources:
+  - index-chinese.html
+  - figures/**
+  - examples/**
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+A motif's score lights up in one cell cluster. The plot looks convincing, and the next sentence almost writes itself: “This transcription factor is activated.”
+
+Before writing that sentence, I would look at the background peaks. Not a glamorous place to start, but a useful one.
+
+Today we will unpack one part of **chromVAR** with a four-row matrix. This is a method note, not a new-method announcement: the [original paper was published in 2017](https://www.nature.com/articles/nmeth.4401). It tackles sparse accessibility by pooling peaks sharing a motif or another annotation while accounting for technical bias. Understanding the reference behind a score remains useful when reading newer single-cell atlases.
+
+## 1. Which quantity are we comparing?
+
+Let the rows of a count matrix be peaks and the columns be cells. For peak i, compute its share of all counts across the dataset. Multiply that share by a cell's total counts to get an expected count for that peak in that cell.
+
+For a set of motif-containing peaks, add the observed counts, add the expected counts, and calculate:
+
+```text
+raw deviation = (observed - expected) / expected
+```
+
+The [authors' implementation](https://github.com/GreenleafLab/chromVAR/blob/master/R/compute_deviations.R) then uses background deviations: subtract their mean to obtain a bias-corrected deviation, and divide by their standard deviation to obtain the deviation Z-score. Those last two outputs have different units. A corrected deviation of 0.5 is not a Z-score of 0.5.
+
+The expected value is a pooled reference. It is not an untreated control sample, and it is not a prediction of absolute transcription-factor binding.
+
+## 2. Four peaks are enough to show the trap
+
+Here is a deliberately small count table. No entries come from a biological experiment.
+
+| Peak | Annotation in this example | Cell 1 | Cell 2 |
+|---|---|---:|---:|
+| p1 | Motif-containing peak | 40 | 10 |
+| p2 | Illustrative comparable control | 40 | 10 |
+| p3 | Alternative control | 10 | 40 |
+| p4 | Other peak | 10 | 40 |
+| Total | | 100 | 100 |
+
+Each peak contributes 50 of the dataset's 200 counts. The expected count is therefore 25 in each cell. For p1, the raw deviations are `(40-25)/25 = 0.6` and `(10-25)/25 = -0.6`.
+
+Now subtract the deviation of p2: both corrected values become zero. Subtract p3 instead: the contrast doubles to 1.2 and -1.2.
+
+Nothing changed in the motif counts. We changed what counted as an appropriate comparison.
+
+![Calculated deviations under two control choices](figures/deviations.png)
+
+*Figure 1. Original plot of the exact synthetic calculations. The controls were selected by hand to expose the arithmetic; this does not simulate chromVAR's background sampler or establish that any particular real signal is technical.*
+
+Here is the runnable calculation:
+
+```python
+counts = [[40, 10], [40, 10], [10, 40], [10, 40]]
+depth = [sum(row[c] for row in counts) for c in range(2)]
+expected = [[sum(row) / sum(depth) * d for d in depth]
+            for row in counts]
+raw = [[(o - e) / e for o, e in zip(row, exp)]
+       for row, exp in zip(counts, expected)]
+matched = [raw[0][c] - raw[1][c] for c in range(2)]
+wrong = [raw[0][c] - raw[2][c] for c in range(2)]
+print(raw[0], matched, wrong)
+```
+
+```text
+[0.6, -0.6] [0.0, 0.0] [1.2, -1.2]
+```
+
+The [complete script](examples/background_demo.py) checks the numbers, saves [JSON output](examples/results.json), and generates a companion SVG. The displayed plot is generated with the executed [base-R script](examples/plot_deviations.R). It uses only Python's standard library and was executed for this article.
+
+With one control set there is no background distribution from which to estimate a useful standard deviation. We therefore stop at corrected deviations. Reporting a Z-score here would manufacture precision the example does not contain.
+
+## 3. “Random peaks” are not automatically a fair background
+
+In the [official vignette](https://bioconductor.org/packages/release/bioc/vignettes/chromVAR/inst/doc/Introduction.html), background peaks are matched on **GC content and average accessibility**. You can obtain their indices with `getBackgroundPeaks()` and pass them explicitly to `computeDeviations()`.
+
+This comparison asks whether the motif-associated set behaves unusually relative to peaks with comparable measured properties. A uniformly sampled genome-wide background asks a different question. Even a large random set can be systematically different from the target set.
+
+There is a subtle limit to our toy example: p2 and p3 have the same mean count. We have supplied no sequences or GC values, so we cannot tell which the real matching procedure would favor. “Comparable control” describes our constructed scenario, not a conclusion recovered from these four rows. Matching on two properties also does not guarantee that two peaks share every source of variation.
+
+That distinction matters. A zero after correction means “no excess relative to this reference” in the calculation. It does not mean that the region is closed or that the factor is absent.
+
+## 4. What I would keep from a real run
+
+The following is an **unexecuted integration template**, checked against the documented API. It needs real filtered counts, aligned motif annotations and a compatible genome; these inputs are not bundled with this article.
+
+```r
+# Prerequisites: filtered peak-by-cell counts in a SummarizedExperiment,
+# genomic rowRanges and matching motif annotations in exactly the same order.
+# genome must be a BSgenome object matching the peak coordinate assembly.
+library(chromVAR)
+set.seed(20261106)
+counts_gc <- addGCBias(counts_filtered, genome = genome)
+bg <- getBackgroundPeaks(counts_gc)
+dev <- computeDeviations(counts_gc, annotations = motif_ix,
+                         background_peaks = bg)
+corrected <- deviations(dev)
+z <- deviationScores(dev)
+saveRDS(list(background = bg, deviations = dev), "chromvar-results.rds")
+sessionInfo()
+```
+
+I would preserve the peak coordinates and their order alongside that RDS file. Background indices are row numbers: changing the peak order changes their meaning. A seed cannot repair a mismatched reference or a reordered annotation matrix.
+
+Before comparing scores, I would check three things:
+
+- **Identity:** do count rows, genomic coordinates and motif rows refer to the same peaks in the same order?
+- **Reference:** were all cells being compared scored against the same peak universe and background procedure?
+- **Stability:** does the pattern persist across biological samples and reasonable changes to filtering or background sampling?
+
+Running each sample separately may change the pooled expectations and sampled backgrounds. Putting the resulting Z-scores next to one another does not by itself make their references equivalent. Record the analysis design before interpreting a cross-sample difference.
+
+## 5. A motif name is a candidate, not a protein measurement
+
+A sequence motif is a pattern in DNA. Different transcription factors can recognize similar patterns. If two factors have identical motif-hit columns in the annotation matrix, an accessibility-based calculation using those columns has no information with which to distinguish them.
+
+That is an identifiability problem you can see without a bigger model. RNA expression, protein measurements or targeted occupancy experiments can provide additional evidence, but they answer different questions and should be described separately.
+
+For a figure legend, I would write “higher chromVAR deviation Z-score for peaks carrying motif X.” To name a specific activated protein, I would want another piece of evidence.
+
+**Scope and reproducibility.** The example is deterministic teaching data, not a benchmark and not a reimplementation of chromVAR. Python calculations, base-R plotting and SVG generation were run; the R template and any primary sequencing analysis were not. Sources were checked on November 6, 2026. From this article's directory, run `python3 examples/background_demo.py` to regenerate the results.

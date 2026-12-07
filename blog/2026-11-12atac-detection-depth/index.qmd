@@ -1,0 +1,94 @@
+---
+title: "Normalized Totals, Unequal Detection: A scATAC-seq Depth Problem"
+date: 2026-11-12
+categories: [bioinformatics, single-cell, epigenomics, scATAC-seq]
+description: "An analytic detection model explains why column scaling cannot reverse binarization and sampling, with runnable base R."
+image: figures/detection.png
+resources:
+  - index-chinese.html
+  - figures/**
+  - examples/**
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+“The cells have been normalized. Why does sequencing depth still show up?”
+
+In scATAC-seq, scaling a cell's column and equalizing what was detected are different operations. A zero stays zero after multiplication. Binarizing the counts adds another change: a peak with ten observed fragments becomes indistinguishable from a peak with one.
+
+Today we will examine the consequence with a small analytic model. No biological dataset is needed, and no clustering algorithm will be asked to explain what happened.
+
+## 1. Start before the normalization step
+
+Imagine two peaks whose underlying sampling rates differ tenfold. Both rates stay fixed as sampling exposure increases. For a deliberately simplified model, let:
+
+```text
+count at peak i ~ Poisson(d × rate_i)
+```
+
+Here d is relative sampling exposure, not a calibrated number of sequencing reads. The rates summarize the hypothetical process that produces observed counts. This model ignores finite molecular complexity, alleles, PCR and other assay details; it is an illustration, not a fitted description of scATAC libraries.
+
+The probability of seeing at least one count is:
+
+```text
+P(count > 0) = 1 − exp(−d × rate_i)
+```
+
+That relationship bends. Doubling exposure does not double a probability that is already near one.
+
+## 2. A fixed tenfold ratio becomes a changing detection ratio
+
+Set the rare peak's rate to 0.01 and the common peak's to 0.1:
+
+```r
+d <- c(1, 10, 100)
+p_rare <- -expm1(-d * 0.01)   # 1 - exp(-d * 0.01)
+p_common <- -expm1(-d * 0.1)
+data.frame(d, p_rare, p_common, ratio = p_common / p_rare)
+```
+
+The common-to-rare count-rate ratio is always ten. The ratio of nonzero probabilities is approximately **9.56, 6.64 and 1.58** at exposures 1, 10 and 100, respectively.
+
+![Analytic detection curves under fixed biological rates](figures/detection.png)
+
+*Figure 1. Original base-R plot of exact probabilities under the stated Poisson teaching model. These curves are neither simulated sequencing observations nor experimental measurements. The two peak rates remain fixed throughout.*
+
+At low exposure, both probabilities are approximately exposure times rate. At high exposure, the common peak approaches certain detection first. Eventually both approach one, and their binary detection ratio approaches one too.
+
+The [executed R script](examples/detection_demo.R) checks the calculations, saves the [three-row summary](examples/results.csv) and [full curves](examples/detection_curve.csv), and regenerates the figure. Run `Rscript examples/detection_demo.R` in this article's directory; only base R is needed.
+
+## 3. Why column scaling cannot undo this
+
+Consider a binary peak-by-cell matrix. Dividing each nonzero value in a column by the number of detected peaks makes the column sum one. It cannot restore which rare peaks were missed or how many counts were collapsed to one.
+
+For any realized column in which two peaks are detected, scaling multiplies both by the same factor. Their within-column ratio is unchanged. In the population model above, the ratio of their expected binary entries varies with exposure. A shared scaling factor therefore cannot reconstruct the original count-rate ratio from those entries.
+
+There is a subtle statistical boundary here: a ratio of detection probabilities is not the expectation of a ratio of normalized random variables. We have calculated the former. The point is that detection changes feature weights before normalization, not that we have derived every normalization algorithm's expected output.
+
+Binarization can still be a useful choice. The calculation shows its trade-off, rather than proving that raw counts are always better. Count measurements can carry their own biases and saturation.
+
+## 4. TF-IDF is a specified transformation, not a generic promise
+
+The [Signac `RunTFIDF` documentation](https://stuartlab.org/signac/reference/runtfidf) lists four implementations and a scale-factor parameter. They differ in where TF, IDF and logarithms enter. Record the method, parameters and whether the input was counts or binary values; saying “we used TF-IDF” leaves an important part of the analysis unspecified.
+
+The [original Signac paper](https://stuartlab.org/pdf/Single-cell%20chromatin%20state%20analysis%20with%20Signac.pdf) describes TF-IDF followed by SVD and notes that the first LSI component typically captures depth. That is an empirical observation motivating a diagnostic, not a mathematical guarantee that component one is always disposable or that later components are free of depth effects.
+
+Our Poisson example does not implement TF-IDF or LSI. It isolates one reason a normalized representation can still contain sampling information.
+
+## 5. What I would inspect before dropping a component
+
+Signac's [documented `DepthCor` function](https://stuartlab.org/signac/reference/depthcor) computes correlations between total counts and reduced dimensions. On an existing object, the diagnostic call is:
+
+```r
+# API illustration only: not executed; requires a prepared Signac object.
+Signac::DepthCor(object = atac, assay = "peaks", reduction = "lsi", n = 30)
+```
+
+I would inspect several components, then color the same embedding by usable counts, detected peaks, biological sample and plausible cell identity. If depth and cell type move together, a large correlation alone cannot separate technical sampling from biology.
+
+A useful sensitivity analysis is to downsample higher-coverage cells at the fragment or count level and rerun the relevant preprocessing. For a fixed deduplicated fragment collection, this probes sampling from that collection; it does not model new library preparation or recover molecules that were never captured. Repeated thinning also makes the induced randomness visible.
+
+Keep the peak universe fixed for one comparison if the goal is to isolate depth effects. If peak calling changes at the same time, that is another moving part. Neither a depth-correlated component nor a cleaner UMAP should be the sole criterion for accepting or rejecting the result.
+
+**Reproducibility and scope.** Sources were checked on November 12, 2026. The base-R probability calculation and figure were run; the Signac call was not. No primary sequencing data were downloaded. The model explains a mechanism and supplies a diagnostic question; it does not estimate the size of the effect in any particular experiment.

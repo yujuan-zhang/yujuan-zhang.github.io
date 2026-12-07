@@ -1,0 +1,117 @@
+---
+title: "A Strong Peak–Gene Correlation Can Come Entirely from Cell States"
+date: 2026-11-07
+categories: [bioinformatics, single-cell, epigenomics, multiomics]
+description: "An eight-cell example separates pooled peak–RNA correlation from within-state association, with runnable R and an original plot."
+image: figures/pooled-vs-within.png
+resources:
+  - index-chinese.html
+  - figures/**
+  - examples/**
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+An arc connects an ATAC peak to a gene. The cells with more accessible chromatin also express more RNA. Is that enough to call the peak an enhancer of that gene?
+
+It is enough to nominate a relationship worth investigating. The more useful question is **where the relationship comes from**: variation inside a cell state, differences between cell states, or both.
+
+Today we will create a strong peak–gene correlation without any within-state correlation. The example is small enough to inspect one cell at a time. It is a diagnostic exercise, not a replacement for a peak-linking method.
+
+## 1. What does a peak–gene link actually measure?
+
+The [Signac `LinkPeaks` reference](https://stuartlab.org/signac/reference/linkpeaks) describes correlations between gene expression and accessibility of peaks near a gene's TSS. Its background accounts for peak GC content, accessibility and length when computing a Z-score and P-value.
+
+That background is important, but it does not turn an observational association into a perturbation experiment. A peak and a gene can both distinguish two cell states without fluctuating together inside either state.
+
+This matters even with genuinely paired ATAC and RNA measurements. Pairing tells us which two measurements came from the same cell. It does not tell us which variable caused the other.
+
+## 2. Eight cells, one convincing correlation
+
+Here is our complete synthetic dataset. The signals are continuous teaching values, not raw ATAC counts, normalized assay outputs or a simulated sequencing experiment.
+
+| Cell state | Peak signal | RNA signal |
+|---|---|---|
+| A | 1, 2, 3, 4 | 2, 1, 1, 2 |
+| B | 11, 12, 13, 14 | 12, 11, 11, 12 |
+
+State B has a higher average for both measurements. Within each state, however, increasing the peak signal does not give a linear RNA trend.
+
+```r
+d <- data.frame(
+  state = rep(c("A", "B"), each = 4),
+  peak = c(1, 2, 3, 4, 11, 12, 13, 14),
+  rna  = c(2, 1, 1, 2, 12, 11, 11, 12)
+)
+cor(d$peak, d$rna)
+sapply(split(d, d$state), function(z) cor(z$peak, z$rna))
+cor(d$peak - ave(d$peak, d$state),
+    d$rna  - ave(d$rna,  d$state))
+```
+
+The pooled correlation is **0.971** when rounded to three decimals. Within A it is **0**, within B it is **0**, and after subtracting state means from both signals it remains **0**.
+
+![Pooled and state-centered correlations](figures/pooled-vs-within.png)
+
+*Figure 1. Original base-R plot of deterministic synthetic values. Left: a strong pooled correlation. Right: the same points after subtracting state means; the two states overlap. No sequencing data or experimental result is shown.*
+
+The [complete executed script](examples/mixture_demo.R) writes the [cell table](examples/synthetic_cells.csv), saves [numeric results](examples/results.csv), regenerates the figure and verifies the calculations with assertions. Run it with `Rscript examples/mixture_demo.R` from this article's directory; no additional R packages are needed.
+
+## 3. The correlation came from the group means
+
+There is a precise way to describe this. If S denotes cell state, the law of total covariance gives:
+
+```text
+Cov(peak, RNA)
+  = average within-state covariance
+  + covariance of state-specific means
+```
+
+In this balanced example, using population denominators, those numbers are:
+
+```text
+25 = 0 + 25
+```
+
+All of the covariance comes from the difference between states. The script calculates both pieces independently and checks that they add up. This decomposition explains the pooled pattern; it does not diagnose an assay failure.
+
+Also, zero Pearson correlation does not imply statistical independence. Our constructed RNA values have a non-linear pattern within each state. We use them to demonstrate exactly the linear-correlation issue, without claiming that all possible dependence has disappeared.
+
+## 4. Should we always regress out cell type? No
+
+Subtracting state means answers a narrower question: is there residual linear co-variation beyond those state means? It is not a universal correction for regulatory biology.
+
+If a regulatory change helps establish the state itself, conditioning on state can remove part of the variation we wanted to study. Conversely, a pooled association can be a useful marker of a lineage program even when it does not identify one specific regulatory edge.
+
+The practical step is to write down the intended claim before fitting the model:
+
+| Intended claim | Useful first analysis | Remaining limitation |
+|---|---|---|
+| This pair marks a state transition | Pooled pattern plus state-specific summaries | A shared program may drive both |
+| This pair varies together within a state | Within-state analysis with enough coverage and replication | State labels can hide substructure |
+| This peak regulates this gene | Association plus suitable targeted perturbation evidence | Perturbation specificity and context still matter |
+
+Eight constructed cells cannot resolve a biological mechanism. Neither would multiplying them into thousands of duplicate rows.
+
+## 5. Three kinds of evidence that should keep their names
+
+Correlation links, contact-based predictions and perturbation results can support each other, but they are not interchangeable measurements.
+
+The [Activity-by-Contact model](https://abc-enhancer-gene-prediction.readthedocs.io/en/latest/) combines enhancer activity and enhancer–promoter contact information to predict connections. The [original 2019 study](https://www.nature.com/articles/s41588-019-0538-0) evaluated enhancer–promoter regulation using CRISPR perturbations. A predicted connection and a measured response to perturbation should retain separate labels in a result table.
+
+For a single-cell example, the [2024 SCENT study](https://www.nature.com/articles/s41588-024-01682-1) models accessibility–expression associations to build cell-type-specific enhancer–gene maps. It is a useful primary reference for moving beyond a pooled scatterplot; this post does not reproduce SCENT or compare its performance against Signac.
+
+When reviewing a link table, I would add columns for the analysis population, donor coverage, effect estimate, uncertainty, distance and evidence type. A browser arc alone cannot carry all of that context.
+
+## 6. What I would check on a real candidate
+
+Start with the cells actually used to estimate the link. Plot the paired measurements, color by state, and then inspect donor and usable depth. A donor with a distinctive state composition can dominate a pooled relationship.
+
+Next, ask whether the direction is reasonably consistent across informative donors within the relevant state. If a donor has almost no detectable peak signal, its within-donor correlation may be unstable or undefined; a missing estimate should not silently become zero.
+
+Finally, distinguish exploration from inference. After searching many peak–gene pairs and several state definitions, a small nominal P-value on the selected pair is not the whole uncertainty story. Preserve the tested pair universe, filtering rules and multiple-testing procedure. Matched peak backgrounds and donor-aware analysis address different problems.
+
+For the figure legend, a defensible first sentence is: “Peak accessibility and gene expression were positively associated across the analyzed cells.” The next sentence should say whether that association persisted inside states and across biological samples. That tells the reader more than renaming every arc an enhancer.
+
+**Scope.** Sources were checked on November 7, 2026. Only the synthetic base-R example was run. No primary sequencing data were downloaded, and Signac, ABC and SCENT were not executed. The zero correlations are arithmetic facts about the teaching table, not evidence that a real regulatory link is absent.

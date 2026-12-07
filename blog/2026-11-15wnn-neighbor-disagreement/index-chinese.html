@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="dcterms.date" content="2026-11-15" />
+  <title>相信联合 UMAP 之前，先比较 RNA 和 ATAC 的邻居</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>body{font-family:system-ui,-apple-system,sans-serif;color:#243447;line-height:1.8;max-width:930px;margin:52px auto;padding:0 26px}h1{font-size:2.5rem;line-height:1.2;max-width:800px}h2{margin-top:2.5rem;color:#15354d}a{color:#087f83}img{width:100%;height:auto}pre{overflow:auto;padding:20px;background:#f1f5f9;border-radius:10px;font-size:14px;line-height:1.55}table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{padding:10px 14px;border-bottom:1px solid #d9e2eb;text-align:left}th{background:#eaf2f5}p:has(em){color:#61758a;font-size:.9rem}nav#TOC{background:#f5f8fc;border-radius:12px;padding:16px 25px;margin:25px 0}nav#TOC ul{list-style:none;padding-left:0}nav#TOC li{margin:2px 0}nav#TOC a{text-decoration:none;font-size:.9rem}.date{color:#61758a}@media(max-width:650px){body{margin-top:85px}h1{font-size:2rem}table{font-size:.8rem}td,th{padding:7px}}</style><style>.blog-language{position:fixed;right:24px;top:20px;z-index:1000;border:1px solid #087f8c;border-radius:7px;background:white;padding:7px 16px;text-decoration:none;color:#087f8c;box-shadow:0 2px 8px #0001}</style><script>document.addEventListener('DOMContentLoaded',function(){var zh=location.pathname.endsWith('index-chinese.html');var a=document.createElement('a');a.className='blog-language';a.href=zh?'index.html':'index-chinese.html';a.textContent=zh?'English':'Chinese';a.setAttribute('aria-label',zh?'Read in English':'阅读中文版');document.body.appendChild(a);});</script>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">相信联合 UMAP 之前，先比较 RNA 和 ATAC 的邻居</h1>
+<p class="date">2026-11-15</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#一模态权重表示什么"
+id="toc-一模态权重表示什么">一、模态权重表示什么</a></li>
+<li><a href="#二两套清楚的结构也可以不一致"
+id="toc-二两套清楚的结构也可以不一致">二、两套清楚的结构，也可以不一致</a></li>
+<li><a href="#三重叠低是一个问题不是失败标签"
+id="toc-三重叠低是一个问题不是失败标签">三、重叠低，是一个问题，不是失败标签</a></li>
+<li><a href="#四先看图结构再看-umap"
+id="toc-四先看图结构再看-umap">四、先看图结构，再看 UMAP</a></li>
+<li><a href="#五怎样才算整合有帮助"
+id="toc-五怎样才算整合有帮助">五、怎样才算整合有帮助</a></li>
+</ul>
+</nav>
+<p>RNA 的 UMAP 分出了两群细胞，ATAC
+分出的却是另外两群。整合之后，联合嵌入看起来很整齐。分歧解决了吗？</p>
+<p>未必。联合表示是在选择如何组合信息。相信它之前，我会先看：每种模态到底把哪些细胞当成邻居？</p>
+<p>今天给配对的 RNA–ATAC
+数据做一个小型邻域检查。坐标全部人为指定，因此可以先把“信息互补”与“细胞连接出错”这两种问题分清楚。</p>
+<h2 id="一模态权重表示什么">一、模态权重表示什么</h2>
+<p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8238499/">Hao
+等人发表于 Cell 的 2021 年 WNN
+原始论文</a>提出，在同一细胞的多种测量中学习各模态的相对用途，并构建联合表示，而不是假定所有细胞都同样依赖某种模态。</p>
+<p><a
+href="https://satijalab.org/seurat/articles/weighted_nearest_neighbor_analysis.html">Seurat
+官方教程</a>展示了细胞特异的模态权重，以及 RNA–ATAC 联合分析。RNA
+权重高，描述的是当前分析及其表示中的相对用途，不等于细胞“80% 由 RNA
+控制”，也不是直接的实验质量测量，更不是注释正确的概率。</p>
+<p>要支持后面这些解释，需要不同的测量模型。</p>
+<h2
+id="二两套清楚的结构也可以不一致">二、两套清楚的结构，也可以不一致</h2>
+<p>构造八个细胞。在 RNA 空间，1–4 号靠近，5–8 号靠近。在 ATAC
+空间，奇数号靠近，偶数号靠近。</p>
+<p>两种模态都不是随机噪声，它们编码了同一批细胞的不同划分。</p>
+<figure>
+<img src="figures/neighbors.png" alt="人工坐标中的两套互补邻域" />
+<figcaption aria-hidden="true">人工坐标中的两套互补邻域</figcaption>
+</figure>
+<p><em>图 1：原创 base R
+图。坐标是确定性的教学数值，不是计数、实测分子量或
+UMAP。标签上下错开，以便辨认靠得很近的八个点。</em></p>
+<p>每个细胞取三个最近邻，并排除自己。1 号的 RNA 邻居是 {2, 3, 4}，ATAC
+邻居是 {3, 5, 7}。交集一个细胞，并集五个，因此 Jaccard 重叠为
+<strong>1/5 = 0.2</strong>。</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>rna  <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>, .<span class="dv">1</span>, .<span class="dv">2</span>, .<span class="dv">3</span>, <span class="dv">10</span>, <span class="fl">10.1</span>, <span class="fl">10.2</span>, <span class="fl">10.3</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>atac <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">10</span>, .<span class="dv">1</span>, <span class="fl">10.1</span>, .<span class="dv">2</span>, <span class="fl">10.2</span>, .<span class="dv">3</span>, <span class="fl">10.3</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>knn <span class="ot">&lt;-</span> <span class="cf">function</span>(x, <span class="at">k =</span> <span class="dv">3</span>) {</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  d <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(<span class="fu">dist</span>(x))</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">diag</span>(d) <span class="ot">&lt;-</span> <span class="cn">Inf</span>  <span class="co"># a cell must not be its own neighbor</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">t</span>(<span class="fu">apply</span>(d, <span class="dv">1</span>, <span class="cf">function</span>(v) <span class="fu">order</span>(v)[<span class="fu">seq_len</span>(k)]))</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> <span class="fu">knn</span>(rna)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">knn</span>(atac)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="fu">sapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">8</span>, <span class="cf">function</span>(i) {</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">length</span>(<span class="fu">intersect</span>(a[i, ], b[i, ])) <span class="sc">/</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">length</span>(<span class="fu">union</span>(a[i, ], b[i, ]))</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co"># 0.2 0.2 0.2 0.2 0.2 0.2 0.2 0.2</span></span></code></pre></div>
+<p>这里每个细胞的重叠都是 0.2。如果拿 RNA 邻域和自身比较，全部都是 1。<a
+href="examples/neighbor_demo.R">已运行的 base R
+脚本</a>检查这两种结果，保存<a
+href="examples/results.csv">邻居与分数</a>，并重新生成图。</p>
+<p>这只是邻域诊断，不是 WNN 或模态权重学习的实现，也不预测 Seurat
+会给这些坐标分配什么权重。</p>
+<h2
+id="三重叠低是一个问题不是失败标签">三、重叠低，是一个问题，不是失败标签</h2>
+<p>在本例中，分歧来自人为设定的互补结构。真实实验里，低重叠还可能来自覆盖不足、批次效应、细胞
+ID 错配，或者尚未解释的生物学程序。</p>
+<p>仅凭重叠不能区分这些情况。它还取决于特征、降维结果、维数、距离和邻居数量。尝试几个合理的
+k，比把 0.2 当成通用阈值更有信息。</p>
+<p>最基本的检查先从身份开始：两套降维是不是同一批细胞，行顺序是否正确？再检查每个模态的质量指标和生物学样本。最后，看看哪些基因或区域区分了这些不一致的邻域。如果
+ATAC 划分跟着有效片段数走，RNA
+划分跟着供体走，一张平滑的联合图并不能修好解释。</p>
+<h2 id="四先看图结构再看-umap">四、先看图结构，再看 UMAP</h2>
+<p>UMAP
+是从指定表示或图结构得到的可视化。视觉上平滑，不是两种模态一致的检验。反过来，两张嵌入可能旋转、变形，却仍保留相似邻域；直接比坐标也容易误判。</p>
+<p>对真实配对数据，我会分别保存 RNA、ATAC
+和联合邻域，再按供体、细胞状态和有效深度汇总重叠及邻居身份。稀有状态尤其要单独看：总体平均很高，也可能藏着一小群邻居变化很大的细胞。</p>
+<p>还可以问：一个联合邻居，得到 RNA、ATAC、两者，还是两套原始 k
+近邻都不支持？最后一种不一定出错，联合构建本来可能改变排名。但它提醒我们检查组合证据，别把每条联合边都默认为两种模态达成一致。</p>
+<h2 id="五怎样才算整合有帮助">五、怎样才算整合有帮助</h2>
+<p>首先，联合表示应该保留有独立测量或可信标记支持的有用结构。其次，结果不应完全依赖一个高覆盖供体。第三，重要结论应能经受合理的特征、维数和邻居数量变化。</p>
+<p>如果用标签调过这些选择，再用同一套标签评价一致性，就不是独立验证了。调参时看过的信息，要和最终评估证据分清。</p>
+<p>报告时，我会保存细胞
+ID、降维表示、特征、维数、k、模态权重、图名称和软件版本。图注则明确写
+RNA、ATAC
+还是联合嵌入。这样，邻居变化才是可以检查的结果，而不只是好看的图。</p>
+<p><strong>运行说明：</strong> 来源核查日期为 2026 年 11 月 15
+日。在本文目录执行 <code>Rscript examples/neighbor_demo.R</code>
+即可，不需要额外包。只运行了人工几何示例与绘图，没有下载测序数据，也没有执行
+Seurat/WNN。本例解释为什么值得检查分歧，不是在认定整合或某个模态有错。</p>
+</body>
+</html>

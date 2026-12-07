@@ -1,0 +1,116 @@
+---
+title: "OneCell CUT&Tag: What Do We Gain by Measuring Chromatin and RNA in the Same Cell?"
+date: 2026-10-15
+categories: [bioinformatics, single-cell, epigenomics, multiomics]
+description: "A look at a 2026 method, the public analysis resources, and the checks that matter before integrating modalities."
+image: figures/modalities.svg
+resources:
+  - index-chinese.html
+  - figures/**
+  - examples/**
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+A cell has started changing its chromatin state, but its RNA still looks familiar. Would an RNA-only atlas notice?
+
+That is a more interesting question than simply asking whether we can collect another molecular layer. The point of single-cell multiomics is to examine what the measurements agree about—and what they do not.
+
+Today's example is **OneCell CUT&Tag**, reported in *Nature Biotechnology* in 2026. This is a reading and analysis-planning note based on the paper's public abstract and author repositories, not a reproduction of its experiments or a full methods audit.
+
+## 1. What is new about this particular combination?
+
+The [OneCell paper](https://www.nature.com/articles/s41587-026-03259-1) reports matched chromatin, transcriptome, and surface-marker profiling, including very low-input applications. In the mammary-gland experiments, the authors describe epigenomic priming and remodeling that is not fully synchronous with transcription during basal-to-luminal conversion.
+
+That makes the practical question: can cells that look similar by RNA already differ in another measured layer? The reported observations motivate that question; they do not establish a universal order of events in every differentiation system.
+
+Same-cell multimodal profiling did not begin with this paper. Its contribution must be judged against existing assays, with attention to input requirements, coverage, throughput, and which molecular layers are actually measured in each experiment.
+
+![Computational matching and experimental pairing answer different questions](figures/modalities.svg)
+
+*Figure 1. Original conceptual diagram. Computational correspondence between different cells is not the same evidence as experimentally linked measurements from one cell. Both approaches can be useful.*
+
+## 2. CUT&Tag does not measure the same thing as ATAC-seq
+
+Both methods can use Tn5, but where the enzyme is directed matters. In [the original CUT&Tag study](https://www.nature.com/articles/s41467-019-09982-5), an antibody targets a chromatin-associated feature and recruits a tethered transposase. ATAC-seq instead probes accessible chromatin without that antibody targeting.
+
+| Measurement | A useful question | A conclusion it does not supply by itself |
+| --- | --- | --- |
+| ATAC-seq | Where is chromatin accessible? | Which particular histone modification is present? |
+| Histone-targeted CUT&Tag | Where is the antibody's target enriched? | Which transcript must change because of that enrichment? |
+| RNA profiling | Which transcripts are detected? | What is the complete regulatory cause of their abundance? |
+| Surface-marker measurement | Which assayed surface features are detected? | What is the complete cellular proteome? |
+
+An RNA–histone combination therefore adds a different layer from an RNA–accessibility combination. It does not make either assay a replacement for the other.
+
+Also distinguish **several marks studied across experiments** from **several marks measured simultaneously in one cell**. The existence of H3K4me1 and H3K27me3 datasets is not sufficient evidence of simultaneous measurement of both in every cell. Check each library's design.
+
+## 3. What I would download first
+
+The [authors' analysis repository](https://github.com/vallotlab/OneCell_CUTTag) links raw data under **GSE290486** and processed inputs and annotations under **Zenodo 10.5281/zenodo.18505452**. It organizes analysis into benchmarking, zygote, mammary-gland, transplantation, and sample-type blocks.
+
+For a first pass, I would start with processed matrices, fragments, and metadata for one clearly specified experiment. The README documents script dependencies: some analysis scripts require outputs from earlier preprocessing scripts. Opening a notebook is not the same as reproducing those inputs.
+
+The linked preprocessing projects are [scEpigenome](https://github.com/bioinfo-pf-curie/scEpigenome) and [scRNA-SmartSeq3](https://github.com/bioinfo-pf-curie/scRNA-SmartSeq3). Their roles matter: a paper's downstream figure code does not replace its read-processing workflow. Record repository revisions and environments before reproducing an analysis.
+
+No paper data were downloaded or processed for this post. The small exercise below only checks how cell identities and QC decisions should be handled.
+
+## 4. A matched cell is an identity, not a row number
+
+Imagine RNA and chromatin tables arriving in different orders. Joining row 1 to row 1 is unsafe. A barcode may also recur in different libraries, so a barcode string alone may not be globally unique.
+
+A useful starting key is a verified shared cell identifier plus library identity. Real data may require an explicit mapping table if the two pipelines encode IDs differently. Do not strip suffixes or rename barcodes until the relationship is documented.
+
+The [runnable exercise](examples/check_pairing.py) constructs five RNA cells and four chromatin cells. It finds three shared identities, of which two pass the illustrative filters in both modalities:
+
+```python
+# rna and chromatin are dictionaries indexed by (library, barcode).
+# The companion script defines the synthetic inputs and rejects duplicate keys.
+shared = sorted(rna.keys() & chromatin.keys())
+kept = [key for key in shared
+        if rna[key]["genes"] >= 300
+        and chromatin[key]["fragments"] >= 100
+        and chromatin[key]["frip"] >= 0.2]
+```
+
+These numbers are deliberately arbitrary, not OneCell recommendations. A real QC plan should examine distributions, background, antibody target, region definitions, and sample quality. A FRiP cutoff from ATAC-seq is not automatically suitable for every histone mark or feature set.
+
+![Three shared identities, two passing both illustrative filters](figures/pairing.svg)
+
+*Figure 2. Counts computed by the synthetic pairing script. “Both pass” means both modalities meet this exercise's thresholds, not that a cell has been biologically validated.*
+
+Report modality-specific retention as well as the intersection. Filtering for both measurements can preferentially remove particular states; a clean-looking paired subset need not represent the original sample without bias.
+
+## 5. The interesting result may be a disagreement
+
+Suppose an RNA-defined state contains cells with different chromatin signals near a candidate locus. That is worth following up, but several explanations remain:
+
+- The chromatin state may differ before a readily detected RNA change.
+- RNA may persist after another layer changes.
+- Sparse coverage, sequencing depth, or antibody background may produce an apparent mismatch.
+- The assigned region may not regulate the gene being discussed.
+
+These are hypotheses for an analysis, not findings from our exercise. A nearby peak is not automatically a validated enhancer–gene link. Cell-level correlation alone cannot distinguish all these explanations.
+
+I would first inspect each modality separately, verify sample and target metadata, and examine coverage in the candidate region. Then I would ask whether the association holds within cell states and across biological replicates, rather than only across clusters.
+
+For differential testing, retain sample-level replication. Thousands of cells improve the view within a sample; they do not create thousands of independent animals or donors. Aggregation by biological sample and cell state can be useful, but it must suit the question and the assay.
+
+## 6. What would persuade me to use it?
+
+The strongest case is a question that needs paired measurements: a rare state where chromatin and RNA may disagree, or limited material where measuring different cell aliquots would leave an important ambiguity.
+
+I would assess joint cell recovery, usable information per modality, the relevant antibody's performance, independent-sample replication, and the cost of obtaining the required depth. The phrase “single-cell resolution” alone does not tell us whether a particular locus is informative in every cell.
+
+Same-cell measurements remove the need to guess that particular correspondence between modalities. They do not remove technical effects, missing observations, or the need for causal experiments. Perturbation and suitable temporal designs remain important when the claim concerns regulatory order or mechanism.
+
+That is why this direction is exciting: not because the figure has another panel, but because we can ask a sharper question about a cell whose molecular layers do not yet tell the same story.
+
+Run the synthetic check from this directory:
+
+```bash
+python3 examples/check_pairing.py
+```
+
+*Sources checked October 15, 2026. All figures are original. The pairing code was run; output is in [results.json](examples/results.json). The authors' sequencing and analysis pipelines were not run. Paper-specific claims above are limited to publicly accessible material.*

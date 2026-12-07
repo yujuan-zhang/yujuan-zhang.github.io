@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh" xml:lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="dcterms.date" content="2026-10-14" />
+  <title>批次和处理组是同一列时，校正还能做什么？</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>body{font-family:system-ui,-apple-system,sans-serif;color:#243447;line-height:1.8;max-width:930px;margin:52px auto;padding:0 26px}h1{font-size:2.5rem;line-height:1.2;max-width:800px}h2{margin-top:2.5rem;color:#15354d}a{color:#087f83}img{width:100%;height:auto}pre{overflow:auto;padding:20px;background:#f1f5f9;border-radius:10px;font-size:14px;line-height:1.55}table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{padding:10px 14px;border-bottom:1px solid #d9e2eb;text-align:left}th{background:#eaf2f5}p:has(em){color:#61758a;font-size:.9rem}nav#TOC{background:#f5f8fc;border-radius:12px;padding:16px 25px;margin:25px 0}nav#TOC ul{list-style:none;padding-left:0}nav#TOC li{margin:2px 0}nav#TOC a{text-decoration:none;font-size:.9rem}.date{color:#61758a}@media(max-width:650px){body{margin-top:85px}h1{font-size:2rem}table{font-size:.8rem}td,th{padding:7px}}</style><style>.ml-language{position:fixed;right:24px;top:20px;z-index:1000;border:1px solid #087e8b;border-radius:7px;background:white;padding:7px 16px;text-decoration:none;color:#087e8b;box-shadow:0 2px 8px #0001}</style><script>document.addEventListener('DOMContentLoaded',function(){var zh=/index-chinese\.html$/.test(location.pathname);var a=document.createElement('a');a.className='ml-language';a.href=zh?'index.html':'index-chinese.html';a.textContent=zh?'English':'Chinese';a.setAttribute('aria-label',zh?'Read in English':'阅读中文版');document.body.appendChild(a);});</script>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">批次和处理组是同一列时，校正还能做什么？</h1>
+<p class="date">2026-10-14</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#先看样本表再看-pca" id="toc-先看样本表再看-pca">1.
+先看样本表，再看 PCA</a></li>
+<li><a href="#把公式展开成数字" id="toc-把公式展开成数字">2.
+把公式展开成数字</a></li>
+<li><a href="#三种解释得到完全一样的拟合"
+id="toc-三种解释得到完全一样的拟合">3.
+三种解释，得到完全一样的拟合</a></li>
+<li><a href="#批次校正不能补出什么" id="toc-批次校正不能补出什么">4.
+批次校正不能补出什么？</a></li>
+<li><a href="#更好的设计增加了什么信息"
+id="toc-更好的设计增加了什么信息">5.
+更好的设计，增加了什么信息？</a></li>
+<li><a href="#自己运行检查" id="toc-自己运行检查">自己运行检查</a></li>
+</ul>
+</nav>
+<p>对照组全部在周一建库，处理组全部在周五建库。PCA
+把两组分得很漂亮。</p>
+<p>这是处理效果、建库日期，还是两者都有？</p>
+<p>如果批次确实带来额外差异，把它加入模型通常是合理的。但有一种情况，加进去会暴露问题，而不是解决问题：<strong>批次与处理组记录了完全相同的信息。</strong></p>
+<p>今天不用下载测序数据，直接复现这个问题。下面的样本和表达值都是教学构造。</p>
+<h2 id="先看样本表再看-pca">1. 先看样本表，再看 PCA</h2>
+<p>假设有六个独立样本：</p>
+<table>
+<thead>
+<tr>
+<th>样本</th>
+<th>批次</th>
+<th>条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1</td>
+<td>A</td>
+<td>control</td>
+</tr>
+<tr>
+<td>S2</td>
+<td>A</td>
+<td>control</td>
+</tr>
+<tr>
+<td>S3</td>
+<td>A</td>
+<td>control</td>
+</tr>
+<tr>
+<td>S4</td>
+<td>B</td>
+<td>treated</td>
+</tr>
+<tr>
+<td>S5</td>
+<td>B</td>
+<td>treated</td>
+</tr>
+<tr>
+<td>S6</td>
+<td>B</td>
+<td>treated</td>
+</tr>
+</tbody>
+</table>
+<p>有生物学重复，但任何一个批次内部都没有处理与对照的比较。再往 A
+加十个对照、往 B 加十个处理样本，问题仍然存在。</p>
+<figure>
+<img src="figures/design.svg" alt="完全混杂的设计与交叉安排" />
+<figcaption aria-hidden="true">完全混杂的设计与交叉安排</figcaption>
+</figure>
+<p><em>图 1.
+原创示意图。左边：处理变化时，批次也一起变化。右边：每个批次都有两种条件，每种组合有两个独立样本。</em></p>
+<p>PCA
+总结的是表达数据里的变化。它不能补出样本表里缺失的比较，仅凭分群形状也不能确定差异来源。</p>
+<h2 id="把公式展开成数字">2. 把公式展开成数字</h2>
+<p><a
+href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/model.matrix.html">R
+的 model.matrix
+文档</a>介绍了怎样把分类变量展开成设计矩阵。明确参考水平，使用通常的
+treatment 编码：</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>meta <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">batch =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;A&quot;</span>, <span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;B&quot;</span>), <span class="at">levels=</span><span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>)),</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">condition =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">&quot;control&quot;</span>, <span class="st">&quot;control&quot;</span>, <span class="st">&quot;control&quot;</span>, <span class="st">&quot;treated&quot;</span>, <span class="st">&quot;treated&quot;</span>, <span class="st">&quot;treated&quot;</span>),</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>                     <span class="at">levels=</span><span class="fu">c</span>(<span class="st">&quot;control&quot;</span>, <span class="st">&quot;treated&quot;</span>))</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(<span class="sc">~</span> batch <span class="sc">+</span> condition, <span class="at">data=</span>meta)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(X)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">c</span>(<span class="at">rank=</span><span class="fu">qr</span>(X)<span class="sc">$</span>rank, <span class="at">columns=</span><span class="fu">ncol</span>(X)))  <span class="co"># 秩为 2，列数为 3</span></span></code></pre></div>
+<p>三列分别是截距、批次 B 和处理组：</p>
+<pre class="text"><code>1  0  0
+1  0  0
+1  0  0
+1  1  1
+1  1  1
+1  1  1</code></pre>
+<p>后两列一模一样。列满秩的设计能为各个系数提供独立信息；这里想估计三个系数，矩阵的秩却只有二。</p>
+<p><a
+href="https://www.bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html#model-matrix-not-full-rank">DESeq2
+文档的 “Model matrix not full rank”
+部分</a>把完全混杂列为报错原因之一。冗余变量、缺失的分类组合也可能造成问题，所以看到报错应该检查矩阵，不能只凭提示就认定原因。</p>
+<h2 id="三种解释得到完全一样的拟合">3. 三种解释，得到完全一样的拟合</h2>
+<p>先用一个简单线性模型看清问题：</p>
+<pre class="text"><code>拟合表达 = 截距 + 批次效应 × 是否批次 B
+                + 处理效应 × 是否 treated</code></pre>
+<p>这里的表达单位是任意构造的，不是在拟合 RNA-seq 计数。观测值为
+<code>[3, 4, 5, 7, 8, 9]</code>，两组均值是 4 和 8。</p>
+<p>下面三种解释，都会得到 <code>[4, 4, 4, 8, 8, 8]</code>：</p>
+<table>
+<thead>
+<tr>
+<th>解释</th>
+<th style="text-align: right;">截距</th>
+<th style="text-align: right;">批次效应</th>
+<th style="text-align: right;">处理效应</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>差异全归给批次</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>差异全归给处理</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>两边各分一半</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+</tr>
+</tbody>
+</table>
+<p>残差也完全相同。更一般地，把一个效应增加任意数，再从另一个效应减去相同的数，所有样本的拟合值都不变。</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>condition <span class="op">=</span> np.array([<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>])</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>batch <span class="op">=</span> condition.copy()</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> np.column_stack([np.ones(<span class="dv">6</span>), batch, condition])</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>beta_batch <span class="op">=</span> np.array([<span class="fl">4.</span>, <span class="fl">4.</span>, <span class="fl">0.</span>])</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>beta_treatment <span class="op">=</span> np.array([<span class="fl">4.</span>, <span class="fl">0.</span>, <span class="fl">4.</span>])</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>np.testing.assert_allclose(X <span class="op">@</span> beta_batch, X <span class="op">@</span> beta_treatment)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(X <span class="op">@</span> beta_batch)  <span class="co"># [4. 4. 4. 8. 8. 8.]</span></span></code></pre></div>
+<figure>
+<img src="figures/ambiguity.svg" alt="不同系数分配产生相同拟合" />
+<figcaption aria-hidden="true">不同系数分配产生相同拟合</figcaption>
+</figure>
+<p><em>图 2.
+使用已计算教学例子绘制的原创图解。现有样本只提供批次效应与处理效应之和的信息。</em></p>
+<p>最小二乘求解器仍可能返回一组系数。这个例子里，NumPy
+的最小范数解把差异平分。这只是选择一个解的数学规则，不证明技术与生物学各贡献一半。</p>
+<p>同样，加入先验或正则化也可能让程序返回唯一答案。但拆分依据来自新增的假设，不是这六个样本突然提供了新信息。</p>
+<h2 id="批次校正不能补出什么">4. 批次校正不能补出什么？</h2>
+<p>想去掉批次、保留处理效应，首先得有合理依据把两者分开。在上述模型中，这些样本没有提供这个依据。</p>
+<p>忽略处理因素，只移除批次，可能把你想研究的组间差异一起去掉。把处理放进“保护”设计，也不会补出独立的批次比较。换名字、调换公式顺序，都不会改变已有信息。</p>
+<p><a
+href="https://divingintogeneticsandgenomics.com/post/batch-effect-correct-or-not-bulk-rnaseq/">Chatomics
+的批次效应文章</a>讨论了画图时调整数据、差异分析时在模型中处理批次的区别。本文聚焦的是更前面的设计问题：如果两种来源无法分开，图和统计解释都要受这个限制。</p>
+<p>设计合适时，DESeq2
+通常保留符合要求的计数输入，在公式里一起建模批次和条件。<a
+href="https://link.springer.com/article/10.1186/s13059-014-0550-8">DESeq2
+原始论文</a>介绍了它的负二项模型。上面的线性例子只是解释设计问题，不是复现整个计数分析。</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 未运行的 DESeq2 模板；先确认设计和输入符合要求。</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># counts：基因 × 样本；meta 行顺序必须与计数列顺序一致。</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(<span class="fu">colnames</span>(counts), <span class="fu">rownames</span>(meta)))</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(<span class="sc">~</span> batch <span class="sc">+</span> condition, <span class="at">data=</span>meta)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">qr</span>(X)<span class="sc">$</span>rank <span class="sc">==</span> <span class="fu">ncol</span>(X))</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>dds <span class="ot">&lt;-</span> DESeq2<span class="sc">::</span><span class="fu">DESeqDataSetFromMatrix</span>(</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">countData=</span>counts, <span class="at">colData=</span>meta, <span class="at">design=</span><span class="sc">~</span> batch <span class="sc">+</span> condition</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>不要因为 PCA
+更好看，就把任意减过批次、做过变换的矩阵送进计数模型。</p>
+<h2 id="更好的设计增加了什么信息">5. 更好的设计，增加了什么信息？</h2>
+<p>图 1
+右边每个批次都有两种条件。在加性模型下，批次内比较帮助估计处理效应，跨批次比较帮助估计批次效应。</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>meta_balanced <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">batch =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>), <span class="at">each=</span><span class="dv">4</span>), <span class="at">levels=</span><span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>)),</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">condition =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;control&quot;</span>, <span class="st">&quot;control&quot;</span>, <span class="st">&quot;treated&quot;</span>, <span class="st">&quot;treated&quot;</span>), <span class="dv">2</span>),</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>                     <span class="at">levels=</span><span class="fu">c</span>(<span class="st">&quot;control&quot;</span>, <span class="st">&quot;treated&quot;</span>))</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>Z <span class="ot">&lt;-</span> <span class="fu">model.matrix</span>(<span class="sc">~</span> batch <span class="sc">+</span> condition, <span class="at">data=</span>meta_balanced)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">qr</span>(Z)<span class="sc">$</span>rank <span class="sc">==</span> <span class="fu">ncol</span>(Z))  <span class="co"># 秩为 3</span></span></code></pre></div>
+<p>完全平衡很有帮助，但不是满秩的必要条件。反过来，满秩也不保证分析可靠：条件重叠太少、重复不足、异常样本或错误假设，都可能让估计不稳定。如果不同批次的处理效应不同，加性模型也可能不够。</p>
+<p>收数据之前，把条件与建库日期、中心、板号及其他可能的技术因素列成交叉表。条件允许时，随机化并把不同条件分配到各处理批次。记录真实批次；随手编的重复编号不自动等于批次。</p>
+<p>如果实验已经完全混杂，就如实报告限制。额外的跨批次对照或校准信息，只有在明确、合理的假设下才能帮助拆分。最有力的补救，往往是新增真正提供缺失比较的观测。</p>
+<h2 id="自己运行检查">自己运行检查</h2>
+<p><a href="examples/design_check.R">基础 R
+脚本</a>打印样本交叉表并检查秩；<a href="examples/design_demo.py">NumPy
+脚本</a>检查相同拟合与秩变化。两者已实际运行，输出保存在脚本旁。</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">--vanilla</span> examples/design_check.R</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> examples/design_demo.py</span></code></pre></div>
+<p>DESeq2 模板没有运行，本文也没有分析真实生物数据。下次画 PCA
+之前，先花一分钟看看样本表。有时最有用的分析，就是发现实验从来没有做过哪一种比较。</p>
+<p><em>资料核查日期：2026 年 10 月 14
+日。全部图解为原创教学图。数值结果见 <a
+href="examples/results.json">results.json</a>，基础 R 输出见 <a
+href="examples/R-check.txt">R-check.txt</a>。</em></p>
+</body>
+</html>

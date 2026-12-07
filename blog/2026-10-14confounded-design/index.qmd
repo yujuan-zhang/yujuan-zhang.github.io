@@ -1,0 +1,171 @@
+---
+title: "When Batch and Condition Are the Same Column"
+date: 2026-10-14
+categories: [bioinformatics, RNA-seq, experimental-design]
+description: "Why a batch-correction button cannot resolve perfect confounding, with runnable R and Python examples."
+image: figures/design.svg
+resources:
+  - index-chinese.html
+  - figures/**
+  - examples/**
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+All controls were prepared on Monday. All treated samples were prepared on Friday. The PCA separates the groups beautifully.
+
+Is that treatment, preparation day, or both?
+
+Adding `batch` to the design is usually sensible when batch is a real source of unwanted variation. But there is a case where adding the term exposes a problem instead of solving it: **batch and condition contain exactly the same information.**
+
+Today we will reproduce that problem without downloading a sequencing dataset. Every sample and expression value below is constructed for teaching.
+
+## 1. Start with the sample sheet, not the PCA
+
+Consider six independent samples:
+
+| Sample | Batch | Condition |
+| --- | --- | --- |
+| S1 | A | control |
+| S2 | A | control |
+| S3 | A | control |
+| S4 | B | treated |
+| S5 | B | treated |
+| S6 | B | treated |
+
+There are biological replicates, but no treatment comparison within either batch. Adding ten more controls to A and ten more treated samples to B would retain the same problem.
+
+![Confounded design and a crossed alternative](figures/design.svg)
+
+*Figure 1. Original schematic. Left: condition changes only when batch changes. Right: both conditions occur within each batch, with two independent samples per combination.*
+
+A PCA plot summarizes variation in the expression data. It cannot supply the missing comparison in the sample sheet. The shape of the plot alone does not establish what caused the separation.
+
+## 2. Turn the formula into numbers
+
+[R's model.matrix documentation](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/model.matrix.html) explains how factor variables expand into design columns. With explicit reference levels and ordinary treatment contrasts:
+
+```r
+meta <- data.frame(
+  batch = factor(c("A", "A", "A", "B", "B", "B"), levels=c("A", "B")),
+  condition = factor(c("control", "control", "control", "treated", "treated", "treated"),
+                     levels=c("control", "treated"))
+)
+X <- model.matrix(~ batch + condition, data=meta)
+print(X)
+print(c(rank=qr(X)$rank, columns=ncol(X)))  # rank 2, columns 3
+```
+
+The three columns are intercept, batch B, and treated condition. Their rows are:
+
+```text
+1  0  0
+1  0  0
+1  0  0
+1  1  1
+1  1  1
+1  1  1
+```
+
+The last two columns are identical. A full-column-rank design would provide independent information for each coefficient. Here the rank is two, although we asked for three coefficients.
+
+The [DESeq2 vignette's “Model matrix not full rank” section](https://www.bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html#model-matrix-not-full-rank) identifies perfect confounding as one cause of this error. Other causes include redundant terms and missing factor combinations, so the error message is a prompt to inspect the matrix, not a diagnosis by itself.
+
+## 3. Three explanations, exactly the same fit
+
+Use a simple linear model to see the ambiguity:
+
+```text
+fitted expression = intercept + batch effect × batch_B
+                              + treatment effect × treated
+```
+
+This is a teaching model for arbitrary expression units, not a model fitted to RNA-seq counts. For the constructed observations `[3, 4, 5, 7, 8, 9]`, the group means are 4 and 8.
+
+All three explanations below give fitted values `[4, 4, 4, 8, 8, 8]`:
+
+| Explanation | Intercept | Batch effect | Treatment effect |
+| --- | ---: | ---: | ---: |
+| All difference assigned to batch | 4 | 4 | 0 |
+| All difference assigned to treatment | 4 | 0 | 4 |
+| Difference split equally | 4 | 2 | 2 |
+
+The residuals are the same too. More generally, increasing one of the two effects by any amount and decreasing the other by the same amount leaves every fitted value unchanged.
+
+```python
+import numpy as np
+
+condition = np.array([0, 0, 0, 1, 1, 1])
+batch = condition.copy()
+X = np.column_stack([np.ones(6), batch, condition])
+beta_batch = np.array([4., 4., 0.])
+beta_treatment = np.array([4., 0., 4.])
+np.testing.assert_allclose(X @ beta_batch, X @ beta_treatment)
+print(X @ beta_batch)  # [4. 4. 4. 8. 8. 8.]
+```
+
+![Different coefficient allocations give the same fitted observations](figures/ambiguity.svg)
+
+*Figure 2. Original diagram using the computed teaching example. The observed rows only inform the sum of batch and treatment effects.*
+
+A least-squares solver can still return a coefficient vector. In our example, NumPy's minimum-norm solution splits the difference equally. That is a mathematical convention for choosing a solution; it is not evidence that half the difference is technical and half biological.
+
+Likewise, a prior or regularization penalty can make the calculation return a unique answer. The separation then depends on those additional assumptions, not information newly created by the six samples.
+
+## 4. What batch correction cannot recover
+
+To subtract a batch effect while retaining treatment, we first need a defensible way to distinguish them. These samples do not provide it under the stated model.
+
+Removing batch while omitting treatment can remove the same group difference you wanted to study. Protecting treatment in the design does not supply an independent batch comparison. Renaming factors or switching their order does not change the available information.
+
+[Chatomics' batch-effect article](https://divingintogeneticsandgenomics.com/post/batch-effect-correct-or-not-bulk-rnaseq/) discusses the useful distinction between adjustment for visualization and modeling batch during differential expression. This post focuses on the design failure that prevents a clean separation in either interpretation.
+
+For a suitable RNA-seq design, a standard DESeq2 route models batch with condition while retaining the appropriate count input. The [original DESeq2 paper](https://link.springer.com/article/10.1186/s13059-014-0550-8) describes its negative-binomial modeling framework. The linear example above demonstrates the design problem; it does not reproduce that full framework.
+
+```r
+# Unexecuted DESeq2 template; only use after checking the design and inputs.
+# counts: genes × samples; meta rows must match count columns.
+stopifnot(identical(colnames(counts), rownames(meta)))
+X <- model.matrix(~ batch + condition, data=meta)
+stopifnot(qr(X)$rank == ncol(X))
+
+dds <- DESeq2::DESeqDataSetFromMatrix(
+  countData=counts, colData=meta, design=~ batch + condition
+)
+```
+
+Do not feed an arbitrary batch-subtracted, transformed matrix into a count model simply because its PCA looks better.
+
+## 5. What a better design buys you
+
+In the right-hand design of Figure 1, each batch contains both conditions. Under the additive model, within-batch comparisons inform treatment, while cross-batch comparisons inform batch.
+
+```r
+meta_balanced <- data.frame(
+  batch = factor(rep(c("A", "B"), each=4), levels=c("A", "B")),
+  condition = factor(rep(c("control", "control", "treated", "treated"), 2),
+                     levels=c("control", "treated"))
+)
+Z <- model.matrix(~ batch + condition, data=meta_balanced)
+stopifnot(qr(Z)$rank == ncol(Z))  # rank 3
+```
+
+Perfect balance is helpful but not necessary for full rank. Conversely, full rank is not a promise of good inference: weak overlap, few replicates, outliers, or incorrect assumptions can still produce unstable estimates. If treatment effects differ by batch, an additive model may also be inadequate.
+
+Before collecting data, cross-tabulate condition against preparation date, center, plate, and other plausible technical variables. Randomize and distribute conditions across handling groups where practical. Record real batch labels; an arbitrary replicate number is not automatically a batch.
+
+If the experiment is already completely confounded, report that limitation. Additional cross-batch controls or calibration information can help only under explicit, defensible assumptions. The strongest fix is often new observations that supply the missing comparison.
+
+## Try the checks
+
+The [base-R script](examples/design_check.R) prints the sample tables and checks ranks. The [NumPy script](examples/design_demo.py) verifies the identical fits and the rank change. Both were run; outputs are saved beside the scripts.
+
+```bash
+Rscript --vanilla examples/design_check.R
+python3 examples/design_demo.py
+```
+
+The DESeq2 template was not run, and no biological dataset was analyzed. Before the next PCA, take a minute with the sample sheet. Sometimes the most useful analysis is discovering which comparison your experiment never made.
+
+*Sources checked October 14, 2026. All figures are original teaching diagrams. Numerical outputs are in [results.json](examples/results.json); base-R output is in [R-check.txt](examples/R-check.txt).*

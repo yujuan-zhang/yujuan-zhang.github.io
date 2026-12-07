@@ -1,0 +1,83 @@
+---
+title: "caQTL and eQTL Signals Do Not Yet Make a Regulatory Chain"
+date: 2026-11-23
+categories: [bioinformatics, epigenomics, genetics, colocalization]
+description: "Reading the October 2026 TenK10K chromatin study through shared versus distinct causal-variant hypotheses."
+image: figures/hypotheses.png
+resources:
+  - index-chinese.html
+  - figures/**
+  - examples/**
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+A variant is associated with chromatin accessibility. Nearby, a variant is associated with gene expression. Add a disease GWAS signal, and it is tempting to draw a chain: variant → open chromatin → gene → disease.
+
+Before drawing it, separate two questions: **do the association signals share a causal variant, and does one molecular trait mediate the other?** Colocalization addresses the first under a model. It does not settle the second.
+
+A large study published in October 2026 makes this distinction especially practical.
+
+## 1. A new atlas gives us candidate links, not permission to skip inference
+
+[“Genetic variants shape single-cell chromatin accessibility and disease risk”](https://www.nature.com/articles/s41586-026-11173-4), published October 28, 2026 in Nature, studies chromatin accessibility across 1,042 donors. It integrates caQTL and eQTL evidence and reports colocalization-supported candidate regulatory elements.
+
+The [authors' analysis repository](https://github.com/powellgenomicslab/tenk10k_phase1_multiome) is a starting point for reading the workflow. The paper separates controlled-access individual-level data from public summary resources. This post does not download those data or reproduce its links.
+
+Instead, we will unpack one inference step using three invented variants.
+
+## 2. Two associated traits can have distinct signals
+
+The [original coloc paper](https://journals.plos.org/plosgenetics/article?id=10.1371/journal.pgen.1004383) distinguishes five hypotheses. H0 has neither trait associated; H1 and H2 have only one trait associated. H3 has both traits associated through different causal variants. H4 has both associated through a shared causal variant.
+
+The [official single-causal-variant vignette](https://chr1swallace.github.io/coloc/articles/a03_enumeration.html) describes the corresponding model. The “single” restriction is per trait within the analyzed region, not a biological assertion that all loci have only one signal.
+
+For the calculation below, assign very strong Bayes-factor support to variant 1 for trait 1. Trait 2 either supports variant 1 or variant 2. These are invented evidence values, not P-values, measured effect sizes or outputs from fine-mapping software.
+
+## 3. Enumerate shared and distinct configurations
+
+Under the simple uniform-prior enumeration, shared configurations sum products at the same variant index. Distinct configurations sum products at different indices. The priors weight those sums before normalization across the five hypotheses.
+
+```r
+b1 <- c(1e8, 1, 1)
+b2 <- c(1, 1e8, 1)
+p1 <- p2 <- 1e-4
+p12 <- 1e-5
+pair_weights <- outer(b1, b2)
+w <- c(H0 = 1,
+       H1 = p1 * sum(b1), H2 = p2 * sum(b2),
+       H3 = p1 * p2 * sum(pair_weights[row(pair_weights) != col(pair_weights)]),
+       H4 = p12 * sum(b1 * b2))
+w / sum(w)
+```
+
+The [executed base-R script](examples/coloc_demo.R) also evaluates the shared-variant case, checks that the posteriors sum to one and saves [results](examples/results.csv) plus [the invented inputs](examples/invented_bayes_factors.csv). Run `Rscript examples/coloc_demo.R`; no extra packages are needed.
+
+![Shared versus distinct association configurations](figures/hypotheses.png)
+
+*Figure 1. Original calculation with invented Bayes factors and fixed per-variant prior parameters p1 = p2 = 10⁻⁴, p12 = 10⁻⁵. It illustrates the enumeration behind a single-signal model; it does not run the coloc package or reproduce TenK10K results.*
+
+In this deliberately clear example, the shared case favors H4 above 0.99; the distinct case favors H3 above 0.99. Both traits can be strongly associated in the same region while the answer to the sharing question changes completely.
+
+Actual summary statistics often give less decisive evidence because linked variants can have similar support. The posterior depends on the included variants, their evidence and the priors. A high H4 value is conditional on that model and those inputs, not a universal probability that a proposed regulatory story is true.
+
+## 4. Sharing a variant is not the same as proving mediation
+
+Even if the same variant affects both traits, it could affect chromatin and expression through separate mechanisms. A chain through chromatin is one explanation, not the only one.
+
+Similarly, a shared disease association does not alone prove that the measured expression change mediates disease risk. Perturbations, compatible effect directions, cell-context evidence and appropriately justified causal analyses can add information, but their assumptions should remain visible.
+
+It is useful to preserve separate evidence labels: association, fine-mapping, colocalization, predicted peak–gene connection and functional perturbation. Merging them into one “validated enhancer” column discards distinctions a reviewer needs.
+
+## 5. What I would audit on a real locus
+
+First, align the genomic assembly and variant identities. Then inspect allele harmonization, effect estimates, standard errors and which variants survived filtering in both datasets. An omitted causal candidate can change the comparison; picking only the most significant SNPs is not the same as analyzing the locus.
+
+Next, ask whether there is evidence for multiple signals. A single-causal-variant model can be an inadequate description. Use a method appropriate to that architecture, and record the LD information required by any fine-mapping or multi-signal approach. Population and sample context matter.
+
+Finally, check prior sensitivity and inspect the full H0–H4 result. Low H4 driven by weak evidence for one trait differs from strong H3 evidence for distinct variants. A binary “colocalized: yes/no” loses that distinction.
+
+For reporting the 2026 atlas, I would describe a candidate as having shared-variant support under the stated analysis, then separately describe any evidence for a mechanistic chain. That phrasing keeps a rich resource useful without giving one posterior more biological meaning than it carries.
+
+**Scope.** Sources were checked on November 23, 2026. Only the three-variant base-R enumeration and plot were run. No real QTL statistics were analyzed; coloc, fine-mapping and mediation models were not executed. This is an inference exercise, not an independent validation of the atlas.

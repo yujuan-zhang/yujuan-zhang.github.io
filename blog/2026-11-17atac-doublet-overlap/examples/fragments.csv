@@ -1,0 +1,13 @@
+"case","start","end"
+"Dispersed",5,15
+"Dispersed",25,35
+"Dispersed",45,55
+"Dispersed",65,75
+"Overlapping",40,60
+"Overlapping",42,62
+"Overlapping",44,64
+"Overlapping",46,66
+"Duplicated",40,60
+"Duplicated",40,60
+"Duplicated",40,60
+"Duplicated",40,60

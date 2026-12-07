@@ -1,0 +1,82 @@
+---
+title: "Four Fragments in a Peak Are Not Four Fragments at One Position"
+date: 2026-11-17
+categories: [bioinformatics, single-cell, scATAC-seq, quality-control]
+description: "A fragment-geometry example explains what count-based doublet detection preserves that a peak total can lose."
+image: figures/overlap.png
+resources:
+  - index-chinese.html
+  - figures/**
+  - examples/**
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+A peak has four fragments in one cell barcode. Does that mean the barcode contains two nuclei?
+
+Not from that number alone. Four fragments spread across a broad peak are different evidence from four fragments overlapping the same genomic position. That distinction is easy to lose when a fragment file becomes a peak-by-cell matrix.
+
+Today we will inspect three tiny interval sets and connect the calculation to count-based scATAC doublet detection.
+
+## 1. What AMULET counts is more specific than a peak total
+
+The [original AMULET study](https://pubmed.ncbi.nlm.nih.gov/34465366/) uses excess overlapping reads to identify multiplets in single-nucleus ATAC-seq. Its starting point is the limited number of genomic copies in a diploid nucleus. The paper also discusses alternative sources of excess overlap, including repetitive sequences, PCR duplication and alignment errors.
+
+That is not the rule “any peak with more than two fragments is a doublet.” A peak can span multiple non-overlapping captured intervals.
+
+The [official scDblFinder scATAC vignette](https://bioconductor.org/packages/release/bioc/vignettes/scDblFinder/inst/doc/scATAC.html) distinguishes a fragment-based AMULET implementation from a count-matrix approximation, reporting lower performance for the latter. The input representation matters because it preserves different information.
+
+## 2. Same peak count, different geometry
+
+Construct a 100-base window and place four fragments in it. In the first case, they occupy separate intervals. In the second, all four share part of the window. In the third, the same coordinates appear four times.
+
+![Artificial fragments and their base-resolution overlap](figures/overlap.png)
+
+*Figure 1. Original base-R diagram of constructed half-open intervals [start, end). Each row contains four input records. The duplicated case is an explicit artificial duplicate example, not proof that identical coordinates in real data always represent PCR duplicates.*
+
+The peak-level count is four in every case. Maximum overlap is one, four and four, respectively. Only the interval geometry separates the first case from the other two.
+
+```r
+coverage <- function(fragments) {
+  sapply(0:99, function(x) {
+    sum(fragments$start <= x & x < fragments$end)
+  })
+}
+dispersed <- data.frame(start = c(5, 25, 45, 65),
+                        end = c(15, 35, 55, 75))
+overlapping <- data.frame(start = c(40, 42, 44, 46),
+                          end = c(60, 62, 64, 66))
+max(coverage(dispersed))    # 1
+max(coverage(overlapping)) # 4
+```
+
+The [executed script](examples/overlap_demo.R) includes all three cases, checks the summaries, saves [the intervals](examples/fragments.csv) and [results](examples/results.csv), and regenerates the figure. Run `Rscript examples/overlap_demo.R`; no additional packages are needed.
+
+The script counts bases with overlap above two for illustration. It does not implement AMULET's region enumeration, statistical model or multiplet calls. Adjacent bases with excess overlap are not independent observations.
+
+## 3. A duplicate can imitate the signal
+
+In our third case, removing exact duplicate interval rows changes maximum overlap from four to one. That is useful arithmetic, not a production deduplication recipe.
+
+In real libraries, coordinate collisions can occur, duplicate marking has assay-specific assumptions, and barcode handling matters. The [AMULET repository](https://github.com/UcarLab/AMULET) provides input requirements and repetitive-region resources that should be read before running the workflow. A plotting table is not an adequate substitute for its expected input.
+
+I would check whether “four” means read alignments, paired fragments or a multiplicity field in a fragment file. Counting both mates as independent molecules, or expanding PCR support as if it were independent capture, changes the quantity being tested.
+
+## 4. Diploid is an assumption worth recording
+
+An excess-overlap signal is a candidate explanation, not a direct count of nuclei. Copy-number changes, altered ploidy and replicated DNA can challenge a simple two-copy interpretation. In a tumor or cycling population, those possibilities deserve attention alongside doublets.
+
+The converse also matters: a doublet need not have enough observed overlaps to trigger a count-based diagnostic. Sparse capture can hide the evidence. A negative score is therefore not proof that only one nucleus was present.
+
+This motivates comparing evidence types. A neighborhood-based detector asks whether a profile resembles a mixture of cell states; an overlap-based detector asks a different molecular-count question. Agreement is useful, but disagreement is worth inspecting rather than automatically resolving by a majority vote.
+
+## 5. What I would inspect before removing cells
+
+Plot candidate scores against usable fragment count, then examine sample, cell-state and copy-number context. A score enriched in one biological population should prompt a check of the assumptions, not immediate deletion of that population.
+
+Inspect where the excess overlaps occur. Are they concentrated in a few repetitive regions or distributed across informative loci? Repeat the summary after the documented exclusions, preserving the filtering history. Keep sample identity in the cell key so recurring barcode strings from different libraries are not combined into synthetic multiplets.
+
+Finally, preserve both scores and the decision rule. A downstream result should be traceable to which cells were removed and why. The useful distinction is not “four is too many”; it is **four independent fragments at which positions, after which filters, under which copy-number assumptions?**
+
+**Scope.** Sources were checked on November 17, 2026. Only the constructed interval calculation and plot were run. No primary sequencing data were downloaded, and AMULET or scDblFinder was not executed. None of the three teaching cases is a validated biological singlet or doublet.

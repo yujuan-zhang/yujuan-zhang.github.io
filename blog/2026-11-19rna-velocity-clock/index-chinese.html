@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="dcterms.date" content="2026-11-19" />
+  <title>RNA velocity 有速率，但时钟在哪里？</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>body{font-family:system-ui,-apple-system,sans-serif;color:#243447;line-height:1.8;max-width:930px;margin:52px auto;padding:0 26px}h1{font-size:2.5rem;line-height:1.2;max-width:800px}h2{margin-top:2.5rem;color:#15354d}a{color:#087f83}img{width:100%;height:auto}pre{overflow:auto;padding:20px;background:#f1f5f9;border-radius:10px;font-size:14px;line-height:1.55}table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{padding:10px 14px;border-bottom:1px solid #d9e2eb;text-align:left}th{background:#eaf2f5}p:has(em){color:#61758a;font-size:.9rem}nav#TOC{background:#f5f8fc;border-radius:12px;padding:16px 25px;margin:25px 0}nav#TOC ul{list-style:none;padding-left:0}nav#TOC li{margin:2px 0}nav#TOC a{text-decoration:none;font-size:.9rem}.date{color:#61758a}@media(max-width:650px){body{margin-top:85px}h1{font-size:2rem}table{font-size:.8rem}td,th{padding:7px}}</style><style>.blog-language{position:fixed;right:24px;top:20px;z-index:1000;border:1px solid #087f8c;border-radius:7px;background:white;padding:7px 16px;text-decoration:none;color:#087f8c;box-shadow:0 2px 8px #0001}</style><script>document.addEventListener('DOMContentLoaded',function(){var zh=location.pathname.endsWith('index-chinese.html');var a=document.createElement('a');a.className='blog-language';a.href=zh?'index.html':'index-chinese.html';a.textContent=zh?'English':'Chinese';a.setAttribute('aria-label',zh?'Read in English':'阅读中文版');document.body.appendChild(a);});</script>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">RNA velocity 有速率，但时钟在哪里？</h1>
+<p class="date">2026-11-19</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#一模型有速率但时间单位从哪里来"
+id="toc-一模型有速率但时间单位从哪里来">一、模型有速率，但时间单位从哪里来</a></li>
+<li><a href="#二两个时钟同样的分子状态"
+id="toc-二两个时钟同样的分子状态">二、两个时钟，同样的分子状态</a></li>
+<li><a href="#三缺的是什么信息"
+id="toc-三缺的是什么信息">三、缺的是什么信息</a></li>
+<li><a href="#四latent-time-不会自动变成小时"
+id="toc-四latent-time-不会自动变成小时">四、latent time
+不会自动变成小时</a></li>
+<li><a href="#五箭头长度还取决于表示方式"
+id="toc-五箭头长度还取决于表示方式">五、箭头长度还取决于表示方式</a></li>
+</ul>
+</nav>
+<p>速度图里，一群细胞的箭头更长。能不能说它们分化快了一倍？latent time
+从零到一，0.5 是不是半天？</p>
+<p>没有时钟，还不能这样说。模型可以给出方向或顺序，却仍然无法确定怎样换算成实际经过的时间。</p>
+<p>今天直接在一个基础 RNA
+动力学模型里演示这种歧义，用精确解计算，不拟合测序数据。</p>
+<h2
+id="一模型有速率但时间单位从哪里来">一、模型有速率，但时间单位从哪里来</h2>
+<p><a href="https://www.nature.com/articles/s41587-020-0591-3">scVelo
+动力学模型原始论文</a>通过转录与剪接动力学，将 RNA velocity
+扩展到稳态模型之外。一个基础诱导模型使用未剪接 RNA u 和已剪接 RNA
+s：</p>
+<pre class="text"><code>du/dt = alpha − beta × u
+ds/dt = beta × u − gamma × s</code></pre>
+<p>alpha 表示转录，beta 表示剪接，gamma
+表示降解。本文设三者保持常数，两种 RNA
+初值为零，不考虑开关切换、分支或测量噪声。</p>
+<p>如果三个速率都乘以十，同一串分子状态会在十分之一的时间里走完。物理时钟不同，未剪接—已剪接空间中的路径却相同。</p>
+<h2 id="二两个时钟同样的分子状态">二、两个时钟，同样的分子状态</h2>
+<p>第一组速率设为 <code>(4, 1, 0.5)</code>，时间范围 0–6；第二组设为
+<code>(40, 10, 5)</code>，时间范围 0–0.6。在 beta 与 gamma
+不相等时，可以直接计算诱导阶段的解析解：</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>trajectory <span class="ot">&lt;-</span> <span class="cf">function</span>(t, alpha, beta, gamma) {</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  u <span class="ot">&lt;-</span> alpha <span class="sc">/</span> beta <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">exp</span>(<span class="sc">-</span>beta <span class="sc">*</span> t))</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  s <span class="ot">&lt;-</span> alpha <span class="sc">*</span> ((<span class="dv">1</span> <span class="sc">-</span> <span class="fu">exp</span>(<span class="sc">-</span>gamma <span class="sc">*</span> t)) <span class="sc">/</span> gamma <span class="sc">-</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>       (<span class="fu">exp</span>(<span class="sc">-</span>beta <span class="sc">*</span> t) <span class="sc">-</span> <span class="fu">exp</span>(<span class="sc">-</span>gamma <span class="sc">*</span> t)) <span class="sc">/</span> (gamma <span class="sc">-</span> beta))</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(u, s, <span class="at">velocity =</span> beta <span class="sc">*</span> u <span class="sc">-</span> gamma <span class="sc">*</span> s)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>t <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">6</span>, <span class="at">length.out =</span> <span class="dv">301</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> <span class="fu">trajectory</span>(t,      <span class="dv">4</span>,  <span class="dv">1</span>, <span class="fl">0.5</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">trajectory</span>(t <span class="sc">/</span> <span class="dv">10</span>, <span class="dv">40</span>, <span class="dv">10</span>, <span class="dv">5</span>)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">max</span>(<span class="fu">abs</span>(a<span class="sc">$</span>u <span class="sc">-</span> b<span class="sc">$</span>u)) <span class="sc">&lt;</span> <span class="fl">1e-12</span>,</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>          <span class="fu">max</span>(<span class="fu">abs</span>(a<span class="sc">$</span>s <span class="sc">-</span> b<span class="sc">$</span>s)) <span class="sc">&lt;</span> <span class="fl">1e-12</span>,</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>          <span class="fu">max</span>(<span class="fu">abs</span>(b<span class="sc">$</span>velocity <span class="sc">-</span> <span class="dv">10</span> <span class="sc">*</span> a<span class="sc">$</span>velocity)) <span class="sc">&lt;</span> <span class="fl">1e-11</span>)</span></code></pre></div>
+<p>断言通过了。对应时间点的 u 和 s 在数值精度内相同，但已剪接 RNA
+的导数相差十倍。</p>
+<figure>
+<img src="figures/clock.png" alt="相同状态路径与不同时间尺度" />
+<figcaption aria-hidden="true">相同状态路径与不同时间尺度</figcaption>
+</figure>
+<p><em>图 1：原创 base R
+图，展示常微分方程的精确解。不是模拟计数、真实细胞或 scVelo
+输出。左图两条路径重叠；右图展示不同的假想时间尺度。</em></p>
+<p><a href="examples/clock_demo.R">已运行的 base R
+脚本</a>会重新绘图，保存<a
+href="examples/results.csv">状态、时间与导数</a>。执行
+<code>Rscript examples/clock_demo.R</code> 即可，不需要额外包。</p>
+<h2 id="三缺的是什么信息">三、缺的是什么信息</h2>
+<p>快照提供状态，没有提供配对观测之间实际经过的时间。本例把每个细胞的潜在时间
+t 换成
+t/10，同时放大速率，得到的状态完全相同。没有额外时间信息，或者关于细胞如何分布在路径上的假设，就不能只凭这些状态选出一个时钟。</p>
+<p>这是一个具体的尺度歧义，不代表所有参数和相对关系都不可识别，也不代表方向推断没用。它指出的是：哪一种结论需要额外的时间锚点。</p>
+<p>实验里，已知采集时间、合适的代谢标记测量，或独立建立的动力学信息，可能帮助约束时间尺度，具体取决于模型与设计。软件给一个数字单位，本身不构成这种测量。</p>
+<h2 id="四latent-time-不会自动变成小时">四、latent time
+不会自动变成小时</h2>
+<p><a
+href="https://scvelo.readthedocs.io/en/stable/scvelo.tl.latent_time.html">scVelo
+的 <code>latent_time</code> 官方接口</a>包含起点、终点信息及
+<code>t_max</code> 时间尺度参数。该接口文档还写明，未设置
+<code>t_max</code> 时使用整体转录时间尺度为 20
+小时的先验；先验不是观测到的时长。指定最大时间，改变的是尺度约定，并不独立验证某个细胞确实在那个小时处于相应状态。</p>
+<p>图注里要把推断顺序与校准后的时长分清楚。数值范围走到一半，也不一定表示生物学过程完成了一半；这取决于所推断坐标的含义。</p>
+<h2 id="五箭头长度还取决于表示方式">五、箭头长度还取决于表示方式</h2>
+<p><a
+href="https://scvelo.readthedocs.io/en/stable/VelocityBasics.html">scVelo
+基础教程</a>介绍了速度投影和向量场一致性等检查。这些诊断有用，但嵌入图里的箭头不是实验室测量分化速度的尺子。</p>
+<p>特征缩放、投影或绘图约定变化，都可能改变显示长度。邻近箭头一致，检查的是估计场内部是否协调，不是与已知实际时间的独立吻合。解释最终流线图之前，我会先看基因层面的相图和预处理敏感性。</p>
+<p>真实分析中，应保留输入的剪接与未剪接层、所选基因、拟合参数、时间约定、模型版本，以及选择起点的证据。如果采集时间已用于拟合，再用同一组时间评估结果，就不能称作独立验证。</p>
+<p>“推断场与朝向某状态的变化一致”，可能是有用的结论；“这些细胞六小时后到达该状态”，需要另一层时间校准。</p>
+<p><strong>范围说明：</strong> 来源核查日期为 2026 年 11 月 19
+日。只运行了 base R 的精确诱导模型计算与绘图，没有下载测序数据，没有执行
+scVelo，也没有估计生物学时间尺度。本文拆解的是共同速率与时间的缩放关系，不是轨迹算法评测。</p>
+</body>
+</html>

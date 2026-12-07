@@ -1,0 +1,19 @@
+{
+  "rna_cells": 5,
+  "chromatin_cells": 4,
+  "matched_cells": 3,
+  "both_qc_pass": 2,
+  "rna_only": 2,
+  "chromatin_only": 1,
+  "kept_keys": [
+    [
+      "L1",
+      "BC01"
+    ],
+    [
+      "L2",
+      "BC01"
+    ]
+  ],
+  "status": "Synthetic pairing and duplicate checks passed"
+}

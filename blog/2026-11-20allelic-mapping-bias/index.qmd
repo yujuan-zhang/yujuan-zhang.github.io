@@ -1,0 +1,81 @@
+---
+title: "A Tiny Allelic-Imbalance P-value Can Be Mapping Bias"
+date: 2026-11-20
+categories: [bioinformatics, epigenomics, allele-specific, ATAC-seq]
+description: "A selection model shows why deeper sequencing sharpens a biased allele ratio, with executable R and a WASP workflow reading."
+image: figures/bias.png
+resources:
+  - index-chinese.html
+  - figures/**
+  - examples/**
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+At a heterozygous site, 60% of ATAC fragments carry the reference allele. The binomial P-value is tiny. Is this convincing evidence of allele-specific accessibility?
+
+It can be a useful candidate. But the test sees the fragments that survived processing, not the molecules that were lost. **Unequal mapping retention can create the same ratio as genuine allelic imbalance.**
+
+Today we will calculate that ambiguity and see why sequencing more deeply does not remove it.
+
+## 1. The ratio after mapping is a selected ratio
+
+Let pi be the true reference-allele fraction among the hypothetical input molecules. Let q_ref and q_alt be their respective probabilities of surviving mapping and filtering. Conditional on being retained, the reference fraction is:
+
+```text
+p_observed = pi × q_ref / [pi × q_ref + (1 − pi) × q_alt]
+```
+
+This is a teaching selection model, not an aligner simulation. It deliberately bundles several processing steps into two retention probabilities.
+
+Balanced input with pi = 0.5, q_ref = 0.9 and q_alt = 0.6 gives p_observed = 0.6. Genuine imbalance with pi = 0.6 and equal retention also gives 0.6. The final allele counts alone do not distinguish them.
+
+## 2. More reads can strengthen the wrong interpretation
+
+Construct three datasets with exactly 60% reference fragments, at retained totals of 150, 1,500 and 15,000. These are fixed teaching counts, not random draws or experimental observations.
+
+```r
+observed_fraction <- function(pi, q_ref, q_alt) {
+  pi * q_ref / (pi * q_ref + (1 - pi) * q_alt)
+}
+observed_fraction(0.5, 0.9, 0.6) # 0.6: balanced biology, biased retention
+observed_fraction(0.6, 1.0, 1.0) # 0.6: imbalanced biology, equal retention
+
+n <- c(150, 1500, 15000)
+sapply(n, function(total) binom.test(0.6 * total, total, p = 0.5)$p.value)
+```
+
+The interval around the retained fraction narrows and the nominal P-value gets smaller. Neither calculation estimates the missing retention probabilities.
+
+![Precision and nominal significance at fixed biased allele fraction](figures/bias.png)
+
+*Figure 1. Original base-R calculations. Left: exact binomial 95% confidence intervals for the retained fraction, conditional on the binomial model. The dashed line is the true input fraction in the constructed bias scenario. Right: nominal evidence against a 0.5 retained fraction. No real sequencing reads were analyzed.*
+
+The binomial test is not malfunctioning: the retained fraction really differs from 0.5 in this scenario. The mistake would be interpreting that difference as proof of biological asymmetry before checking the observation process.
+
+The [executed script](examples/bias_demo.R) checks the two scenarios, writes [counts, confidence intervals and P-values](examples/results.csv), and regenerates the plot. Run `Rscript examples/bias_demo.R`; it requires only base R.
+
+## 3. Why swapping an allele is an informative check
+
+The [WASP original paper](https://pubmed.ncbi.nlm.nih.gov/26366987/) addresses allele-specific mapping artifacts. Its [mapping workflow](https://github.com/bmvdgeijn/WASP/blob/master/mapping/README.md) identifies reads overlapping known SNPs, substitutes alternative alleles and remaps them. Reads whose remapping fails the required consistency checks are removed.
+
+The useful question is counterfactual: would this read retain its location if the allele were different? That is more specific than asking whether the original alignment has a high mapping-quality score. Confidence about the observed sequence does not guarantee symmetry under an allele substitution.
+
+This is a reading of the workflow, not a reproduction or recommendation to run one script in isolation. Paired-read handling, variant inputs and filtering steps must follow the documented implementation.
+
+## 4. A personalized reference is not an automatic guarantee
+
+A reference containing the individual's alleles can reduce some mismatches, but it does not establish equal unique mappability for alternative sequences. The [WASP study](https://www.nature.com/articles/nmeth.3582) explicitly examines limitations of personalized-genome approaches. A different reference changes the observation process; it does not make checking that process unnecessary.
+
+For a real analysis, I would first verify heterozygous genotypes, reference build, allele orientation and sample identity. Reference versus alternative is a coordinate convention, not maternal versus paternal. Combining sites into haplotypes requires consistent phasing; flipping allele labels at one site can erase or manufacture a regional pattern.
+
+## 5. Mapping correction is one part of the inference
+
+Even after mapping-bias checks, a 50:50 biological null may be inappropriate in a copy-number-altered region. Unequal allele copy number changes the expected molecular contribution. PCR duplication, base-calling error and allele-assignment ambiguity can also affect usable counts.
+
+In single-cell ATAC data, sparse per-cell coverage makes it tempting to pool everything. Pooling can help estimate a fraction, but retain donor and cell-state identity. A heterozygous donor is the informative biological unit for that site; thousands of fragments from that donor do not become thousands of independent people.
+
+I would save reference and alternative fragment counts before and after filters, genotype and phase confidence, mapping-removal summaries, copy-number context and the tested site universe. Keep effect sizes and uncertainty alongside multiplicity-adjusted results. A small P-value is useful only after defining what its null and its counting unit mean.
+
+**Scope.** Sources were checked on November 20, 2026. Only the deterministic selection calculation and exact binomial tests were run. No BAMs were mapped, WASP was not executed, and no biological allele-specific effect was estimated. The example isolates selection bias; it does not benchmark aligners or specify a complete allelic-analysis pipeline.

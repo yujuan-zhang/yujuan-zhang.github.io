@@ -1,0 +1,4 @@
+"case","fragments","maximum_overlap","bases_above_two","max_after_coordinate_dedup"
+"Dispersed",4,1,0,1
+"Overlapping",4,4,18,4
+"Duplicated",4,4,20,1

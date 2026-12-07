@@ -1,0 +1,20 @@
+{
+  "tested_genes": {
+    "N": 2000,
+    "K": 400,
+    "n": 100,
+    "k": 20,
+    "expected": 20.0,
+    "fold_enrichment": 1.0,
+    "pvalue": 0.5418882219518836
+  },
+  "whole_genome": {
+    "N": 20000,
+    "K": 500,
+    "n": 100,
+    "k": 20,
+    "expected": 2.5,
+    "fold_enrichment": 8.0,
+    "pvalue": 5.259767090602835e-13
+  }
+}

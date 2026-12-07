@@ -1,0 +1,26 @@
+  (Intercept) batchB conditiontreated
+1           1      0                0
+2           1      0                0
+3           1      0                0
+4           1      1                1
+5           1      1                1
+6           1      1                1
+attr(,"assign")
+[1] 0 1 2
+attr(,"contrasts")
+attr(,"contrasts")$batch
+[1] "contr.treatment"
+
+attr(,"contrasts")$condition
+[1] "contr.treatment"
+
+   
+    control treated
+  A       3       0
+  B       0       3
+   
+    control treated
+  A       2       2
+  B       2       2
+Confounded rank: 2 Balanced rank: 3 
+R version: R version 4.6.1 (2026-06-24) 

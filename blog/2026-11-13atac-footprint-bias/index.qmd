@@ -1,0 +1,93 @@
+---
+title: "A Valley Is Not Yet a Footprint: Tn5 Bias in ATAC-seq"
+date: 2026-11-13
+categories: [bioinformatics, epigenomics, ATAC-seq, footprinting]
+description: "Two mechanisms produce identical cut profiles: a runnable example of why sequence bias matters before interpreting protein protection."
+image: figures/footprint.png
+resources:
+  - index-chinese.html
+  - figures/**
+  - examples/**
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+An ATAC profile dips at the center of a transcription-factor motif. The flanks have plenty of cuts, the center has fewer, and the picture looks like a protein protecting DNA.
+
+It might be. But the enzyme also has sequence preferences. **A valley is an observation; protection is one explanation.**
+
+Today we will construct two different mechanisms that produce exactly the same profile, then ask what a real footprinting workflow needs beyond that picture.
+
+## 1. A footprint is not the same measurement as a peak
+
+A peak summarizes enrichment across a region. Footprinting examines the fine-scale arrangement of insertion events around candidate binding sites. A region can remain accessible while its internal cut pattern changes.
+
+The [2020 TOBIAS paper](https://www.nature.com/articles/s41467-020-18035-1) develops ATAC footprinting with Tn5 sequence-bias correction and evaluates transcription-factor binding predictions. The [authors' ATACorrect documentation](https://github.com/loosolab/TOBIAS/wiki/ATACorrect) explains why underlying sequence can shape local cutting patterns.
+
+This is not a new-method announcement. It is a practical reading of the measurement: before interpreting a small depression as occupancy, establish what cutting would look like without the proposed protection.
+
+## 2. Two explanations, one curve
+
+Use a deliberately simple teaching model:
+
+```text
+expected cuts(position)
+  = local scale × sequence preference(position) × protection factor(position)
+```
+
+The factors are invented and known exactly. Real footprinting need not follow this exact multiplicative model.
+
+In scenario A, the sequence preference drops to 0.4 in the central eleven bases, but there is no protection. In scenario B, sequence preference is flat, but protection reduces cutting to 0.4 in those same bases. Both have a local scale of 50.
+
+Both profiles contain 20 expected cuts in the center and 50 outside. More observations of this exact profile would estimate the curve more precisely, but would not distinguish these two explanations without additional assumptions or evidence.
+
+```r
+position <- -50:50
+core <- abs(position) <= 5
+bias_A <- ifelse(core, 0.4, 1)
+protection_B <- ifelse(core, 0.4, 1)
+raw_A <- 50 * bias_A          # no protection
+raw_B <- 50 * protection_B   # flat sequence bias
+stopifnot(identical(raw_A, raw_B))
+
+# Only possible here because the constructed bias is known exactly.
+adjusted_A <- raw_A / (50 * bias_A)
+adjusted_B <- raw_B / 50
+```
+
+![Identical raw footprints from distinct constructed mechanisms](figures/footprint.png)
+
+*Figure 1. Original base-R teaching figure. Left: two identical expected profiles, drawn with overlapping lines. Right: division by the known bias separates the constructed mechanisms. This is an oracle calculation, not experimental data, not a simulation of Tn5 chemistry, and not TOBIAS output.*
+
+For a simple descriptive statistic, define `1 - mean(center)/mean(flanks)`. Both raw curves score 0.6. After dividing by the known bias and scale, A scores zero and B still scores 0.6. This statistic is our teaching shorthand, not a TOBIAS binding score or an occupancy probability.
+
+The [executed script](examples/footprint_demo.R) checks the identical profiles, writes [summary results](examples/results.csv) and [position-level values](examples/profiles.csv), and regenerates the plot. Run `Rscript examples/footprint_demo.R`; it requires only base R.
+
+## 3. The bias is not known by magic
+
+The right panel is intentionally easier than real analysis. We supplied the correct bias. In an experiment it must be estimated, and an imperfect estimate can leave structure behind or remove real structure.
+
+That is why I would inspect observed, expected-bias and corrected profiles together, using the same sites and windows. A corrected valley is more informative when the expected-bias track does not already explain it, but correction alone is not an independent measurement of protein identity.
+
+Motif-related sequence preferences can also survive averaging over many sites. More motif instances may make a systematic pattern sharper rather than make it disappear. Conversely, an aggregate plot can hide heterogeneous sites: a clear average does not imply that every contributing locus has the same profile.
+
+## 4. Check what “cut site” means in the input
+
+Base-resolution work deserves a preprocessing record. Is the input an aligned-read BAM, shifted cut positions, or fragment intervals? What filtering and coordinate conventions have already been applied?
+
+The [TOBIAS FAQ](https://github.com/loosolab/TOBIAS/wiki/faq) says that ATACorrect performs read shifting internally and recommends removing PCR duplicates. Its documented workflow proceeds through ATACorrect, ScoreBigwig and BINDetect. Feeding an already transformed input into a step that assumes unshifted alignments can apply a transformation twice.
+
+I would record the upstream commands and inspect the installed version's help before changing shift parameters. A file name containing “ATAC” does not establish its processing history. Fragment coverage and insertion events should also keep separate labels; a coverage track cannot silently stand in for a cut-site profile.
+
+## 5. Comparing conditions adds another question
+
+A deeper center in one condition can accompany changes in flanking accessibility, sampling depth or the sites included in the average. Before calling differential occupancy, compare the same candidate sites and report both the center and flanks, not just one normalized line.
+
+For single-cell data, pooling by cell state can provide enough coverage to inspect profiles. Pooling all donors into one track, however, hides whether a pattern is reproducible across biological samples. I would retain donor-specific summaries and inspect whether a high-coverage donor dominates the aggregate.
+
+Failure to see a valley is not by itself proof of no binding. Insufficient informative cuts or a profile poorly described by the chosen window can make the statistic uninformative. Likewise, a strong valley cannot distinguish proteins with indistinguishable motif preferences on its own.
+
+A useful result table would retain motif identity, site set, sample, observed center signal, flanking signal, bias expectation, corrected score and the analysis version. That preserves the evidence needed to decide which candidates deserve an orthogonal occupancy experiment.
+
+**Reproducibility.** Sources were checked on November 13, 2026. Only the constructed base-R calculation was run. No BAM files were processed, and no TOBIAS analysis or protein-binding experiment was reproduced. The lesson is the ambiguity of a raw profile, not a benchmark of any footprinting tool.
