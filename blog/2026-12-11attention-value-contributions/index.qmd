@@ -1,0 +1,58 @@
+---
+title: "The Highest Attention Was Not the Largest Contribution"
+date: 2026-12-11
+categories: [bioinformatics, machine-learning, technical-notes]
+description: "An actual multi-head block on a beta-globin sequence reconstructs its scalar output and compares projected terms with alanine replacements."
+image: figures/attention-audit.png
+resources: [index-chinese.html, "figures/**", "examples/**"]
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+*Rewritten and analyses executed on December 18, 2026; original archive date retained.*
+
+
+For one beta-globin sequence, the highest mean attention is at position **95**. The largest absolute direct term is at **121**. The largest alanine-replacement effect is at **65**.
+
+All three numbers come from the same block and the same output. They differ because attention, additive decomposition and an input perturbation ask different questions.
+
+## Build a block whose accounting is inspectable
+
+I use the 147-residue human beta-globin sequence P68871 from the [UniProt snapshot](examples/hbb.fasta). Tokens receive 24-dimensional embeddings and sinusoidal positions, followed by one three-head attention block with no bias or dropout. A fixed random vector projects the output at **query position 65** to a scalar.
+
+Weights are deliberately untrained and seeded at 17. This is an implementation experiment, not a model of beta-globin function. The chosen scalar has no biological unit. A real sequence supplies realistic tensor dimensions without making random attention biologically meaningful.
+
+For head h and input position j, I retain the attention coefficient, the projected value vector and that head's slice of the output projection. If w is the scalar readout, the exact direct term is
+
+$$c_{hj}=a_{qj}^{(h)}\,w^T W_O^{(h)}v_j^{(h)}.$$
+
+Summing all terms reconstructs output **−0.4828580136921483** to floating-point precision. A scalar example that multiplies attention by one value misses the output projection and head-specific signs; here they are actually included.
+
+![Attention weights, direct projected terms and full input perturbations.](figures/attention-audit.png)
+
+*Actual diagnostic-block computations. The dashed line is the query position. The three rows have different vertical quantities and scales; equal-looking heights across rows do not mean equal effects. No trained protein-function predictor is used.*
+
+The direct terms can be negative and cancel across heads. Averaging attention coefficients alone discards both their sign after projection and the values they multiply.
+
+## Now change an input and recompute everything
+
+At every residue position, I replace its amino-acid embedding with alanine while keeping the position encoding. Then I rerun the whole block and read the same output. Already-alanine residues have zero replacement effect by construction.
+
+For a non-query residue, replacing the token changes its key and value and can redistribute attention over all keys. Replacing the query residue also changes the query vector. That is why the effect is not simply the old token's additive term.
+
+![The three diagnostics are related but not interchangeable.](figures/attention-perturbations.png)
+
+*Each point is a residue; color follows sequence position. Left compares mean attention with absolute direct contribution. Right compares direct contribution with the absolute full alanine-replacement effect.*
+
+Attention versus absolute direct term has Spearman correlation **0.3941**. Absolute term versus replacement effect has correlation **0.6339**. These values describe this seeded diagnostic block, not a universal ranking of interpretability methods.
+
+The largest replacement effect being at query position 65 is especially instructive: the intervention changes the question the attention mechanism asks, not just one item in its answer.
+
+## Name the explanatory target before drawing a logo
+
+This exact decomposition applies to this bias-free attention block and fixed linear readout. Residual paths, feed-forward nonlinearities, layer normalization and later blocks would need their own accounting. Summing local terms from one layer is not automatically an explanation of a final phenotype prediction.
+
+The [attention/explanation debate](https://aclanthology.org/N19-1357/) asks what evidence supports an explanatory claim; it does not make attention useless. The [PyTorch multi-head interface](https://docs.pytorch.org/docs/stable/generated/torch.nn.MultiheadAttention.html) also makes head averaging a choice. The actual run uses PyTorch 2.2.2.
+
+Run `python examples/analyze.py`. The [executed code](examples/analyze.py), [encoder helper](examples/protein_encoder.py), [residue table](examples/residue-audit.csv) and [output reconstruction with versions](examples/analysis-results.json) are saved. For a biological claim, repeat the analysis on a validated trained model and compare perturbations with independent evidence; none of the three peaks here identifies a causal residue.

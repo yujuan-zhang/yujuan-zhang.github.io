@@ -1,0 +1,84 @@
+---
+title: "A Variant Can Change the Profile Without Changing the Count: Reading ChromBPNet Outputs"
+date: 2026-12-17
+categories: [bioinformatics, epigenomics, deep-learning, ATAC-seq]
+description: "Count effects, profile divergence and attribution answer different questions; a runnable four-bin example makes the distinction explicit."
+image: figures/two-heads.png
+resources:
+  - index-chinese.html
+  - figures/**
+  - examples/**
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+A sequence model predicts almost no change in total accessibility after a variant substitution. Can we call the variant inactive?
+
+First ask which output was checked. A base-resolution model can predict **how many cuts occur in a window** and **where those cuts occur inside it**. A change in one need not imply a change in the other.
+
+ChromBPNet makes that distinction practical. Today we will unpack its output semantics with four bins, before interpreting any sequence contribution map.
+
+## 1. Two outputs, two questions
+
+The [ChromBPNet primary preprint](https://pmc.ncbi.nlm.nih.gov/articles/PMC11741299/) describes predicting base-resolution accessibility from DNA sequence while separating enzyme sequence preferences from other regulatory sequence effects. This post uses that primary account and the current software documentation; it does not assume a newer journal publication.
+
+The [official output guide](https://github.com/kundajelab/chrombpnet/wiki/Output-format) distinguishes count and profile outputs, evaluation plots and contribution scores. A count prediction summarizes a window's signal, while a profile prediction describes its distribution over positions. Keep their transformations and units explicit when reading files.
+
+For a convenient abstraction, expected signal at position i is total signal N times profile probability p_i, with all p_i summing to one. This decomposition is what our exercise uses; it does not reproduce the network's training or file transformations.
+
+## 2. Same total, different shape
+
+Take a reference profile `(0.4, 0.1, 0.1, 0.4)` and total 100. Its four expected bin counts are `(40, 10, 10, 40)`.
+
+An alternative profile `(0.1, 0.4, 0.4, 0.1)` at the same total gives `(10, 40, 40, 10)`. The log2 total-count fold change is zero, yet the locations of expected cuts have changed substantially.
+
+Conversely, doubling the reference total produces `(80, 20, 20, 80)`. Its log2 count fold change is one, but its normalized profile is identical.
+
+```r
+p <- c(0.4, 0.1, 0.1, 0.4)
+q <- c(0.1, 0.4, 0.4, 0.1)
+reference <- 100 * p
+profile_change <- 100 * q
+count_change <- 200 * p
+sum(reference)       # 100
+sum(profile_change)  # 100
+sum(count_change)    # 200
+# Normalize by the total to recover each profile distribution.
+reference / sum(reference)
+count_change / sum(count_change) # identical to the reference profile
+```
+
+![Independent count and profile changes](figures/two-heads.png)
+
+*Figure 1. Original base-R plot of invented expected counts. Four bins replace a real base-resolution output for clarity. No DNA sequence, trained model or experimental variant was analyzed.*
+
+The [executed script](examples/two_heads_demo.R) also calculates Jensen–Shannon divergence between the profiles: approximately **0.278 bits** for the shape change and **0 bits** for the count-only change. It saves [effect summaries](examples/results.csv) and [expected counts](examples/expected_counts.csv), and regenerates the figure.
+
+Here JSD uses base-2 logarithms. Do not compare the number directly with a pipeline's JSD until its log base, normalization and exact definition match. JSD describes a difference and has no intrinsic biological direction; it does not say whether accessibility increased.
+
+## 3. Attribution must name the output being explained
+
+A contribution score asks how the model's chosen output depends on the input. Changing the output target changes the question. A profile-head map may highlight bases important for arranging cuts without implying the same total-count effect.
+
+The [software FAQ](https://github.com/kundajelab/chrombpnet/wiki/FAQ) also discusses inspecting learned bias motifs and preventing the bias model from absorbing cell-type-specific transcription-factor motifs. A well-drawn logo is not enough to establish that the intended biological component was isolated.
+
+For a real candidate, I would keep count and profile contributions separate, record whether the model includes or removes the bias component, and compare reference and alternative predictions in the same window. A model contribution is an explanation of a prediction, not an independently measured binding event.
+
+## 4. What I would save for a variant audit
+
+A compact result table should retain variant identity and alleles, reference assembly, window coordinates, model identifier and cell context, both predicted totals, profile-difference metric and bias-model provenance.
+
+Before scoring, verify that the reported reference allele matches the genome used to extract sequence. For a one-base substitution, hold the surrounding context fixed. Indels need an explicit window-alignment convention; a shifted profile can otherwise reflect shifted coordinates as well as changed regulatory predictions.
+
+Use held-out loci or chromosomes to evaluate generalization. Randomly separating heavily overlapping sequence windows can put nearly identical context in training and testing. Also inspect fold-to-fold agreement: a sharp effect from one model may be unstable across the ensemble.
+
+## 5. What does a near-zero count effect actually support?
+
+It supports a limited statement: this model predicts little total-signal change in this window under these inputs. The shape may still change; the relevant biology may also lie outside the model's context or cell type.
+
+The reverse caution matters too. A nonzero profile divergence does not by itself establish a functional regulatory variant. Compare appropriate controls, inspect calibration against independent experiments and preserve prediction uncertainty where available.
+
+The four-bin calculation is useful because neither output can substitute for the other. Reporting both makes the prediction reviewable without asking a single “variant effect” score to explain everything.
+
+**Reproducibility.** Sources were checked on December 17, 2026. Run `Rscript examples/two_heads_demo.R` from this article's directory; only base R is needed. The constructed calculation and plot were executed. ChromBPNet, model interpretation and primary sequencing analyses were not run. No performance claim is independently validated here.

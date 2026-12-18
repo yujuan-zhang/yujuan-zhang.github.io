@@ -1,0 +1,1 @@
+Direct scalar attention term

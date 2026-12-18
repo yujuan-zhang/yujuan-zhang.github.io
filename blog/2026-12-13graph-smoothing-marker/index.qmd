@@ -1,0 +1,84 @@
+---
+title: "When Smoothing Erases a Rare-Cell Marker"
+date: 2026-12-13
+categories: [bioinformatics, machine-learning, technical-notes]
+image: figures/marker-diffusion.png
+resources: [index-chinese.html, "figures/**", "examples/**"]
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+*Rewritten and analyses executed on December 18, 2026. The date above retains the original article slot.*
+
+
+A smoother expression map can be easier to read. It can also be easier to overinterpret.
+
+Rather than drawing an abstract “before and after,” I followed three genes through repeated diffusion on a real PBMC graph. The useful question was not whether the map became smoother. It was **which biological contrasts survived the averaging**.
+
+## One fixed graph, three different signals
+
+I built a 20-nearest-neighbor graph using Euclidean distance in the first 30 archived PCs. Self-neighbors are excluded; directed edges are combined with their transpose, so the resulting undirected degree may exceed 20. Edges are binary.
+
+Each step keeps half the cell's current value and replaces the other half with its neighbors' mean:
+
+$$H_{t+1}=PH_t,\qquad P=\tfrac12 I+\tfrac12D^{-1}A.$$
+
+This is a fixed linear diffusion experiment. There is no trained GNN, no recovered UMI count matrix and no claim to benchmark an imputation package. Averaging archived log-expression values is also different from averaging UMI counts and then taking a logarithm.
+
+I examine PPBP relative to the archived Megakaryocytes group (15 cells), MS4A1 relative to B cells (342), and NKG7 relative to NK cells (154). These are reference groups, not proofs of gene exclusivity; NKG7, for example, is not confined to NK cells.
+
+![Three genes followed through zero, one, five and twenty diffusion steps.](figures/marker-diffusion.png)
+
+*Actual expression-derived diffusion on the same stored UMAP. Color limits are shared across all four panels for each gene, using the original 99.5th percentile (at least 1) as the upper limit. They differ between genes. Values above that limit are saturated. Coordinates do not change.*
+
+The color-scale decision is important. Rescaling every panel independently could make a greatly weakened PPBP signal look just as bright after twenty steps.
+
+## PPBP loses contrast much faster
+
+For each gene, I calculate mean expression inside its reference group minus the mean outside. PPBP starts at **3.5763**, falls to about **1.9532** after five steps, and reaches **0.4421** after twenty: only **12.4%** of the initial contrast remains.
+
+MS4A1 retains about **89.0%**, and NKG7 about **78.0%**, after twenty steps. So “smoothing reduced variance” is an incomplete description. It reduced these signals very differently.
+
+![Contrast, appearance of small nonzero values and variance through diffusion.](figures/smoothing-diagnostics.png)
+
+*All curves are computed from the same fixed graph. Contrast and variance are divided by their own starting values. The middle panel counts initially zero entries outside the reference group that rise above 10⁻⁶; that is a numerical threshold, not a biological positivity threshold.*
+
+The rare group's size provides a concrete clue. A Megakaryocytes cell has at most 14 other cells with that annotation available. A directed list of 20 distinct neighbors must therefore contain at least six cells outside the group. Repeated averaging creates a route for a concentrated marker to leave that small group. This is a structural constraint here, not a claim that every rare-cell graph will behave identically.
+
+## Nonzero does not mean newly expressing
+
+After twenty steps, 2,562 initially zero PPBP entries outside the reference group exceed $10^{-6}$. That sounds dramatic until we change the cutoff: only **104** exceed 0.1. These are computed values produced by diffusion, not newly observed transcripts or newly discovered PPBP-positive cells.
+
+This is why counting nonzero entries alone is a poor way to evaluate denoising. A method can fill many zeros while weakening the contrast that made a marker useful. Conversely, losing some contrast does not by itself prove a biological analysis is worse: noisy measurements and imperfect annotations complicate that judgment. We need an evaluation tied to the downstream claim.
+
+## A check to keep next to the UMAP
+
+The actual smoothing operator is short:
+
+```python
+P = 0.5 * sparse.eye(n) + 0.5 * sparse.diags(
+    1 / np.asarray(A.sum(axis=1)).ravel()
+) @ A
+H = P @ H
+```
+
+This graph has no isolated rows. For a general graph, define an explicit isolated-cell policy before dividing by degree. Because $P$ is row-stochastic, it preserves constant signals. It does **not** generally preserve the unweighted sum across cells on an irregular graph.
+
+The [graph-convolution analysis by Li and colleagues](https://arxiv.org/abs/1801.07606) explains the connection between graph convolution and smoothing, including the risk of repeated smoothing. The experiment here is deliberately simpler than their learning setting.
+
+For a real workflow, I would inspect a rare-group marker panel at several step counts, report within–outside contrasts, and check whether conclusions survive a change in graph construction. The [stepwise measurements](examples/smoothing-metrics.csv) and [per-cell values](examples/cell-values.csv) are included. A prettier expression map should be the beginning of that check, not its conclusion.
+
+## Data and reproduction
+
+This is a reanalysis of the [processed Scanpy PBMC3k example](https://scanpy.scverse.org/en/stable/api/generated/scanpy.datasets.pbmc3k_processed.html): 2,638 cells, 1,838 selected features, archived PCs, UMAP coordinates and Louvain annotations. The `.raw` expression used here is an archived log-expression matrix, **not raw UMI counts**. All plots use the same stored UMAP; neighborhoods are calculated in PC space, never in the two-dimensional picture.
+
+The representation and annotations were produced from the full dataset. Agreement with these annotations is a technical diagnostic, not independent biological accuracy. These data do not establish performance on a new donor.
+
+Download the [original H5AD artifact](https://raw.githubusercontent.com/chanzuckerberg/cellxgene/main/example-dataset/pbmc3k.h5ad), then run from this article's directory:
+
+```bash
+python examples/analyze.py ARTICLE_NAME /path/to/pbmc3k.h5ad
+```
+
+Replace `ARTICLE_NAME` with this directory's full name. The complete [executed script](examples/analyze.py), [input URL and SHA-256](examples/input-source.json), [environment versions](examples/requirements.txt) and [results](examples/analysis-results.json) are included. The script refuses a different input hash. Computational perturbations are described separately from the measured expression data.

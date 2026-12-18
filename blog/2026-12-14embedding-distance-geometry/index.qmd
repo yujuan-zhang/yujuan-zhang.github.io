@@ -1,0 +1,75 @@
+---
+title: "Why Did Changing the Distance Change My Single-Cell Neighbors?"
+date: 2026-12-14
+categories: [bioinformatics, machine-learning, technical-notes]
+image: figures/distance-audit.png
+resources: [index-chinese.html, "figures/**", "examples/**"]
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+*Rewritten and analyses executed on December 18, 2026. The date above retains the original article slot.*
+
+
+“Euclidean or cosine?” often looks like a minor implementation choice. In a neighbor graph, it decides which cells are allowed to influence one another.
+
+I compared the two distances on the same 30-PC representation of PBMC3k. No model is retrained, no batch integration is changed, and the UMAP coordinates remain fixed. The experiment changes only the rule used to choose neighbors.
+
+## The geometry behind the choice
+
+Euclidean distance depends on both direction and length. Cosine similarity compares direction through the normalized dot product, as defined in the [scikit-learn documentation](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.pairwise.cosine_similarity.html).
+
+For nonzero unit vectors,
+
+$$\|\hat x-\hat y\|^2=2(1-\cos(x,y)).$$
+
+So Euclidean and cosine neighbor rankings should agree after row normalization, apart from numerical ties. Before normalization, they answer different questions. This says nothing by itself about which question is biologically better.
+
+I use twenty neighbors, excluding the query cell. For each cell, the agreement between neighbor sets $E$ and $C$ is their Jaccard index:
+
+$$J=\frac{|E\cap C|}{|E\cup C|}.$$
+
+![How neighbor sets change across the fixed PBMC representation.](figures/distance-audit.png)
+
+*Actual PC-space neighbor calculations, shown on the same archived UMAP. Left: per-cell neighbor-set Jaccard. Middle: PC-vector length versus Jaccard. Right: fractions of neighbors sharing the cell's archived annotation under each distance. Overlapping points in the right panel represent multiple cells.*
+
+The median Jaccard is **0.4815**. With two sets of twenty, that corresponds to thirteen shared neighbors and a union of twenty-seven. It does **not** mean only 48% of each twenty-neighbor list is shared. About **59.0% of cells** have Jaccard below 0.5.
+
+Yet mean same-annotation neighbor fractions are almost identical: **0.9143 for Euclidean and 0.9138 for cosine**. A coarse label-level summary can look unchanged while many individual neighbors are replaced. This is why a graph audit should inspect identities as well as cell-type purity.
+
+## Follow one cell instead of another average
+
+![A deliberately extreme query cell and a controlled radial perturbation.](figures/neighbors-case-study.png)
+
+*Left and middle: neighbors of the cell with the smallest Jaccard, selected after inspecting all cells; teal star is the query, pink points are its neighbors. This is an extreme case, not a representative example. Right: neighbor stability after a simulated radial rescaling of PC vectors.*
+
+For query `AATCAAACTATCGG-1`, the two twenty-neighbor sets have no overlap. The [ranked neighbor IDs](examples/query-neighbors.csv) are saved, so the difference is inspectable beyond the picture. Visual separation in UMAP is not the definition of either distance; all searches use the original PCs.
+
+The second control multiplies a random 20% of PC vectors by three, leaving their directions unchanged. This is a computational perturbation, not a biological change or a new sequencing experiment. Every cosine neighbor list stays unchanged. Euclidean neighbor sets have median before–after Jaccard **0.6667**.
+
+Row-normalizing the original PC vectors makes Euclidean and cosine rankings coincide in this run, providing a separate numerical check of the identity above. Calculations use float64 to reduce rounding differences at close neighbor boundaries.
+
+## Normalizing is a modeling decision
+
+A vector's length can carry nuisance variation, biological signal, or a mixture. In a centered PC representation, cosine compares directions from that representation's origin. It does not automatically compare library-size-free expression profiles, and a large PC norm is not a diagnosis of high sequencing depth.
+
+If we normalize simply because it stabilizes the graph, we may remove a useful difference. If we keep every magnitude difference, we may connect cells according to unwanted variation. The distance choice needs an argument about the representation and downstream task, followed by a sensitivity analysis.
+
+Here, median Jaccard is about **0.4286 at k=10**, **0.4815 at k=20**, and **0.4815 at k=40**. The conclusion that neighbor identities change is not restricted to the single selected k, though the amount changes.
+
+A practical comparison starts with the same cells and representation, reports overlap, follows unstable cells, and checks the actual downstream result. These existing annotations are derived from the same expression data, so their agreement cannot settle which metric is biologically correct. The [per-cell audit table](examples/neighborhood-audit.csv) records both metrics rather than declaring a winner from one overall score.
+
+## Data and reproduction
+
+This is a reanalysis of the [processed Scanpy PBMC3k example](https://scanpy.scverse.org/en/stable/api/generated/scanpy.datasets.pbmc3k_processed.html): 2,638 cells, 1,838 selected features, archived PCs, UMAP coordinates and Louvain annotations. The `.raw` expression used here is an archived log-expression matrix, **not raw UMI counts**. All plots use the same stored UMAP; neighborhoods are calculated in PC space, never in the two-dimensional picture.
+
+The representation and annotations were produced from the full dataset. Agreement with these annotations is a technical diagnostic, not independent biological accuracy. These data do not establish performance on a new donor.
+
+Download the [original H5AD artifact](https://raw.githubusercontent.com/chanzuckerberg/cellxgene/main/example-dataset/pbmc3k.h5ad), then run from this article's directory:
+
+```bash
+python examples/analyze.py ARTICLE_NAME /path/to/pbmc3k.h5ad
+```
+
+Replace `ARTICLE_NAME` with this directory's full name. The complete [executed script](examples/analyze.py), [input URL and SHA-256](examples/input-source.json), [environment versions](examples/requirements.txt) and [results](examples/analysis-results.json) are included. The script refuses a different input hash. Computational perturbations are described separately from the measured expression data.

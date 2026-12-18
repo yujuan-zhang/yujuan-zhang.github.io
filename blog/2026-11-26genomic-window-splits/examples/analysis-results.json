@@ -1,0 +1,83 @@
+{
+  "chromosome": "chr22",
+  "selected_regions": 737,
+  "summary": [
+    {
+      "width": 512,
+      "n_regions": 737,
+      "n_test": 221,
+      "test_with_train_overlap": 0.004524886877828055,
+      "cross_pairs": 1,
+      "median_max_shared_fraction": 0.0,
+      "components": 733,
+      "grouped_test": 221,
+      "largest_component": 2
+    },
+    {
+      "width": 1024,
+      "n_regions": 737,
+      "n_test": 221,
+      "test_with_train_overlap": 0.01809954751131222,
+      "cross_pairs": 4,
+      "median_max_shared_fraction": 0.0,
+      "components": 725,
+      "grouped_test": 221,
+      "largest_component": 2
+    },
+    {
+      "width": 2114,
+      "n_regions": 737,
+      "n_test": 221,
+      "test_with_train_overlap": 0.05429864253393665,
+      "cross_pairs": 13,
+      "median_max_shared_fraction": 0.0,
+      "components": 706,
+      "grouped_test": 221,
+      "largest_component": 4
+    },
+    {
+      "width": 4096,
+      "n_regions": 737,
+      "n_test": 221,
+      "test_with_train_overlap": 0.11312217194570136,
+      "cross_pairs": 31,
+      "median_max_shared_fraction": 0.0,
+      "components": 664,
+      "grouped_test": 221,
+      "largest_component": 5
+    },
+    {
+      "width": 8192,
+      "n_regions": 737,
+      "n_test": 221,
+      "test_with_train_overlap": 0.3031674208144796,
+      "cross_pairs": 91,
+      "median_max_shared_fraction": 0.0,
+      "components": 571,
+      "grouped_test": 221,
+      "largest_component": 9
+    }
+  ],
+  "illustrated_pair": {
+    "test_row": 625,
+    "train_row": 624,
+    "shared_bp": 1604
+  },
+  "run_date": "2026-12-18",
+  "data_kind": "Real UCSC CpG-island annotation; constructed centered model windows; no ATAC reads or predictor",
+  "versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.14.1",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.8",
+    "torch": "2.2.2",
+    "biopython": "1.86"
+  },
+  "inputs": [
+    {
+      "file": "cpgIslandExt.txt.gz",
+      "sha256": "2339f8bad0ec9993211287b319b8d59ddeff30a5010505f649817332ed8222f8"
+    }
+  ]
+}

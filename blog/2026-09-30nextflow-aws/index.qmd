@@ -8,22 +8,21 @@ categories: [bioinformatics, cloud, nextflow]
 
 Nextflow shines when it comes to resource management, natively supporting everything from your local machine and local HPC clusters to top-tier cloud platforms. You can easily tailor your compute environment to match your specific project scale.
 
-For **small-scale tasks**, a local setup does the trick. Just install Nextflow on your machine, configure your environment variables, and you're good to go.
+For **small-scale tasks**, a local executor can be enough, provided Java/Nextflow, the required software or container runtime, reference files and sufficient local resources are available.
 
-For **heavy workloads**, scaling out to a compute cluster is the way to go. Nextflow seamlessly integrates with popular schedulers like Slurm, SGE, and LSF. All you need to do is specify the scheduler and its parameters in your configuration file. Tip: You can check out nf-core/configs, where the community has already shared production-ready setups for 158 institutional clusters.
+For **HPC workloads**, choose an executor such as Slurm, SGE or LSF and supply the site's queue, resource and filesystem settings. Shared [nf-core/configs](https://nf-co.re/configs) profiles can provide a starting point, but each profile still needs to match the cluster you actually use.
 
-If you want to tap into **cloud computing** for its limitless scalability and elastic provisioning, Nextflow has you covered. You can spin up VMs on AWS or GCP, install Nextflow, and configure your cloud credentials and resource types.
+For **cloud execution**, Nextflow supports [AWS Batch](https://docs.seqera.io/nextflow/reference/executor/aws-batch), [Google Cloud Batch](https://docs.seqera.io/nextflow/reference/executor/google-cloud-batch) and [Azure Batch](https://docs.seqera.io/nextflow/reference/executor/azure-batch). Running the Nextflow driver on a cloud VM with the local executor is a different setup: it does not by itself distribute tasks over additional machines.
 
-Here is a quick walkthrough of how it works on **AWS**:
+Here is what an **AWS Batch** setup needs:
 
-1. **Step 1**: Launch an EC2 instance via the AWS Console and install Nextflow.
-2. **Step 2**: Create an S3 bucket to handle your input datasets and pipeline outputs.
-3. **Step 3**: Drop your AWS credentials (Access Key & Secret Key), preferred EC2 instance types, and S3 bucket details into your Nextflow config.
-4. **Step 4**: Fire up your pipeline. Nextflow will automatically spin up compute resources on AWS, dispatch tasks across instances, and dump the final results straight back into your S3 bucket once finished.
+1. Create an AWS Batch compute environment and a job queue connected to it. Configure suitable IAM roles, network access, compute limits and accessible container images.
+2. Create an S3 work directory, with permissions for the driver and worker tasks. Input and published results can use separate prefixes or buckets.
+3. Give the Nextflow driver an appropriate credential source, such as an EC2 IAM role, an AWS profile or temporary credentials. Do not put long-lived access keys into a shared pipeline configuration.
+4. Configure `process.executor`, the existing queue, AWS region and `workDir`. Processes must use images that contain their required tools; one samtools image cannot run every tool in a mixed pipeline.
+5. Start the driver. Nextflow submits jobs; AWS Batch provisions workers within the compute environment's capacity, limits and service quotas. Exported results depend on the pipeline's output configuration, not just the presence of an `outdir` parameter.
 
-Currently, Nextflow’s official community plugins only support native integration with **AWS** and **GCP**, which is a bit of a bummer for users based in China. On top of that, for biotech companies unfamiliar with cloud resource management, handling the initial setup and day-to-day DevOps for Nextflow can be a real headache.
-
-**But look at the bright side—the payoffs for enterprises are massive**. It completely takes the burden off your IT operations team, keeping them out of the weeds of complex infrastructure management. More importantly, it dramatically shrinks the turnaround time from "raw sequencing data" to "actionable insights." By offloading the heavy lifting of infrastructure, your core scientific teams can focus entirely on what they do best: biological innovation and breakthroughs, driving true cost-efficiency in a highly competitive market.
+This reduces repeated manual job submission, but infrastructure setup, permissions, cost tracking and troubleshooting remain operational responsibilities. Cloud capacity is elastic, not unlimited.
 
 ---
 
@@ -64,19 +63,18 @@ profiles {
         singularity.autoMounts = true
     }
 
-    // Scenario 3: AWS Cloud (For massive, elastic, and serverless workflows)
+    // Scenario 3: AWS Batch (existing queue and compute environment required)
     aws_cloud {
         process {
             executor  = 'awsbatch'
             queue     = 'nextflow-job-queue'
-            container = 'biocontainers/samtools:v1.17_cv1'
+            // Container images must be defined per process or by the pipeline.
         }
         
+        workDir = 's3://my-biotech-bucket/work/'
+
         aws {
             region = 'us-east-1'
-            batch {
-                cliPath = '/home/ec2-user/miniconda/bin/aws'
-            }
         }
         
         // Point data inputs directly to AWS S3
@@ -85,7 +83,7 @@ profiles {
             outdir = 's3://my-biotech-bucket/results/'
         }
         
-        docker.enabled = true
+        // AWS Batch runs the task containers; local Docker is not enabled here.
     }
 }
 ```
@@ -97,3 +95,6 @@ Now, triggering your workflow across different environments is as simple as addi
 *   **Local testing:** `nextflow run main.nf -profile local_server`
 *   **HPC deployment:** `nextflow run main.nf -profile hpc_cluster`
 *   **AWS cloud scaling:** `nextflow run main.nf -profile aws_cloud`
+
+
+The configuration is an infrastructure template, not a complete pipeline. It was checked against the official executor documentation on December 17, 2026; no cloud resources were created and no AWS jobs were submitted for this review. Confirm tool images, runtime versions, permissions and queue settings before a real run.

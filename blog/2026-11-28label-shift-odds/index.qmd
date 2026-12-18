@@ -1,0 +1,62 @@
+---
+title: "Prior Correction Helped. It Did Not Make the Probabilities Right."
+date: 2026-11-28
+categories: [bioinformatics, machine-learning, technical-notes]
+description: "A fitted GB1 classifier tests prior adjustment under constructed label shift, conditional selection and finite-calibration overconfidence."
+image: figures/prior-loss.png
+resources: [index-chinese.html, "figures/**", "examples/**"]
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+*Rewritten and analyses executed on December 18, 2026; original archive date retained.*
+
+
+Moving from a balanced development set to a rare-hit pool changes the meaning of a probability. Bayes' rule offers a correction. It does not promise that an estimated score was a true posterior in the first place.
+
+I used the fitted GB1 classifier from the [screening article](../2026-11-27screening-precision/index.html): 1,214 positives and 1,214 negatives for fitting, 607 of each for isotonic calibration, and disjoint remaining candidates for evaluation. A hit means measured relative fitness at least 1. The source calibration prior is exactly one half.
+
+## Construct a shift we can actually identify
+
+Instead of claiming to know a future library's prevalence, I construct weighted evaluation populations from the frozen [GB1 scores](examples/gb1-screen-scores.csv). Within each class, weights sum to the desired target prior or its complement. With otherwise constant within-class weights, this changes class balance while retaining the empirical class-conditional distribution.
+
+A second construction favors difficult cases eightfold: positives with source scores below 0.5 and negatives above 0.5. I renormalize again to the same target prevalence. The prior is unchanged, but the conditional score distributions now change too.
+
+These are controlled reweightings of measured data, not new assays or independently sampled deployment cohorts.
+
+![Weighted log loss across constructed target priors.](figures/prior-loss.png)
+
+*Actual fitted scores and measured labels; target populations are constructed by weights. Left changes only empirical class prevalence. Right also changes within-class selection. No unknown prior is estimated.*
+
+At a 1% target prior, prior-only log loss falls from **0.1814 to 0.0659** after correction. Under difficult conditional selection it falls from **1.0116 to 0.3678**, but the corrected mean probability is still **6.33%**, against a constructed hit rate of 1%.
+
+Improvement relative to the uncorrected model is not the same as correct probabilities. Even under prior-only reweighting, the corrected mean is **1.64%**, not 1%.
+
+## The exact formula and the estimated input
+
+For true source posterior p and unchanged P(x|y), posterior odds multiply by the ratio of prior odds. With source prior one half:
+
+```python
+corrected = expit(logit(source_score) + logit(target_prior))
+```
+
+The general form also subtracts `logit(source_prior)`. Log-odds implementation avoids explicitly forming very large odds. Endpoints still need a numerical policy; source scores here are clipped to [10⁻⁶, 1−10⁻⁶].
+
+The [Saerens–Latinne–Decaestecker work](https://doi.org/10.1162/089976602753284446) discusses adapting classifier outputs to new priors. This experiment assumes known constructed priors and applies the odds formula; it does not implement their unknown-prior estimation procedure.
+
+![Weighted reliability at a constructed 1% target prior.](figures/prior-calibration.png)
+
+*Ten equal-width score bins. Marker area reflects target probability mass, not an independent sample count. All bins are computed from the same held-out records; sparse high-score bins should not be mistaken for precise calibration evidence.*
+
+The source isotonic map has a saturated top plateau. A finite calibration fit can assign extreme scores to cases that are not perfectly classified out of sample. Prior correction preserves the consequences of those inaccurate odds.
+
+At 1% prevalence, a constant 1% predictor has log loss about **0.0560**. The corrected model's 0.0659 is worse by this metric, even though its Brier score, **0.00903**, improves on the constant predictor's 0.0099. Ranking, squared probability error and log loss emphasize different failures; one favorable metric cannot validate all of them.
+
+## What would justify using the correction?
+
+I would retain the source sampling design, independently justify the target prevalence, and inspect changes in assays, sequence composition and selection. A reliability plot conditional on a scalar score is not proof that the full feature-conditional biology stayed fixed.
+
+In particular, a changed assay can alter the definition of a positive, not merely how often positives occur. Neither the odds formula nor a nicer calibration curve repairs that mismatch.
+
+Run `python examples/analyze.py` for the weighted audit. The [metrics](examples/prior-audit.csv), [reliability bins](examples/reliability.csv), [results and versions](examples/analysis-results.json) are saved. `python examples/fit-source-model.py` rebuilds the fitting/calibration pipeline from the included measured [GB1 snapshot](examples/gb1.csv). These are within-library diagnostics, not evidence of transfer to a new protein family.

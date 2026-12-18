@@ -1,0 +1,56 @@
+---
+title: "Eight Models Agreed. The Shifted Variants Were Still Wrong."
+date: 2026-12-07
+categories: [bioinformatics, machine-learning, technical-notes]
+description: "A measured GB1 residue-specific shift raises error sevenfold without raising average ensemble disagreement."
+image: figures/ensemble-audit.png
+resources: [index-chinese.html, "figures/**", "examples/**"]
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+*Rewritten and analyses executed on December 18, 2026; original archive date retained.*
+
+
+If eight models make almost the same prediction, how reassured should we feel? Their agreement measures differences among those models. It does not measure everything they fail to know together.
+
+I tested this on measured GB1 variants with a deliberately restricted training context: **position 54 is always V in training**. Then I compare a held-out V group with variants carrying A at that position.
+
+## Make the shared blind spot explicit
+
+From the [149,361 measured GB1 records](https://github.com/COLA-Laboratory/GraphFLA/blob/main/data/BioSequence/Wu2016_GB1.csv), I select 4,500 V-at-54 variants for training, 2,000 disjoint V variants for an in-context holdout, and 2,000 A-at-54 variants for a constructed shift. Seeds and sequence IDs are preserved in the code and prediction tables.
+
+Eight histogram gradient-boosted regressors see bootstrap resamples of the same training set. Each uses four categorical residues, 100 iterations, fifteen leaves and L2 penalty 1. The target is natural-log `log(1 + relative fitness)`.
+
+These are **boosted-tree ensembles, not deep or Bayesian ensembles**. The [deep-ensembles paper](https://proceedings.neurips.cc/paper/2017/hash/9ef2ed4b7fd2c810847ffa5fa85bce38-Abstract.html) motivates inspecting predictive diversity; this experiment does not reproduce its networks or uncertainty claims.
+
+![Disagreement against actual error, and selective-retention behavior.](figures/ensemble-audit.png)
+
+*Actual model fits on measured GB1 values. Standard deviation uses the eight member predictions. Right: retain observations with the lowest disagreement within each group. These are retrospective diagnostics, not calibrated intervals or a deployment abstention rule.*
+
+Mean absolute error increases from **0.02286** in the V holdout to **0.16603** in the A group—about **7.3-fold**. Average between-model standard deviation does not increase: it changes from **0.01532 to 0.01419**.
+
+An across-population rise in error therefore need not come with an across-population rise in this uncertainty summary. All members share the restriction that produced the blind spot. Position 54 is constant in training, so the fitted trees cannot split on it. An explicit control verifies that switching every evaluated position 54 back to V changes none of the eight predictions.
+
+## Disagreement still contains useful information
+
+Within each group, disagreement and absolute error have positive Spearman correlations: about **0.756 for V** and **0.681 for A**. It would be wrong to conclude that the ensemble statistic is useless.
+
+The problem is a stronger interpretation: treating one disagreement scale as a universal reliability measure across populations. A within-group association and a between-group failure can coexist.
+
+![One selected low-disagreement mistake and the two disagreement distributions.](figures/ensemble-case.png)
+
+*The case is chosen after inspection: largest error among the lowest-disagreement quartile in the shifted group. It is an extreme diagnostic, not a representative protein or a prespecified discovery.*
+
+For `TDNA`, the eight predictions cluster near zero. Their mean is **0.000184**, standard deviation **0.000939**, while measured log1p fitness is **0.34752**. Small disagreement describes genuine agreement among these fitted models. It does not make their common answer correct.
+
+Some members predict slightly negative transformed values. The unconstrained regressor allows that; clipping them afterwards would change the model and would need separate reporting.
+
+## What can be justified from this experiment?
+
+This is a change at one input position within one protein library, not a test on a different protein family. Bootstrap members also share architecture, features, fitting data and assay limitations. Their spread is not a posterior over all plausible biological mechanisms.
+
+I would evaluate error–uncertainty relationships by relevant groups, preserve individual predictions and validate any rejection threshold separately from the data used to choose it. Calibration of an interval requires its own procedure; multiplying member standard deviation by 1.96 does not supply a 95% guarantee.
+
+Run `python examples/analyze.py`. The [source data](examples/gb1.csv), [member outputs](examples/member-predictions.csv), [per-variant audit](examples/ensemble-predictions.csv) and [results and versions](examples/analysis-results.json) are bundled. Disagreement is evidence about this collection of models, with all the shared assumptions that collection contains.

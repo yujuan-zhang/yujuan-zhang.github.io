@@ -1,0 +1,59 @@
+---
+title: "A Held-Out Protein Can Still Be a Close Relative"
+date: 2026-11-24
+categories: [bioinformatics, machine-learning, technical-notes]
+description: "A real UniProt beta-globin sequence audit reveals both cross-split similarity and the imbalance created by connected-component splitting."
+image: figures/protein-audit.png
+resources: [index-chinese.html, "figures/**", "examples/**"]
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+*Rewritten on December 18, 2026, with the analyses below executed on that date. The archive date is retained.*
+
+
+A new accession number does not necessarily give us a new prediction problem. It may identify a protein almost identical to something already in training.
+
+Rather than illustrating this with two invented strings, I downloaded 120 reviewed UniProt records returned by the query `gene:HBB AND reviewed:true`. After retaining sequences 130–170 residues long and containing only the twenty standard amino acids, 113 records remained. This is a small, deliberately related collection, not a representative sample of all proteins.
+
+## How close is the closest training relative?
+
+I globally aligned every pair with BLOSUM62, gap-open score −10 and gap-extension score −0.5 using [Biopython's pairwise aligner](https://biopython.org/docs/latest/Tutorial/chapter_pairwise.html). Identity here means identical aligned residues divided by the **longer full sequence length**. Coverage is the number of residue–residue aligned columns divided by that same length. These definitions matter: another tool's percentage may use a different denominator.
+
+A random split with seed 17 puts 85 sequences in training and 28 in testing. For each test sequence, I retain its largest identity to any training sequence.
+
+![Real pairwise identities and closest-training-relative distributions.](figures/protein-audit.png)
+
+*Actual UniProt sequence snapshot and computed global alignments. The matrix is reordered by average-linkage clustering for display. Right: the component split has different train/test sizes from the random split; the curves are not a matched classifier-performance comparison.*
+
+The random test set's closest-training identity has median **96.92%**. Twenty-six of its 28 proteins—**92.86%**—have a training relative at least 80% identical under this definition.
+
+That is not automatically an invalid benchmark. If the intended use is another member of a familiar protein group, this may resemble deployment. It is poor evidence for a claim about unfamiliar families. No classifier is trained here, so this analysis measures sequence exposure, not an accuracy inflation.
+
+## Grouping relatives solves one problem and creates another
+
+Connect sequences when identity is at least 80% and coverage at least 90%, then keep each connected component on one side of the split. The key word is **connected**. A–B and B–C edges keep all three together even if A–C falls below the threshold.
+
+```python
+adjacency = (identity >= 0.80) & (coverage >= 0.90)
+n_groups, groups = connected_components(adjacency, directed=False)
+# Assign entire groups, then verify the final boundary.
+assert not adjacency[np.ix_(test_rows, train_rows)].any()
+```
+
+The executed script shuffles component IDs with seed 17 and accumulates test components until reaching at least the target 25%. At 80%, there are fourteen components, but the selected whole groups overshoot to **89 test sequences and only 24 training sequences**. Closest-training identity drops to median 71.43%; that change comes with a substantial change in the evaluation setup.
+
+![Threshold sensitivity and a traceable sequence's nearest relatives.](figures/protein-components.png)
+
+*Actual alignment summaries. Left shows component count and largest-component size; these are different quantities on a shared count axis. Right includes the query itself as the identity-1 control, not as a training neighbor.*
+
+At a 90% threshold there are forty components, and this assignment happens to yield 28 test and 85 training sequences. At 70%, the giant related group makes the split much less balanced. Quietly breaking that group to obtain a pleasing ratio would defeat the stated separation rule.
+
+## What should accompany a reported score?
+
+I would save the split IDs, alignment definition, coverage criterion, component sizes and closest-training distribution. A nearest-neighbor predictor is also a useful baseline when labels are available. A downstream split does not establish that a pretrained encoder never saw the test proteins; that exposure needs a separate audit.
+
+This example uses global alignment on short, similarly sized records. Multidomain proteins, fragments and very large datasets need more suitable scalable searches and coverage policies. The [DataSAIL study](https://www.nature.com/articles/s41467-025-58606-8) provides a broader dependency-aware partitioning framework; this script does not reproduce that method.
+
+The [download query and API documentation](https://www.uniprot.org/api-documentation/) explain the source. Only one page of 120 results was requested; this is not every matching UniProt record. The exact [FASTA snapshot](examples/hbb.fasta), [pairwise matrix](examples/pairwise-identity.csv), [split summaries](examples/split-summary.csv) and [test-neighbor table](examples/test-neighbors.csv) are bundled. Run `python examples/analyze.py`; [the executed script](examples/analyze.py) and [results, versions and input hash](examples/analysis-results.json) preserve the calculation.

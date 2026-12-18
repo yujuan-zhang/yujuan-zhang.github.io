@@ -1,0 +1,72 @@
+---
+title: "Two Bad Single Mutations Can Make a Better Double Mutant"
+date: 2026-12-06
+categories: [bioinformatics, machine-learning, technical-notes]
+description: "Measured GB1 single and double mutants reveal background-dependent effects, impossible additive predictions and the limits of interpreting interaction scores."
+image: figures/epistasis-background.png
+resources: [index-chinese.html, "figures/**", "examples/**"]
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+*Rewritten on December 18, 2026, with the analyses below executed on that date. The archive date is retained.*
+
+
+The first mutation damages binding. The second mutation also damages binding. It is tempting to discard the pair without measuring it.
+
+For one measured GB1 example, that would discard a variant with relative fitness **3.1453**, compared with wild type at 1. The two single-mutant values are **0.00977 and 0.26582**.
+
+This is a reanalysis of public experimental measurements, not an invented Boolean interaction and not a neural network's prediction.
+
+## Reconstruct the four measurements before discussing interaction
+
+[Wu and colleagues](https://pubmed.ncbi.nlm.nih.gov/27391790/) studied combinations at positions 39, 40, 41 and 54 of GB1. I use the [GraphFLA mirror](https://github.com/COLA-Laboratory/GraphFLA/blob/main/data/BioSequence/Wu2016_GB1.csv) with 149,361 measured variants, excluding the separately imputed part of the landscape.
+
+For every sequence differing from wild-type `VDGV` at exactly two positions, I look up both corresponding single mutants. Only complete sets of four measured states enter the comparison: **2,091 double mutants** pass that requirement. A missing measurement is not filled with zero.
+
+On the raw relative-fitness scale, the additive expectation and interaction are
+
+$$\hat f_{AB}=f_A+f_B-f_{WT},\qquad \epsilon=f_{AB}-f_A-f_B+f_{WT}.$$
+
+```python
+predicted_double = single_a + single_b - wild_type
+interaction = measured_double - predicted_double
+```
+
+These are differences on a named response scale. They are not binding-energy estimates, statistical significance tests or direct evidence that two residues physically touch.
+
+![Measured double-mutant fitness versus single-effect predictions, and interactions by site pair.](figures/epistasis-audit.png)
+
+*Actual measured GB1 values. Left: every included double mutant; color counts variants per hexagon. Right: distributions for the six position pairs. Variants sharing a single-mutant reference are not independent experimental replicates.*
+
+The additive prediction is negative for **996 of 2,091** double mutants, although the recorded relative-fitness values are nonnegative. Clipping those predictions at zero would conceal the failure of the chosen additive baseline, not explain it. The rank correlation between additive predictions and measurements is about **0.6577**.
+
+## Look at a background change, not just a large epsilon
+
+![A fixed site-pair map and a measured case of sign reversal.](figures/epistasis-background.png)
+
+*Left: raw-scale interaction for the predeclared position pair 39 × 54; unavailable entries or states that are not double mutants are blank, not zero. The signed color scale saturates at its 98th-percentile absolute value. Right: a post-hoc case selected for a large rescue, not a typical or statistically selected discovery.*
+
+The selected case changes G41 to L and V54 to G:
+
+| Four-site state | Measured relative fitness |
+| --- | ---: |
+| VDGV, wild type | 1.00000 |
+| VDLV, G41L alone | 0.00977 |
+| VDGG, V54G alone | 0.26582 |
+| VDLG, both mutations | 3.14527 |
+
+G41L lowers fitness in the wild-type background but raises it in the V54G background. The other mutation also reverses its effect depending on background. That is a more informative statement than merely “the interaction score is large.” Forty complete double-mutant cases in this table satisfy the script's two-direction rescue rule; this is a descriptive count, not forty independently validated mechanisms.
+
+## The scale is part of the null model
+
+Raw additivity is only one reference. Multiplicative relative fitness becomes additive after a logarithm, but this dataset contains **29,477 zero-valued records**. Taking their logarithms is undefined. Adding an arbitrary pseudocount can strongly influence low-fitness interaction scores.
+
+For transparency, the saved table also includes a `log1p` mixed difference. For VDLG, raw epsilon is about **3.8697**, while the log1p mixed difference is **1.8697**. Those numbers are not competing estimates of the same physical constant: they quantify different departures from additivity. `log1p` is convenient, not a privileged biological energy scale.
+
+The assay score reflects the experimental selection and can combine folding, binding and measurement effects. These four means or point estimates alone provide no uncertainty on epsilon; without replicate/count-level modeling, I would not attach a P-value or a biochemical mechanism to it.
+
+This result also sharpens an ML check: a sequence model trained on single mutants should be evaluated on combinations before being trusted to design them. A model can rank many variants usefully and still miss a particular rescue.
+
+Run `python examples/analyze.py`. The [executed script](examples/analyze.py), [measured source snapshot](examples/gb1.csv), [all complete double-mutant sets](examples/double-mutants.csv) and [results with versions and input hash](examples/analysis-results.json) are bundled. The companion [integrated-gradients article](../2026-12-05integrated-gradients-baseline/index.html) asks a different question about a fitted model on the same source data; this article analyzes measurements directly.

@@ -1,0 +1,60 @@
+---
+title: "The Intervals Do Not Overlap. The Model Inputs Do."
+date: 2026-11-26
+categories: [bioinformatics, machine-learning, technical-notes]
+description: "An actual hg38 CpG-island audit follows 737 disjoint regions through five input-window lengths and verifies a component-based split."
+image: figures/window-locus.png
+resources: [index-chinese.html, "figures/**", "examples/**"]
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+*Rewritten on December 18, 2026, with the analyses below executed on that date. The archive date is retained.*
+
+
+Checking the intervals in a sample sheet is not enough if the network receives a wider sequence around each interval's center. A clean boundary on one coordinate table can disappear during input extraction.
+
+To make that visible, I used an actual [UCSC hg38 annotation table](https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/), not two invented peaks. The source is `cpgIslandExt`: **CpG islands, not ATAC peaks**. The experiment concerns interval geometry, so it does not assume these regions are accessible in any particular cell.
+
+## Follow the coordinates the model actually sees
+
+I retained chr22 intervals in start order, greedily excluding any overlap with the last retained interval. That leaves **737 disjoint regions**. A random split with seed 17 assigns 221 to testing and 516 to training.
+
+For each interval, the center is `floor((start + end)/2)`. I construct fixed-length windows around these centers at five lengths: 512, 1,024, 2,114, 4,096 and 8,192 bp. These are constructed model inputs; no DNA is extracted and no network is trained.
+
+![Two actual annotation intervals and their expanded model windows.](figures/window-locus.png)
+
+*Real hg38 chr22 coordinates. Teal is training, pink is testing. The displayed pair is selected after inspection because it has the largest cross-split overlap at 2,114 bp. It is an extreme example, not a random locus.*
+
+The original two regions do not intersect. After expansion to 2,114 bp, their windows share **1,604 bases**, about **75.9%** of either input. The model would receive much of the same coordinate span on opposite sides of the evaluation boundary.
+
+That does not directly quantify performance inflation. We have not fitted a predictor or even compared the sequence content. We have found an exact dependence that a peak-table check would miss.
+
+## The amount depends on input length
+
+![Cross-split overlap prevalence and its per-test-window distribution.](figures/window-audit.png)
+
+*Actual annotation-derived window calculations. Left: fraction of random test windows intersecting at least one training window. Right: each test window's maximum shared fraction with a single training window, including zero. These are coordinate overlaps, not model accuracy or evolutionary sequence similarity.*
+
+At 512 bp, **1 of 221 test windows** overlaps training input. At 2,114 bp, it is **12 of 221 (5.43%)**, involving thirteen cross-split pairs. At 8,192 bp, it rises to **67 of 221 (30.32%)**.
+
+The median maximum shared fraction remains zero at every length because most test windows still do not overlap. Reporting only that median would hide the affected subset. Conversely, showing only the most dramatic locus would exaggerate how widespread the problem is. Both views belong in the audit.
+
+## A split rule that survives window extraction
+
+For half-open intervals, shared length is:
+
+```python
+shared = max(0, min(end_a, end_b) - max(start_a, start_b))
+```
+
+I connect overlapping **final windows**, find connected components, and assign each component entirely to one split. The final assertion checks all actual train–test window pairs. At 2,114 bp there are 706 components, the largest contains four regions, and the component assignment retains 221 test regions with no literal overlap across the boundary.
+
+This closes the defined overlap route. It does not eliminate nearby regulatory dependence, repeated DNA elsewhere in the genome, shared donors or exposure during pretraining. Chromosome holdout is another useful evaluation design, but this one-chromosome example does not test it.
+
+A production extractor also needs chromosome boundaries, its padding/clipping policy, genome assembly and any training-time shifts. A random jitter applied after splitting can reopen a protected boundary unless the grouping or embargo included the full range of possible input coordinates.
+
+The [ChromBPNet workflow](https://github.com/kundajelab/chrombpnet) is one concrete reason to distinguish named regions from sequence context. The widths here are a sensitivity exercise, not five trained ChromBPNet models.
+
+The exact [annotation snapshot](examples/cpgIslandExt.txt.gz), [retained regions and assignments](examples/regions-and-splits.csv), [window summaries](examples/window-audit.csv), [executed script](examples/analyze.py) and [results with input hash](examples/analysis-results.json) are bundled. Run `python examples/analyze.py`. Before trusting a held-out score, check the coordinates after the last operation that changes what the network sees.

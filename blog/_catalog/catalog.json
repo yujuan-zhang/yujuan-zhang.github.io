@@ -1,0 +1,1048 @@
+{
+  "categories": [
+    {
+      "id": "sequencing",
+      "title": "Sequencing & Multiomics",
+      "title_zh": "测序与多组学",
+      "count": 15
+    },
+    {
+      "id": "machine-learning",
+      "title": "Machine Learning & DL",
+      "title_zh": "机器学习与深度学习",
+      "count": 21
+    },
+    {
+      "id": "statistics",
+      "title": "Statistics & Study Design",
+      "title_zh": "统计思维与研究设计",
+      "count": 10
+    },
+    {
+      "id": "workflows",
+      "title": "Workflows & Reproducibility",
+      "title_zh": "工作流与可重复分析",
+      "count": 8
+    },
+    {
+      "id": "notes",
+      "title": "Research Notes",
+      "title_zh": "科研与个人随笔",
+      "count": 1
+    }
+  ],
+  "articles": [
+    {
+      "id": "2026-12-17chrombpnet-two-heads",
+      "date": "2026-12-17",
+      "title": "A Variant Can Change the Profile Without Changing the Count: Reading ChromBPNet Outputs",
+      "title_zh": "总量没变，切割位置却变了：读懂 ChromBPNet 的两种输出",
+      "category": "sequencing",
+      "tags": [
+        "Single-cell",
+        "Epigenomics",
+        "RNA-seq",
+        "Protein",
+        "R",
+        "Uncertainty"
+      ],
+      "description": "Count effects, profile divergence and attribution answer different questions; a runnable four-bin example makes the distinction explicit.",
+      "image": "blog/2026-12-17chrombpnet-two-heads/figures/two-heads.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-12-17chrombpnet-two-heads/index.html",
+      "zh_href": "blog/2026-12-17chrombpnet-two-heads/index-chinese.html",
+      "reading_minutes": 4
+    },
+    {
+      "id": "2026-12-16censored-assay-regression",
+      "date": "2026-12-16",
+      "title": "Replacing “IC50 > Limit” with the Limit Flattens the Fitted Response",
+      "title_zh": "把“IC50 大于上限”填成上限，回归曲线会怎样？",
+      "category": "statistics",
+      "tags": [
+        "Python",
+        "Uncertainty"
+      ],
+      "description": "Eighty simulated assay datasets compare clipping, deletion and a fitted censored likelihood as the detection limit changes.",
+      "image": "blog/2026-12-16censored-assay-regression/figures/censoring-fits.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-12-16censored-assay-regression/index.html",
+      "zh_href": "blog/2026-12-16censored-assay-regression/index-chinese.html",
+      "reading_minutes": 4
+    },
+    {
+      "id": "2026-12-15contrastive-false-negatives",
+      "date": "2026-12-15",
+      "title": "The Loss Fell. Which Cell Relationships Did It Preserve?",
+      "title_zh": "对比学习的 loss 降了，保住的是哪种细胞关系？",
+      "category": "machine-learning",
+      "tags": [
+        "Single-cell",
+        "Python",
+        "Uncertainty"
+      ],
+      "description": "Two actually trained PBMC projection objectives reveal a trade-off between cell-instance retrieval, annotation neighborhoods and representation rank.",
+      "image": "blog/2026-12-15contrastive-false-negatives/figures/contrastive-neighbors.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-12-15contrastive-false-negatives/index.html",
+      "zh_href": "blog/2026-12-15contrastive-false-negatives/index-chinese.html",
+      "reading_minutes": 3
+    },
+    {
+      "id": "2026-12-14embedding-distance-geometry",
+      "date": "2026-12-14",
+      "title": "Why Did Changing the Distance Change My Single-Cell Neighbors?",
+      "title_zh": "只换了距离，单细胞的邻居为什么就变了？",
+      "category": "machine-learning",
+      "tags": [
+        "Single-cell",
+        "Python"
+      ],
+      "description": "“Euclidean or cosine?” often looks like a minor implementation choice. In a neighbor graph, it decides which cells are allowed to influence one another.",
+      "image": "blog/2026-12-14embedding-distance-geometry/figures/distance-audit.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-12-14embedding-distance-geometry/index.html",
+      "zh_href": "blog/2026-12-14embedding-distance-geometry/index-chinese.html",
+      "reading_minutes": 4
+    },
+    {
+      "id": "2026-12-13graph-smoothing-marker",
+      "date": "2026-12-13",
+      "title": "When Smoothing Erases a Rare-Cell Marker",
+      "title_zh": "图平滑之后，稀有细胞的 marker 去哪里了？",
+      "category": "machine-learning",
+      "tags": [
+        "Single-cell",
+        "RNA-seq",
+        "Python"
+      ],
+      "description": "A smoother expression map can be easier to read. It can also be easier to overinterpret.",
+      "image": "blog/2026-12-13graph-smoothing-marker/figures/marker-diffusion.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-12-13graph-smoothing-marker/index.html",
+      "zh_href": "blog/2026-12-13graph-smoothing-marker/index-chinese.html",
+      "reading_minutes": 5
+    },
+    {
+      "id": "2026-12-12gene-vocabulary-alignment",
+      "date": "2026-12-12",
+      "title": "Same Shape, Wrong Genes: A PBMC Prediction Audit",
+      "title_zh": "形状没错，基因全错：一次 PBMC 输入对齐检查",
+      "category": "machine-learning",
+      "tags": [
+        "Single-cell",
+        "Python",
+        "Uncertainty"
+      ],
+      "description": "The classifier loads. The matrix has the expected number of columns. Every output is a plausible probability vector. Nothing crashes.",
+      "image": "blog/2026-12-12gene-vocabulary-alignment/figures/alignment-confusion.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-12-12gene-vocabulary-alignment/index.html",
+      "zh_href": "blog/2026-12-12gene-vocabulary-alignment/index-chinese.html",
+      "reading_minutes": 4
+    },
+    {
+      "id": "2026-12-11attention-value-contributions",
+      "date": "2026-12-11",
+      "title": "The Highest Attention Was Not the Largest Contribution",
+      "title_zh": "Attention 最大的位置，为什么不是贡献最大的位置？",
+      "category": "machine-learning",
+      "tags": [
+        "Protein",
+        "Python"
+      ],
+      "description": "An actual multi-head block on a beta-globin sequence reconstructs its scalar output and compares projected terms with alanine replacements.",
+      "image": "blog/2026-12-11attention-value-contributions/figures/attention-audit.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-12-11attention-value-contributions/index.html",
+      "zh_href": "blog/2026-12-11attention-value-contributions/index-chinese.html",
+      "reading_minutes": 3
+    },
+    {
+      "id": "2026-12-10distillation-temperature-gradient",
+      "date": "2026-12-10",
+      "title": "Temperature Changed More Than the Teacher Probabilities",
+      "title_zh": "温度调高之后，变小的不只是概率差",
+      "category": "machine-learning",
+      "tags": [
+        "Single-cell",
+        "Python",
+        "Uncertainty"
+      ],
+      "description": "Actual PBMC teacher/student fits connect temperature scaling, logit-gradient magnitude, loss weighting and rare-group recall.",
+      "image": "blog/2026-12-10distillation-temperature-gradient/figures/distillation-audit.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-12-10distillation-temperature-gradient/index.html",
+      "zh_href": "blog/2026-12-10distillation-temperature-gradient/index-chinese.html",
+      "reading_minutes": 3
+    },
+    {
+      "id": "2026-12-09conformal-subgroup-coverage",
+      "date": "2026-12-09",
+      "title": "89.6% Overall Coverage, 59.2% Nearer Wild Type",
+      "title_zh": "总体覆盖 89.6%，靠近野生型的一组却只有 59.2%",
+      "category": "statistics",
+      "tags": [
+        "Single-cell",
+        "Protein",
+        "Python",
+        "Uncertainty"
+      ],
+      "description": "Measured GB1 residuals expose input-defined subgroup failures and the infinite interval required when a group has no calibration observations.",
+      "image": "blog/2026-12-09conformal-subgroup-coverage/figures/subgroup-coverage.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-12-09conformal-subgroup-coverage/index.html",
+      "zh_href": "blog/2026-12-09conformal-subgroup-coverage/index-chinese.html",
+      "reading_minutes": 3
+    },
+    {
+      "id": "2026-12-08conformal-finite-quantile",
+      "date": "2026-12-08",
+      "title": "Nine Calibration Scores: Why a “90th Percentile” Can Give 82% Coverage",
+      "title_zh": "只有九个校准分数，90% 分位数为什么可能只覆盖 82%？",
+      "category": "statistics",
+      "tags": [
+        "Single-cell",
+        "Protein",
+        "Python",
+        "Uncertainty"
+      ],
+      "description": "Order-statistic calculations and 4,000-repeat experiments separate finite-sample conformal ranks from interpolated percentiles.",
+      "image": "blog/2026-12-08conformal-finite-quantile/figures/quantile-coverage.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-12-08conformal-finite-quantile/index.html",
+      "zh_href": "blog/2026-12-08conformal-finite-quantile/index-chinese.html",
+      "reading_minutes": 3
+    },
+    {
+      "id": "2026-12-07ensemble-uncertainty",
+      "date": "2026-12-07",
+      "title": "Eight Models Agreed. The Shifted Variants Were Still Wrong.",
+      "title_zh": "八个模型意见一致，换一批变体还是会错",
+      "category": "machine-learning",
+      "tags": [
+        "Protein",
+        "Python",
+        "Uncertainty"
+      ],
+      "description": "A measured GB1 residue-specific shift raises error sevenfold without raising average ensemble disagreement.",
+      "image": "blog/2026-12-07ensemble-uncertainty/figures/ensemble-audit.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-12-07ensemble-uncertainty/index.html",
+      "zh_href": "blog/2026-12-07ensemble-uncertainty/index-chinese.html",
+      "reading_minutes": 3
+    },
+    {
+      "id": "2026-12-06mutational-epistasis",
+      "date": "2026-12-06",
+      "title": "Two Bad Single Mutations Can Make a Better Double Mutant",
+      "title_zh": "两个单突变都变差，为什么双突变反而更好？",
+      "category": "machine-learning",
+      "tags": [
+        "Protein",
+        "Python",
+        "Uncertainty"
+      ],
+      "description": "Measured GB1 single and double mutants reveal background-dependent effects, impossible additive predictions and the limits of interpreting interaction scores.",
+      "image": "blog/2026-12-06mutational-epistasis/figures/epistasis-background.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-12-06mutational-epistasis/index.html",
+      "zh_href": "blog/2026-12-06mutational-epistasis/index-chinese.html",
+      "reading_minutes": 4
+    },
+    {
+      "id": "2026-12-05integrated-gradients-baseline",
+      "date": "2026-12-05",
+      "title": "The Protein Stayed the Same. The Attribution Changed.",
+      "title_zh": "蛋白没变，换个基线，归因为什么就变了？",
+      "category": "machine-learning",
+      "tags": [
+        "Single-cell",
+        "Protein",
+        "Python"
+      ],
+      "description": "A small model fitted to measured GB1 variants separates baseline-dependent attribution, numerical completeness and actual predictive quality.",
+      "image": "blog/2026-12-05integrated-gradients-baseline/figures/ig-baselines.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-12-05integrated-gradients-baseline/index.html",
+      "zh_href": "blog/2026-12-05integrated-gradients-baseline/index-chinese.html",
+      "reading_minutes": 4
+    },
+    {
+      "id": "2026-12-04focal-loss-hard-labels",
+      "date": "2026-12-04",
+      "title": "Focal Loss Found the Hard Examples. Some Were Wrong Labels.",
+      "title_zh": "Focal Loss 找到了难样本，但其中一些标签本来就错了",
+      "category": "machine-learning",
+      "tags": [
+        "Python",
+        "Uncertainty"
+      ],
+      "description": "A cell classifier keeps getting a handful of examples wrong. Should we make the loss pay more attention to them?",
+      "image": "blog/2026-12-04focal-loss-hard-labels/figures/focal-noise.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-12-04focal-loss-hard-labels/index.html",
+      "zh_href": "blog/2026-12-04focal-loss-hard-labels/index-chinese.html",
+      "reading_minutes": 4
+    },
+    {
+      "id": "2026-12-03missing-assay-labels",
+      "date": "2026-12-03",
+      "title": "Filling Missing Labels Improved One Metric. It Still Changed the Experiment.",
+      "title_zh": "缺失标签填零后，有的指标还变好了，这就对了吗？",
+      "category": "machine-learning",
+      "tags": [
+        "Python",
+        "Uncertainty"
+      ],
+      "description": "Twenty-four actual Tox21 classifier fits expose how missing-as-negative changes probability levels without forcing every ranking metric to worsen.",
+      "image": "blog/2026-12-03missing-assay-labels/figures/missing-label-audit.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-12-03missing-assay-labels/index.html",
+      "zh_href": "blog/2026-12-03missing-assay-labels/index-chinese.html",
+      "reading_minutes": 3
+    },
+    {
+      "id": "2026-12-02gradient-accumulation-denominator",
+      "date": "2026-12-02",
+      "title": "The Loss Looks Right. Are the Accumulated Gradients Right?",
+      "title_zh": "Loss 看着差不多，累积梯度真的一样吗？",
+      "category": "machine-learning",
+      "tags": [
+        "Protein",
+        "Python"
+      ],
+      "description": "Actual PyTorch backward passes compare full-batch and microbatch gradients, then follow the error into an SGD parameter update.",
+      "image": "blog/2026-12-02gradient-accumulation-denominator/figures/gradient-audit.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-12-02gradient-accumulation-denominator/index.html",
+      "zh_href": "blog/2026-12-02gradient-accumulation-denominator/index-chinese.html",
+      "reading_minutes": 3
+    },
+    {
+      "id": "2026-12-01masked-protein-pooling",
+      "date": "2026-12-01",
+      "title": "Masking the Mean Cannot Repair an Unmasked Encoder",
+      "title_zh": "只给平均值加 mask，为什么还救不回蛋白向量？",
+      "category": "machine-learning",
+      "tags": [
+        "Protein",
+        "Python"
+      ],
+      "description": "A real beta-globin sequence passes through a diagnostic Transformer to separate attention masking from final pooling masking.",
+      "image": "blog/2026-12-01masked-protein-pooling/figures/padding-audit.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-12-01masked-protein-pooling/index.html",
+      "zh_href": "blog/2026-12-01masked-protein-pooling/index-chinese.html",
+      "reading_minutes": 3
+    },
+    {
+      "id": "2026-11-30weighted-bce-probabilities",
+      "date": "2026-11-30",
+      "title": "Class Weighting, Probability Correction and the Errors That Remain",
+      "title_zh": "正类加权之后，逆公式为什么没能把概率修好？",
+      "category": "machine-learning",
+      "tags": [
+        "RNA-seq",
+        "Python",
+        "Uncertainty"
+      ],
+      "description": "Real fitted probabilities, coefficients and confusion counts show why weighting is not just an intercept shift.",
+      "image": "blog/2026-11-30weighted-bce-probabilities/figures/weighting-audit.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-11-30weighted-bce-probabilities/index.html",
+      "zh_href": "blog/2026-11-30weighted-bce-probabilities/index-chinese.html",
+      "reading_minutes": 5
+    },
+    {
+      "id": "2026-11-29temperature-scaling",
+      "date": "2026-11-29",
+      "title": "Temperature Scaling Improved Calibration Loss. Why Did Test Loss Get Worse?",
+      "title_zh": "温度缩放之后，为什么测试集反而变差了？",
+      "category": "machine-learning",
+      "tags": [
+        "Single-cell",
+        "Python",
+        "Uncertainty"
+      ],
+      "description": "A real WDBC split shows why fitting a temperature and demonstrating better held-out probabilities are different tasks.",
+      "image": "blog/2026-11-29temperature-scaling/figures/calibration-audit.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-11-29temperature-scaling/index.html",
+      "zh_href": "blog/2026-11-29temperature-scaling/index-chinese.html",
+      "reading_minutes": 5
+    },
+    {
+      "id": "2026-11-28label-shift-odds",
+      "date": "2026-11-28",
+      "title": "Prior Correction Helped. It Did Not Make the Probabilities Right.",
+      "title_zh": "修正了先验，概率为什么还是不准？",
+      "category": "machine-learning",
+      "tags": [
+        "Protein",
+        "Python",
+        "Uncertainty"
+      ],
+      "description": "A fitted GB1 classifier tests prior adjustment under constructed label shift, conditional selection and finite-calibration overconfidence.",
+      "image": "blog/2026-11-28label-shift-odds/figures/prior-loss.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-11-28label-shift-odds/index.html",
+      "zh_href": "blog/2026-11-28label-shift-odds/index-chinese.html",
+      "reading_minutes": 3
+    },
+    {
+      "id": "2026-11-27screening-precision",
+      "date": "2026-11-27",
+      "title": "AUC Is 0.989. What Goes into the 96-Well Plate?",
+      "title_zh": "AUC 有 0.989，96 孔板里到底放了什么？",
+      "category": "statistics",
+      "tags": [
+        "Protein",
+        "Python",
+        "Uncertainty"
+      ],
+      "description": "A measured GB1 screen follows ROC performance into a fixed validation budget and uncovers a large calibrated-score tie.",
+      "image": "blog/2026-11-27screening-precision/figures/screening-audit.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-11-27screening-precision/index.html",
+      "zh_href": "blog/2026-11-27screening-precision/index-chinese.html",
+      "reading_minutes": 3
+    },
+    {
+      "id": "2026-11-26genomic-window-splits",
+      "date": "2026-11-26",
+      "title": "The Intervals Do Not Overlap. The Model Inputs Do.",
+      "title_zh": "区间没有重叠，模型输入却重叠了",
+      "category": "statistics",
+      "tags": [
+        "Epigenomics",
+        "Python"
+      ],
+      "description": "An actual hg38 CpG-island audit follows 737 disjoint regions through five input-window lengths and verifies a component-based split.",
+      "image": "blog/2026-11-26genomic-window-splits/figures/window-locus.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-11-26genomic-window-splits/index.html",
+      "zh_href": "blog/2026-11-26genomic-window-splits/index-chinese.html",
+      "reading_minutes": 3
+    },
+    {
+      "id": "2026-11-25reverse-complement-audit",
+      "date": "2026-11-25",
+      "title": "Wrong Reverse-Complement Labels Can Survive an Excellent F1 Score",
+      "title_zh": "反向互补标签写错了，F1 为什么还能很好看？",
+      "category": "machine-learning",
+      "tags": [
+        "Epigenomics",
+        "RNA-seq",
+        "Python",
+        "Uncertainty"
+      ],
+      "description": "Six trained CNNs reveal why a round-trip assertion and a near-perfect sparse-event F1 can both miss an augmentation-label error.",
+      "image": "blog/2026-11-25reverse-complement-audit/figures/RC-profiles.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-11-25reverse-complement-audit/index.html",
+      "zh_href": "blog/2026-11-25reverse-complement-audit/index-chinese.html",
+      "reading_minutes": 3
+    },
+    {
+      "id": "2026-11-24protein-similarity-split",
+      "date": "2026-11-24",
+      "title": "A Held-Out Protein Can Still Be a Close Relative",
+      "title_zh": "蛋白放进测试集了，近亲可能还在训练集里",
+      "category": "machine-learning",
+      "tags": [
+        "Protein",
+        "Python"
+      ],
+      "description": "A real UniProt beta-globin sequence audit reveals both cross-split similarity and the imbalance created by connected-component splitting.",
+      "image": "blog/2026-11-24protein-similarity-split/figures/protein-audit.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-11-24protein-similarity-split/index.html",
+      "zh_href": "blog/2026-11-24protein-similarity-split/index-chinese.html",
+      "reading_minutes": 3
+    },
+    {
+      "id": "2026-11-23caqtl-colocalization",
+      "date": "2026-11-23",
+      "title": "caQTL and eQTL Signals Do Not Yet Make a Regulatory Chain",
+      "title_zh": "caQTL 与 eQTL 同时有信号，还没有连成一条调控链",
+      "category": "statistics",
+      "tags": [
+        "Single-cell",
+        "Epigenomics",
+        "R",
+        "Uncertainty"
+      ],
+      "description": "Reading the October 2026 TenK10K chromatin study through shared versus distinct causal-variant hypotheses.",
+      "image": "blog/2026-11-23caqtl-colocalization/figures/hypotheses.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-11-23caqtl-colocalization/index.html",
+      "zh_href": "blog/2026-11-23caqtl-colocalization/index-chinese.html",
+      "reading_minutes": 4
+    },
+    {
+      "id": "2026-11-22methylvi-coverage",
+      "date": "2026-11-22",
+      "title": "Why MethylVI Needs Coverage, Not Just Methylation Percentages",
+      "title_zh": "为什么 MethylVI 需要覆盖，而不只需要甲基化百分比？",
+      "category": "sequencing",
+      "tags": [
+        "Single-cell",
+        "Epigenomics",
+        "R",
+        "Uncertainty"
+      ],
+      "description": "Reading a 2026 model through four count pairs: no coverage, observed zero and equal fractions with unequal evidence.",
+      "image": "blog/2026-11-22methylvi-coverage/figures/coverage.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-11-22methylvi-coverage/index.html",
+      "zh_href": "blog/2026-11-22methylvi-coverage/index-chinese.html",
+      "reading_minutes": 4
+    },
+    {
+      "id": "2026-11-21cpeaks-feature-reference",
+      "date": "2026-11-21",
+      "title": "No Row Is Not a Zero: Reading the 2026 cPeaks Reference Study",
+      "title_zh": "没有这一行，不等于这一行是零：读 2026 年 cPeaks 研究",
+      "category": "sequencing",
+      "tags": [
+        "Single-cell",
+        "Epigenomics",
+        "R",
+        "Uncertainty"
+      ],
+      "description": "How feature discovery can miss rare-state evidence, and what a common peak reference changes, with a runnable example.",
+      "image": "blog/2026-11-21cpeaks-feature-reference/figures/features.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-11-21cpeaks-feature-reference/index.html",
+      "zh_href": "blog/2026-11-21cpeaks-feature-reference/index-chinese.html",
+      "reading_minutes": 4
+    },
+    {
+      "id": "2026-11-20allelic-mapping-bias",
+      "date": "2026-11-20",
+      "title": "A Tiny Allelic-Imbalance P-value Can Be Mapping Bias",
+      "title_zh": "等位基因失衡的 P 值再小，也可能只是比对偏差",
+      "category": "statistics",
+      "tags": [
+        "Single-cell",
+        "Epigenomics",
+        "R",
+        "Uncertainty"
+      ],
+      "description": "A selection model shows why deeper sequencing sharpens a biased allele ratio, with executable R and a WASP workflow reading.",
+      "image": "blog/2026-11-20allelic-mapping-bias/figures/bias.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-11-20allelic-mapping-bias/index.html",
+      "zh_href": "blog/2026-11-20allelic-mapping-bias/index-chinese.html",
+      "reading_minutes": 4
+    },
+    {
+      "id": "2026-11-19rna-velocity-clock",
+      "date": "2026-11-19",
+      "title": "RNA Velocity Has Rates. Where Is the Clock?",
+      "title_zh": "RNA velocity 有速率，但时钟在哪里？",
+      "category": "sequencing",
+      "tags": [
+        "Single-cell",
+        "RNA-seq",
+        "R",
+        "Uncertainty"
+      ],
+      "description": "Exact kinetic solutions show how identical molecular states can fit different time scales, with runnable base R.",
+      "image": "blog/2026-11-19rna-velocity-clock/figures/clock.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-11-19rna-velocity-clock/index.html",
+      "zh_href": "blog/2026-11-19rna-velocity-clock/index-chinese.html",
+      "reading_minutes": 4
+    },
+    {
+      "id": "2026-11-17atac-doublet-overlap",
+      "date": "2026-11-17",
+      "title": "Four Fragments in a Peak Are Not Four Fragments at One Position",
+      "title_zh": "一个峰有四个片段，不等于一个位置有四重覆盖",
+      "category": "sequencing",
+      "tags": [
+        "Single-cell",
+        "Epigenomics",
+        "R"
+      ],
+      "description": "A fragment-geometry example explains what count-based doublet detection preserves that a peak total can lose.",
+      "image": "blog/2026-11-17atac-doublet-overlap/figures/overlap.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-11-17atac-doublet-overlap/index.html",
+      "zh_href": "blog/2026-11-17atac-doublet-overlap/index-chinese.html",
+      "reading_minutes": 4
+    },
+    {
+      "id": "2026-11-16methylation-states",
+      "date": "2026-11-16",
+      "title": "Two Samples at 60% Methylation Can Have Different DNA Modifications",
+      "title_zh": "都是甲基化 60%，DNA 修饰状态可能完全不同",
+      "category": "sequencing",
+      "tags": [
+        "Epigenomics",
+        "R",
+        "Uncertainty"
+      ],
+      "description": "Separate 5mC, 5hmC and valid-call coverage before comparing percentages, with runnable R.",
+      "image": "blog/2026-11-16methylation-states/figures/states.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-11-16methylation-states/index.html",
+      "zh_href": "blog/2026-11-16methylation-states/index-chinese.html",
+      "reading_minutes": 4
+    },
+    {
+      "id": "2026-11-15wnn-neighbor-disagreement",
+      "date": "2026-11-15",
+      "title": "Before Trusting a Joint UMAP, Compare RNA and ATAC Neighbors",
+      "title_zh": "相信联合 UMAP 之前，先比较 RNA 和 ATAC 的邻居",
+      "category": "sequencing",
+      "tags": [
+        "Single-cell",
+        "Epigenomics",
+        "R",
+        "Uncertainty"
+      ],
+      "description": "A runnable eight-cell neighborhood audit shows why modality disagreement is not automatically failure or complementary biology.",
+      "image": "blog/2026-11-15wnn-neighbor-disagreement/figures/neighbors.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-11-15wnn-neighbor-disagreement/index.html",
+      "zh_href": "blog/2026-11-15wnn-neighbor-disagreement/index-chinese.html",
+      "reading_minutes": 4
+    },
+    {
+      "id": "2026-11-14cuttag-spikein-stage",
+      "date": "2026-11-14",
+      "title": "When Did Your Spike-in Enter the CUT&Tag Experiment?",
+      "title_zh": "你的 spike-in，是在哪一步加入 CUT&Tag 的？",
+      "category": "sequencing",
+      "tags": [
+        "Single-cell",
+        "Epigenomics",
+        "Protein",
+        "R",
+        "Uncertainty"
+      ],
+      "description": "What a reference can calibrate depends on its entry point and behavior, illustrated with runnable count arithmetic.",
+      "image": "blog/2026-11-14cuttag-spikein-stage/figures/normalization.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-11-14cuttag-spikein-stage/index.html",
+      "zh_href": "blog/2026-11-14cuttag-spikein-stage/index-chinese.html",
+      "reading_minutes": 5
+    },
+    {
+      "id": "2026-11-13atac-footprint-bias",
+      "date": "2026-11-13",
+      "title": "A Valley Is Not Yet a Footprint: Tn5 Bias in ATAC-seq",
+      "title_zh": "有凹槽，还不能叫足迹：ATAC-seq 里的 Tn5 序列偏好",
+      "category": "sequencing",
+      "tags": [
+        "Single-cell",
+        "Epigenomics",
+        "RNA-seq",
+        "Protein",
+        "R",
+        "Uncertainty"
+      ],
+      "description": "Two mechanisms produce identical cut profiles: a runnable example of why sequence bias matters before interpreting protein protection.",
+      "image": "blog/2026-11-13atac-footprint-bias/figures/footprint.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-11-13atac-footprint-bias/index.html",
+      "zh_href": "blog/2026-11-13atac-footprint-bias/index-chinese.html",
+      "reading_minutes": 5
+    },
+    {
+      "id": "2026-11-12atac-detection-depth",
+      "date": "2026-11-12",
+      "title": "Normalized Totals, Unequal Detection: A scATAC-seq Depth Problem",
+      "title_zh": "总量标准化了，检出却没有：scATAC-seq 的深度问题",
+      "category": "sequencing",
+      "tags": [
+        "Single-cell",
+        "Epigenomics",
+        "R",
+        "Uncertainty"
+      ],
+      "description": "An analytic detection model explains why column scaling cannot reverse binarization and sampling, with runnable base R.",
+      "image": "blog/2026-11-12atac-detection-depth/figures/detection.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-11-12atac-detection-depth/index.html",
+      "zh_href": "blog/2026-11-12atac-detection-depth/index-chinese.html",
+      "reading_minutes": 4
+    },
+    {
+      "id": "2026-11-07peak-gene-links",
+      "date": "2026-11-07",
+      "title": "A Strong Peak–Gene Correlation Can Come Entirely from Cell States",
+      "title_zh": "峰与基因高度相关，可能只是两类细胞不一样",
+      "category": "sequencing",
+      "tags": [
+        "Single-cell",
+        "Epigenomics",
+        "R",
+        "Uncertainty"
+      ],
+      "description": "An eight-cell example separates pooled peak–RNA correlation from within-state association, with runnable R and an original plot.",
+      "image": "blog/2026-11-07peak-gene-links/figures/pooled-vs-within.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-11-07peak-gene-links/index.html",
+      "zh_href": "blog/2026-11-07peak-gene-links/index-chinese.html",
+      "reading_minutes": 5
+    },
+    {
+      "id": "2026-11-06chromvar-background",
+      "date": "2026-11-06",
+      "title": "Before Calling a TF Active: What Is the Background in chromVAR?",
+      "title_zh": "先别急着说转录因子被激活：chromVAR 用了什么背景？",
+      "category": "sequencing",
+      "tags": [
+        "Single-cell",
+        "Epigenomics",
+        "RNA-seq",
+        "Protein",
+        "Python",
+        "R"
+      ],
+      "description": "A four-peak example explains raw deviations, matched backgrounds, and why motif scores need a reference.",
+      "image": "blog/2026-11-06chromvar-background/figures/deviations.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-11-06chromvar-background/index.html",
+      "zh_href": "blog/2026-11-06chromvar-background/index-chinese.html",
+      "reading_minutes": 6
+    },
+    {
+      "id": "2026-10-19cocuttag",
+      "date": "2026-10-19",
+      "title": "Overlapping Peaks Are Not Co-occupancy: Reading the 2026 CoCUT&Tag Preprint",
+      "title_zh": "两个峰重叠，就证明两种修饰共存吗？读 2026 年 CoCUT&Tag",
+      "category": "sequencing",
+      "tags": [
+        "Single-cell",
+        "Epigenomics",
+        "Protein",
+        "Python",
+        "Uncertainty"
+      ],
+      "description": "What region overlap, shared cell identity and linked DNA fragments actually tell us, with a runnable synthetic example.",
+      "image": "blog/2026-10-19cocuttag/figures/populations.svg",
+      "cover_fit": "contain",
+      "href": "blog/2026-10-19cocuttag/index.html",
+      "zh_href": "blog/2026-10-19cocuttag/index-chinese.html",
+      "reading_minutes": 5
+    },
+    {
+      "id": "2026-10-15onecell-cuttag",
+      "date": "2026-10-15",
+      "title": "OneCell CUT&Tag: What Do We Gain by Measuring Chromatin and RNA in the Same Cell?",
+      "title_zh": "OneCell CUT&Tag：同一个细胞的染色质和 RNA，为什么值得一起测？",
+      "category": "sequencing",
+      "tags": [
+        "Single-cell",
+        "Epigenomics",
+        "RNA-seq",
+        "Protein",
+        "Python",
+        "Uncertainty"
+      ],
+      "description": "A look at a 2026 method, the public analysis resources, and the checks that matter before integrating modalities.",
+      "image": "blog/2026-10-15onecell-cuttag/figures/modalities.svg",
+      "cover_fit": "contain",
+      "href": "blog/2026-10-15onecell-cuttag/index.html",
+      "zh_href": "blog/2026-10-15onecell-cuttag/index-chinese.html",
+      "reading_minutes": 6
+    },
+    {
+      "id": "2026-10-14confounded-design",
+      "date": "2026-10-14",
+      "title": "When Batch and Condition Are the Same Column",
+      "title_zh": "批次和处理组是同一列时，校正还能做什么？",
+      "category": "statistics",
+      "tags": [
+        "RNA-seq",
+        "Python",
+        "R",
+        "Uncertainty"
+      ],
+      "description": "Why a batch-correction button cannot resolve perfect confounding, with runnable R and Python examples.",
+      "image": "blog/2026-10-14confounded-design/figures/design.svg",
+      "cover_fit": "contain",
+      "href": "blog/2026-10-14confounded-design/index.html",
+      "zh_href": "blog/2026-10-14confounded-design/index-chinese.html",
+      "reading_minutes": 6
+    },
+    {
+      "id": "2026-10-13enrichment-background",
+      "date": "2026-10-13",
+      "title": "Your Pathway Is Significant. Compared with Which Genes?",
+      "title_zh": "通路显著了，但你拿它和哪些基因比？",
+      "category": "statistics",
+      "tags": [
+        "Single-cell",
+        "RNA-seq",
+        "Python",
+        "R",
+        "Uncertainty"
+      ],
+      "description": "A reproducible example of how the gene universe changes over-representation analysis.",
+      "image": "blog/2026-10-13enrichment-background/figures/background.svg",
+      "cover_fit": "contain",
+      "href": "blog/2026-10-13enrichment-background/index.html",
+      "zh_href": "blog/2026-10-13enrichment-background/index-chinese.html",
+      "reading_minutes": 5
+    },
+    {
+      "id": "2026-10-12stupid-ml-mistakes",
+      "date": "2026-10-12",
+      "title": "The Stupidest Mistakes in Machine Learning",
+      "title_zh": "机器学习中最愚蠢的错误",
+      "category": "machine-learning",
+      "tags": [
+        "Python",
+        "Uncertainty"
+      ],
+      "description": "Ten mistakes that survive a successful training run: lessons from researchers, engineers, and a few lines of arithmetic.",
+      "image": "blog/2026-10-12stupid-ml-mistakes/figures/broadcast.svg",
+      "cover_fit": "contain",
+      "href": "blog/2026-10-12stupid-ml-mistakes/index.html",
+      "zh_href": "blog/2026-10-12stupid-ml-mistakes/index-chinese.html",
+      "reading_minutes": 13
+    },
+    {
+      "id": "2026-10-12matrix-linear-algebra",
+      "date": "2026-10-12",
+      "title": "Matrix Operations and Linear Algebra",
+      "title_zh": "矩阵运算和线性代数",
+      "category": "machine-learning",
+      "tags": [
+        "Single-cell",
+        "RNA-seq",
+        "Python"
+      ],
+      "description": "From expression tables to Transformer attention, with a little wordplay and runnable NumPy examples.",
+      "image": "blog/2026-10-12matrix-linear-algebra/figures/counts.svg",
+      "cover_fit": "contain",
+      "href": "blog/2026-10-12matrix-linear-algebra/index.html",
+      "zh_href": "blog/2026-10-12matrix-linear-algebra/index-chinese.html",
+      "reading_minutes": 7
+    },
+    {
+      "id": "2026-10-12machine-learning-mistakes",
+      "date": "2026-10-12",
+      "title": "The Stupidest Machine Learning Mistakes in Bioinformatics",
+      "title_zh": "生物信息学里，机器学习最愚蠢的错误",
+      "category": "machine-learning",
+      "tags": [
+        "Single-cell",
+        "Protein",
+        "Python",
+        "Uncertainty"
+      ],
+      "description": "Ten ways to build an impressive model that answers the wrong question—and how to catch them.",
+      "image": "blog/2026-10-12machine-learning-mistakes/figures/accuracy.svg",
+      "cover_fit": "contain",
+      "href": "blog/2026-10-12machine-learning-mistakes/index.html",
+      "zh_href": "blog/2026-10-12machine-learning-mistakes/index-chinese.html",
+      "reading_minutes": 10
+    },
+    {
+      "id": "2026-10-12bioinfo-mistakes",
+      "date": "2026-10-12",
+      "title": "Small Mistakes, Big Consequences: Notes on Common Errors in Bioinformatics",
+      "title_zh": "小失误，大麻烦：读 Tommy Tang 的生信常见错误清单",
+      "category": "statistics",
+      "tags": [
+        "Single-cell",
+        "RNA-seq",
+        "Python",
+        "Uncertainty"
+      ],
+      "description": "Most bioinformatics errors are not exotic. They are an index that starts at the wrong number, a genome build nobody wrote down, or a stray space in a…",
+      "image": "blog/2026-10-12bioinfo-mistakes/cover.svg",
+      "cover_fit": "cover",
+      "href": "blog/2026-10-12bioinfo-mistakes/index.html",
+      "zh_href": "blog/2026-10-12bioinfo-mistakes/index-chinese.html",
+      "reading_minutes": 6
+    },
+    {
+      "id": "2026-10-11atacseq",
+      "date": "2026-10-11",
+      "title": "nf-core/atacseq: Mapping Accessible Chromatin with “Molecular Scissors”",
+      "title_zh": "nf-core/atacseq：用一把“分子剪刀”，找出基因组的开放区域",
+      "category": "sequencing",
+      "tags": [
+        "Single-cell",
+        "Epigenomics",
+        "RNA-seq",
+        "Protein",
+        "Nextflow"
+      ],
+      "description": "Most nucleated cells in the human body share essentially the same DNA, yet perform different functions. Think of the genome as an instruction manual: different cells make different…",
+      "image": "blog/2026-10-11atacseq/nf-core-atacseq_metro_map_grey.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-10-11atacseq/index.html",
+      "zh_href": "blog/2026-10-11atacseq/index-chinese.html",
+      "reading_minutes": 5
+    },
+    {
+      "id": "2026-10-09sarek",
+      "date": "2026-10-09",
+      "title": "nf-core/sarek: From DNA Reads to Variant Discovery",
+      "title_zh": "nf-core/sarek：从 DNA 测序到“基因组找不同”",
+      "category": "workflows",
+      "tags": [
+        "Single-cell",
+        "RNA-seq",
+        "Protein",
+        "Nextflow",
+        "Uncertainty"
+      ],
+      "description": "Sarek shares its name with a national park in northern Sweden. Early releases used names such as Ruotes and Skårki, giving the project a distinctive geographic identity. The…",
+      "image": "blog/2026-10-09sarek/sarek_workflow.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-10-09sarek/index.html",
+      "zh_href": "blog/2026-10-09sarek/index-chinese.html",
+      "reading_minutes": 4
+    },
+    {
+      "id": "2026-10-07scrnaseq",
+      "date": "2026-10-07",
+      "title": "scRNA-seq: Tracing the Barcode Disagreement Between Cell Ranger and Simpleaf",
+      "title_zh": "scRNA-seq：Cell Ranger 与 Simpleaf 路线的 barcode 分歧",
+      "category": "workflows",
+      "tags": [
+        "Single-cell",
+        "RNA-seq",
+        "Nextflow",
+        "Python"
+      ],
+      "description": "Nextflow orchestrates and records each analysis, and nf-core/scrnaseq offers several standardized routes for processing single-cell RNA-seq data. I wanted to know: given the same sequencing data, why do…",
+      "image": "blog/2026-10-07scrnaseq/figures/03_marker_dotplot.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-10-07scrnaseq/index.html",
+      "zh_href": "blog/2026-10-07scrnaseq/index-chinese.html",
+      "reading_minutes": 9
+    },
+    {
+      "id": "2026-09-30rnaseq-plot-gallery",
+      "date": "2026-09-30",
+      "title": "RNA-seq plots by R",
+      "title_zh": "",
+      "category": "workflows",
+      "tags": [
+        "RNA-seq",
+        "R"
+      ],
+      "description": "Making the same five RNA-seq figures from scratch, every single project, for the hundredth time? Yeah, me too. So I finally sat down and turned the whole mess…",
+      "image": "blog/2026-09-30rnaseq-plot-gallery/combined.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-09-30rnaseq-plot-gallery/index.html",
+      "zh_href": "",
+      "reading_minutes": 1
+    },
+    {
+      "id": "2026-09-30nextflow-aws",
+      "date": "2026-09-30",
+      "title": "Nextflow: Local Server, Cluster, or Cloud computation?",
+      "title_zh": "",
+      "category": "workflows",
+      "tags": [
+        "Nextflow"
+      ],
+      "description": "Nextflow shines when it comes to resource management, natively supporting everything from your local machine and local HPC clusters to top-tier cloud platforms. You can easily tailor your…",
+      "image": "blog/2026-09-30nextflow-aws/blog5-aws.jpeg",
+      "cover_fit": "cover",
+      "href": "blog/2026-09-30nextflow-aws/index.html",
+      "zh_href": "",
+      "reading_minutes": 3
+    },
+    {
+      "id": "2026-09-30genome-plot-gallery",
+      "date": "2026-09-30",
+      "title": "Genome plots by R",
+      "title_zh": "",
+      "category": "workflows",
+      "tags": [
+        "R"
+      ],
+      "description": "Need a circos plot, a chromosome map, and a zoomed-in regional view, and you'd rather not spend an afternoon fighting circlize margins again? Same idea as last time…",
+      "image": "blog/2026-09-30genome-plot-gallery/combined.png",
+      "cover_fit": "contain",
+      "href": "blog/2026-09-30genome-plot-gallery/index.html",
+      "zh_href": "",
+      "reading_minutes": 1
+    },
+    {
+      "id": "2026-09-28nf-core-customize",
+      "date": "2026-09-28",
+      "title": "What If You want Customize an nf-core Pipeline?",
+      "title_zh": "",
+      "category": "workflows",
+      "tags": [
+        "Nextflow"
+      ],
+      "description": "Take nf-core/rnaseq as an example: if your research question calls for a different analysis path, where should you make the change?",
+      "image": "blog/2026-09-28nf-core-customize/fig1.svg",
+      "cover_fit": "contain",
+      "href": "blog/2026-09-28nf-core-customize/index.html",
+      "zh_href": "",
+      "reading_minutes": 4
+    },
+    {
+      "id": "2026-09-25workflow-management",
+      "date": "2026-09-25",
+      "title": "Workflow Management in Bioinformatics and Deep Learning",
+      "title_zh": "",
+      "category": "workflows",
+      "tags": [
+        "RNA-seq",
+        "Nextflow",
+        "Python"
+      ],
+      "description": "Bioinformatics stitches together a dozen independent tools per sample; deep learning trains end-to-end in one script. Why the two fields standardize so differently -- and what that says…",
+      "image": "blog/2026-09-25workflow-management/octopus.png",
+      "cover_fit": "cover",
+      "href": "blog/2026-09-25workflow-management/index.html",
+      "zh_href": "",
+      "reading_minutes": 4
+    },
+    {
+      "id": "2026-09-25nextflow-pipelines",
+      "date": "2026-09-25",
+      "title": "Nextflow: Reproducible Bioinformatics at Scale",
+      "title_zh": "",
+      "category": "workflows",
+      "tags": [
+        "Single-cell",
+        "Epigenomics",
+        "RNA-seq",
+        "Nextflow",
+        "Python"
+      ],
+      "description": "In modern computational biology, reproducibility is no longer a bonus. It is the standard.",
+      "image": "blog/2026-09-25nextflow-pipelines/rnaseq-pipeline-infographic.jpg",
+      "cover_fit": "cover",
+      "href": "blog/2026-09-25nextflow-pipelines/index.html",
+      "zh_href": "",
+      "reading_minutes": 1
+    },
+    {
+      "id": "2026-09-24my-story",
+      "date": "2026-09-24",
+      "title": "My Story",
+      "title_zh": "",
+      "category": "notes",
+      "tags": [
+        "Epigenomics",
+        "RNA-seq",
+        "Protein"
+      ],
+      "description": "From a village shop counter to bioinformatics to AI -- three hurdles, and why curiosity is the one thing age doesn't have to take.",
+      "image": "blog/2026-09-24my-story/cover.png",
+      "cover_fit": "cover",
+      "href": "blog/2026-09-24my-story/index.html",
+      "zh_href": "",
+      "reading_minutes": 4
+    }
+  ]
+}

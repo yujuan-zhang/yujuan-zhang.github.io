@@ -1,0 +1,56 @@
+---
+title: "Masking the Mean Cannot Repair an Unmasked Encoder"
+date: 2026-12-01
+categories: [bioinformatics, machine-learning, technical-notes]
+description: "A real beta-globin sequence passes through a diagnostic Transformer to separate attention masking from final pooling masking."
+image: figures/padding-audit.png
+resources: [index-chinese.html, "figures/**", "examples/**"]
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+*Rewritten and analyses executed on December 18, 2026; original archive date retained.*
+
+
+The same protein should not receive a different summary just because a batch allocates more padding. A masked mean is necessary for one common pooling scheme. It is not sufficient if padding already changed the valid residue states.
+
+I used the 147-residue human beta-globin sequence, UniProt **P68871**, from the [reviewed HBB-query snapshot](examples/hbb.fasta). The computational probe is deliberately untrained: a 24-dimensional embedding, sinusoidal positions and one Transformer encoder layer with three heads, feed-forward width 48 and dropout zero.
+
+This network is an instrument for checking tensor behavior, not a useful pretrained protein model. Random weights are enough to expose an implementation error; they say nothing about biological embedding quality.
+
+## Change padding, hold the protein fixed
+
+I encode the same sequence at token lengths 147, 176, 224, 320 and 448. For each length I compare four implementations: both masks, attention mask only, pooling mask only, and neither. Evaluation uses CPU float64.
+
+![Pooled-vector changes and the hidden states that final pooling cannot undo.](figures/padding-audit.png)
+
+*Actual diagnostic-encoder computations on the same measured sequence. Left: L2 difference from encoding the protein alone without extra padding. Right: changes at valid residue positions when only final pooling is masked. Artificial padding lengths are a stress test, not newly observed proteins.*
+
+At length 448, using both masks changes the pooled vector by only **1.17 × 10⁻¹⁶**. Masking only the final mean leaves an L2 change of **0.4426**; individual valid hidden coordinates change by as much as **0.3193**.
+
+Masking only attention preserves the valid hidden states but still changes the pooled vector by **1.8636**. The final reduction now includes padded query outputs. A key-padding mask excludes padding as attention keys; it is not a general promise that every padded output vector is zero.
+
+## Two masks protect different operations
+
+```python
+hidden = encoder(tokens, src_key_padding_mask=padding_mask)
+valid = (~padding_mask).unsqueeze(-1)
+pooled = (hidden * valid).sum(dim=1) / valid.sum(dim=1)
+```
+
+This excerpt assumes at least one valid residue per sequence. In this API, `True` marks padding for the key-padding mask, while the pooling numerator uses a valid-position mask. Other attention APIs can use different Boolean conventions; read the specific interface rather than reusing a variable by name.
+
+Positional encodings make another pitfall visible. Even if the embedding lookup uses `padding_idx=0`, adding positions can make padded inputs nonzero. Subsequent attention, residual and normalization operations can also produce nonzero padded states. Embedding lookup behavior does not implement all later masking decisions.
+
+The [PyTorch attention documentation](https://docs.pytorch.org/docs/stable/generated/torch.nn.MultiheadAttention.html) describes these mask roles. The actual runtime here is PyTorch 2.2.2, recorded with the results; this is not a test of every optimized attention backend.
+
+![Per-residue differences and a real mixed-length batch control.](figures/padding-states.png)
+
+*Left summarizes the range of hidden-coordinate changes at each valid residue. Right compares the same protein alone and in a three-protein batch with correct masks. The diagonal is numerical agreement, not biological validation.*
+
+The mixed-batch maximum coordinate difference is **1.11 × 10⁻¹⁶**. That control matters because changing a padding budget in a single-item batch does not exercise every real batching path.
+
+For a pretrained encoder, test the full tokenizer too: special tokens, residue masks, truncation and positional offsets can all alter the intended pooling contract. Set evaluation mode, compare valid states as well as pooled outputs, and choose a tolerance suitable for dtype and backend. All-masked inputs need an explicit error or policy.
+
+Run `python examples/analyze.py`. The [encoder helper](examples/protein_encoder.py), [padding measurements](examples/padding-audit.csv), [pooled coordinates](examples/pooled-vectors.csv) and [results and source hash](examples/analysis-results.json) are bundled. A stable final vector should be demonstrated end to end, not inferred from one masked division.

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="dcterms.date" content="2026-12-11" />
+  <meta name="description" content="An actual multi-head block on a beta-globin sequence reconstructs its scalar output and compares projected terms with alanine replacements." />
+  <title>Attention 最大的位置，为什么不是贡献最大的位置？</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>body{font-family:system-ui,-apple-system,sans-serif;color:#243447;line-height:1.8;max-width:930px;margin:52px auto;padding:0 26px}h1{font-size:2.5rem;line-height:1.2;max-width:800px}h2{margin-top:2.5rem;color:#15354d}a{color:#087f83}img{width:100%;height:auto}pre{overflow:auto;padding:20px;background:#f1f5f9;border-radius:10px;font-size:14px;line-height:1.55}table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{padding:10px 14px;border-bottom:1px solid #d9e2eb;text-align:left}th{background:#eaf2f5}p:has(em){color:#61758a;font-size:.9rem}nav#TOC{background:#f5f8fc;border-radius:12px;padding:16px 25px;margin:25px 0}nav#TOC ul{list-style:none;padding-left:0}nav#TOC li{margin:2px 0}nav#TOC a{text-decoration:none;font-size:.9rem}.date{color:#61758a}@media(max-width:650px){body{margin-top:85px}h1{font-size:2rem}table{font-size:.8rem}td,th{padding:7px}}</style><style>.blog-language{position:fixed;right:24px;top:20px;z-index:1000;border:1px solid #087f8c;border-radius:7px;background:white;padding:7px 16px;text-decoration:none;color:#087f8c;box-shadow:0 2px 8px #0001}</style><script>document.addEventListener('DOMContentLoaded',function(){var zh=location.pathname.endsWith('index-chinese.html');var a=document.createElement('a');a.className='blog-language';a.href=zh?'index.html':'index-chinese.html';a.textContent=zh?'English':'Chinese';a.setAttribute('aria-label',zh?'Read in English':'阅读中文版');document.body.appendChild(a);});</script>
+  <script
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js"
+  type="text/javascript"></script>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Attention 最大的位置，为什么不是贡献最大的位置？</h1>
+<p class="date">2026-12-11</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#先做一个账能算清楚的块"
+id="toc-先做一个账能算清楚的块">先做一个账能算清楚的块</a></li>
+<li><a href="#再改变输入把整个块重算一遍"
+id="toc-再改变输入把整个块重算一遍">再改变输入，把整个块重算一遍</a></li>
+<li><a href="#画序列-logo-之前先写清解释对象"
+id="toc-画序列-logo-之前先写清解释对象">画序列 logo
+之前，先写清解释对象</a></li>
+</ul>
+</nav>
+<p><em>2026 年 12 月 18 日重写并运行分析，保留原归档日期。</em></p>
+<p>同一条 β-globin 序列里，平均 attention 最大在 <strong>95
+位</strong>，直接项绝对值最大在 <strong>121
+位</strong>，丙氨酸替换效应最大却在 <strong>65 位</strong>。</p>
+<p>它们来自同一个计算块、同一个输出，并不矛盾。Attention、加性分解和输入扰动，本来就在回答不同问题。</p>
+<h2 id="先做一个账能算清楚的块">先做一个账能算清楚的块</h2>
+<p>使用<a href="examples/hbb.fasta">UniProt 快照</a>中的人 β-globin
+P68871，共 147 个残基。输入为 24 维 embedding 加正弦位置编码，经过三头
+attention，无 bias、无 dropout。用固定随机向量，把 <strong>query 第 65
+位</strong>的输出投影成一个标量。</p>
+<p>权重刻意不训练，种子为 17。这是实现检查，不是 β-globin
+功能模型，标量没有生物学单位。真实序列提供实际输入尺寸，却不会让随机
+attention 自动获得生物学意义。</p>
+<p>对 head h、输入位置 j，保留 attention 系数、value
+投影和对应的输出投影。若读出向量为 w，直接项为：</p>
+<p><span class="math display">\[c_{hj}=a_{qj}^{(h)}\,w^T
+W_O^{(h)}v_j^{(h)}.\]</span></p>
+<p>把所有项相加，可以在浮点精度内重构输出
+<strong>−0.4828580136921483</strong>。与简单的“权重乘一个标量”相比，这里实际计算了多头投影和符号。</p>
+<figure>
+<img src="figures/attention-audit.png"
+alt="Attention、直接投影项，以及重新计算后的完整替换效应。" />
+<figcaption
+aria-hidden="true">Attention、直接投影项，以及重新计算后的完整替换效应。</figcaption>
+</figure>
+<p><em>实际诊断块计算。虚线是 query
+位置；三行纵轴含义和尺度不同，不能按图上高度横向比较。本例没有使用训练好的蛋白功能预测器。</em></p>
+<p>直接项可以为负，也可以在不同 head 间抵消。只平均 attention
+系数，会丢掉投影后的方向和被乘上的 value 信息。</p>
+<h2 id="再改变输入把整个块重算一遍">再改变输入，把整个块重算一遍</h2>
+<p>逐位置把氨基酸 embedding
+换成丙氨酸，保留位置编码，再运行整个块，读取同一个标量。原本就是丙氨酸的位置，替换效应按定义为零。</p>
+<p>非 query 残基改变时，key、value 都可能变化，其他位置分到的 attention
+也会重新调整。query 残基改变时，连 query
+向量本身也变了。因此，完整替换效应不等于原先那一项直接贡献。</p>
+<figure>
+<img src="figures/attention-perturbations.png"
+alt="三个诊断量相关，但不能互相替代。" />
+<figcaption
+aria-hidden="true">三个诊断量相关，但不能互相替代。</figcaption>
+</figure>
+<p><em>每个点是一个残基，颜色按序列位置变化；左图比较 attention
+与直接项绝对值，右图比较直接项与完整丙氨酸替换效应的绝对值。</em></p>
+<p>Attention 与直接项绝对值的 Spearman 相关为
+<strong>0.3941</strong>；直接项与替换效应绝对值的相关为
+<strong>0.6339</strong>。这些数值只描述这个固定种子的诊断块，不能推广成解释方法的普遍优劣。</p>
+<p>替换效应最大的是 query 第 65
+位，也很好理解：这次干预改变的不只是被查看的内容，还改变了 attention
+提问的方式。</p>
+<h2 id="画序列-logo-之前先写清解释对象">画序列 logo
+之前，先写清解释对象</h2>
+<p>这里能精确分解，是因为模型只有无 bias 的 attention
+块和固定线性读出。真正 Transformer 的残差、前馈非线性、LayerNorm
+和后续层，都需要另行计算。某一层的局部项相加，不自动等于最终表型预测的解释。</p>
+<p><a href="https://aclanthology.org/N19-1357/">Attention
+与解释性的讨论</a>关心的是证据能支持什么，不等于 attention 没用。<a
+href="https://docs.pytorch.org/docs/stable/generated/torch.nn.MultiheadAttention.html">PyTorch
+多头接口</a>也把是否平均 head 作为一个选择，本次实际运行版本为
+2.2.2。</p>
+<p>运行 <code>python examples/analyze.py</code> 可复算。<a
+href="examples/analyze.py">完整代码</a>、<a
+href="examples/protein_encoder.py">编码辅助代码</a>、<a
+href="examples/residue-audit.csv">逐残基记录</a>和<a
+href="examples/analysis-results.json">重构结果及版本</a>均已保存。若要讨论生物学，应该在经过验证的训练模型上重做，并与独立扰动证据比较；这里三个峰都不是因果残基的发现。</p>
+</body>
+</html>

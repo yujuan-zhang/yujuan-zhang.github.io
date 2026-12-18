@@ -1,0 +1,15 @@
+# Original base-R plot; mirrors the synthetic Python exercise.
+a <- commandArgs(trailingOnly=FALSE)
+self <- sub('^--file=','',a[grepl('^--file=',a)])
+root <- dirname(dirname(normalizePath(self)))
+png(file.path(root,'figures','exercise.png'),width=1500,height=900,res=150)
+par(mar=c(6,6,5,2),bg='#f4f7fb')
+eta <- seq(.001,.999,length.out=200)
+q <- 9*eta/(1-eta+9*eta)
+plot(eta,q,type='l',lwd=3,col='#087f8c',xlim=c(0,1),ylim=c(0,1),
+ xlab='True conditional probability eta',ylab='Population-optimal output q',main='Positive-class weight changes the optimum')
+abline(0,1,lty=2,col='#718096')
+points(.1,.5,pch=19,col='#d98045')
+legend('bottomright',c('Weight = 9','Unweighted optimum'),col=c('#087f8c','#718096'),lty=c(1,2),bty='n')
+mtext('Constructed calculation; not experimental measurements',side=1,line=4.5,cex=.85)
+dev.off()

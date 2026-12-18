@@ -1,0 +1,95 @@
+{
+  "downloaded_records": 120,
+  "retained_records": 113,
+  "summaries": [
+    {
+      "cutoff": 0.7,
+      "split": "random",
+      "components": 6,
+      "n_test": 28,
+      "n_train": 85,
+      "median_closest": 0.9691780821917808,
+      "fraction_at_cutoff": 1.0
+    },
+    {
+      "cutoff": 0.7,
+      "split": "components",
+      "components": 6,
+      "n_test": 108,
+      "n_train": 5,
+      "median_closest": 0.5205479452054794,
+      "fraction_at_cutoff": 0.0
+    },
+    {
+      "cutoff": 0.8,
+      "split": "random",
+      "components": 14,
+      "n_test": 28,
+      "n_train": 85,
+      "median_closest": 0.9691780821917808,
+      "fraction_at_cutoff": 0.9285714285714286
+    },
+    {
+      "cutoff": 0.8,
+      "split": "components",
+      "components": 14,
+      "n_test": 89,
+      "n_train": 24,
+      "median_closest": 0.7142857142857143,
+      "fraction_at_cutoff": 0.0
+    },
+    {
+      "cutoff": 0.9,
+      "split": "random",
+      "components": 40,
+      "n_test": 28,
+      "n_train": 85,
+      "median_closest": 0.9691780821917808,
+      "fraction_at_cutoff": 0.6785714285714286
+    },
+    {
+      "cutoff": 0.9,
+      "split": "components",
+      "components": 40,
+      "n_test": 28,
+      "n_train": 85,
+      "median_closest": 0.8430248811853509,
+      "fraction_at_cutoff": 0.0
+    },
+    {
+      "cutoff": 0.95,
+      "split": "random",
+      "components": 61,
+      "n_test": 28,
+      "n_train": 85,
+      "median_closest": 0.9691780821917808,
+      "fraction_at_cutoff": 0.5357142857142857
+    },
+    {
+      "cutoff": 0.95,
+      "split": "components",
+      "components": 61,
+      "n_test": 30,
+      "n_train": 83,
+      "median_closest": 0.9249138011368931,
+      "fraction_at_cutoff": 0.0
+    }
+  ],
+  "run_date": "2026-12-18",
+  "data_kind": "Real UniProt sequence snapshot; computational splits; no trained classifier",
+  "versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.14.1",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.8",
+    "torch": "2.2.2",
+    "biopython": "1.86"
+  },
+  "inputs": [
+    {
+      "file": "hbb.fasta",
+      "sha256": "419e7e0ceae33eac7726c3fb0c7df5075d039adf9a415c5e8cdf318805e2b3f1"
+    }
+  ]
+}

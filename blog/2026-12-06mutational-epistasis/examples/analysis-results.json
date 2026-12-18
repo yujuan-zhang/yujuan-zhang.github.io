@@ -1,0 +1,43 @@
+{
+  "measured_rows": 149361,
+  "complete_double_mutants": 2091,
+  "median_abs_raw_interaction": 0.7036137839999999,
+  "negative_additive_predictions": 996,
+  "raw_spearman": 0.6577255837511629,
+  "sign_rescue_cases": 40,
+  "posthoc_case": {
+    "sequence": "VDLG",
+    "pos_i": 41,
+    "pos_j": 54,
+    "aa_i": "L",
+    "aa_j": "G",
+    "single_a": "VDLV",
+    "single_b": "VDGG",
+    "fitness": 3.145273391,
+    "single_a_fitness": 0.009770061,
+    "single_b_fitness": 0.265820486,
+    "additive_prediction": -0.724409453,
+    "interaction": 3.8696828439999997,
+    "log1p_interaction": 1.8696727637702502,
+    "negative_to_positive_a": true,
+    "negative_to_positive_b": true
+  },
+  "zero_fitness_rows": 29477,
+  "run_date": "2026-12-18",
+  "data_kind": "Public measured GB1 deep-mutational-scan table; arithmetic reanalysis; not a fitted sequence model",
+  "versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.14.1",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.8",
+    "torch": "2.2.2",
+    "biopython": "1.86"
+  },
+  "inputs": [
+    {
+      "file": "gb1.csv",
+      "sha256": "5bf1bfe87334086f3097c41ef7e4fd2d1c6cc35d284ff6884b62c583f6906479"
+    }
+  ]
+}

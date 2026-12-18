@@ -82,7 +82,8 @@ print(len(shared) / len(cr_cells | sa_cells))
 
 ```python
 # QCatch 内部接口节选；m 为 CountMatrix，cc 为细胞识别模块。
-# 导入、版本及矩阵转换见 analysis/，不是独立运行脚本。
+# 当前文章未附 analysis/ 目录，缺少完整导入与矩阵转换设置。
+# 此片段不能在本页材料中独立复现。
 initial = cc.initial_filtering_OrdMag(m, "10X_3p_v3", None)
 res = cc.find_nonambient_barcodes(m, initial, "10X_3p_v3", None)
 called = {b.decode() for b in initial} | set(res.eval_bcs[res.is_nonambient])
@@ -153,3 +154,6 @@ CST3、FCER1A、CLEC10A 的结论不变。CD1C 变弱：表达比例从 63% 降�
 ## 复现
 
 - AWS 模板：[scrnaseq-comparison.yaml](scrnaseq-comparison.yaml)。
+
+
+*复现材料核查（2026 年 12 月 17 日）：当前文章目录有配图与 CloudFormation 模板，但未附正文提到的下游 `analysis/` 代码、数值结果表及输入计数矩阵。以上数值暂保留为原分析记录，本次未独立复现；不能仅靠 AWS 模板重现下游比较。需要补齐脚本、细胞 ID、结果表和固定环境后，才能把本页称作完整可复现分析。*

@@ -1,0 +1,65 @@
+---
+title: "The Protein Stayed the Same. The Attribution Changed."
+date: 2026-12-05
+categories: [bioinformatics, machine-learning, technical-notes]
+description: "A small model fitted to measured GB1 variants separates baseline-dependent attribution, numerical completeness and actual predictive quality."
+image: figures/ig-baselines.png
+resources: [index-chinese.html, "figures/**", "examples/**"]
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+*Rewritten on December 18, 2026, with the analyses below executed on that date. The archive date is retained.*
+
+
+An attribution map is an answer to a question. Change the reference, and you can change the question without changing the protein or the model.
+
+Here I fit a small neural network to measured GB1 variants, explain one prediction relative to three baselines, and check the numerical accounting. The model's limitations are part of the result: a well-integrated explanation does not make a weak predictor reliable.
+
+## First fit something we can inspect
+
+The source is the GB1 four-site deep mutational scan of [Wu and colleagues](https://pubmed.ncbi.nlm.nih.gov/27391790/). I use a [GraphFLA data mirror](https://github.com/COLA-Laboratory/GraphFLA/blob/main/data/BioSequence/Wu2016_GB1.csv) containing 149,361 measured variants. The four letters describe positions 39, 40, 41 and 54; they are not complete four-residue proteins. Wild type is `VDGV`.
+
+With seed 17 I sample 20,000 variants: 16,000 for fitting and 4,000 for a fixed holdout. Input is four concatenated twenty-way one-hot encodings. The network is `80 → 64 → 32 → 1`, with tanh hidden activations, trained for 35 epochs to predict **natural-log `log(1 + relative fitness)`** by squared error.
+
+This random holdout measures interpolation within one four-site library, not transfer to new protein families. Hyperparameters are fixed for this illustration, not selected through the holdout.
+
+![Model predictions and baseline-dependent position attributions.](figures/ig-baselines.png)
+
+*Actual fit to measured GB1 values. Left: 4,000 held-out variants; hexagon color uses a logarithmic count scale. Right: one fixed model and query, with summed integrated gradients at each varied position. All cells in the attribution map share one signed color scale.*
+
+Test RMSE is **0.0907** on the log1p scale, but Spearman correlation is only **0.3867**. Many low-fitness variants make a small average error easier to obtain; the model is not a strong ranking benchmark. I show both rather than treating the attractive error number as validation.
+
+## Three references for one prediction
+
+The explained query is `MNCA`, chosen after inspection as the highest measured-fitness variant in this holdout. It is a selected example, not a typical protein. Its measured relative fitness is 5.4837; the model predicts 1.6498 on the log1p scale.
+
+The baselines are all-zero encoding, wild-type `VDGV`, and the valid four-site state `AAAA`. `AAAA` has measured fitness about 1.6116; it is **not** an inactive sequence. An all-zero encoding does not specify an amino acid at any site and is outside the observed sequence representation.
+
+For model output $f$, input $x$ and baseline $b$, [integrated gradients](https://proceedings.mlr.press/v70/sundararajan17a.html) assigns
+
+$$IG_i=(x_i-b_i)\int_0^1\frac{\partial f(b+\alpha(x-b))}{\partial x_i}\,d\alpha.$$
+
+I use midpoint integration and actual autograd derivatives. The zero, wild-type and AAAA baselines yield total attributions **1.7293, 1.0257 and 0.7568**, respectively. Each explains a different predicted output difference. They should not all sum to the same number.
+
+## Getting the sum right is only one check
+
+![Baseline sensitivity, single-position reversions and integration convergence.](figures/ig-diagnostics.png)
+
+*Actual model computations. Crosses are output differences from reverting one query position to its wild-type residue while leaving the rest fixed. They answer a different question from path attribution. Right: absolute completeness residual against the corresponding baseline's predicted output difference.*
+
+At 1,024 integration steps, completeness residuals are below $3\times10^{-7}$. Increasing the steps improves numerical agreement. It does not choose a biologically correct baseline or repair the model's moderate ranking performance.
+
+```python
+alpha = (torch.arange(steps) + 0.5) / steps
+points = (baseline + alpha[:, None] * (query - baseline)).requires_grad_()
+grad = torch.autograd.grad(model(points).sum(), points)[0]
+attribution = (query - baseline) * grad.mean(dim=0)
+```
+
+The full script defines the model and tensors. Even paths between two valid one-hot sequences pass through fractional encodings. Mathematical completeness does not establish that these intermediate states represent realizable proteins.
+
+Reverting position 54 to wild type changes this model's output by about **1.2807**. That is a conditional perturbation of the query, not a share of a baseline-to-query decomposition. Summing four reversion effects need not reproduce the output difference; interactions make such accounting especially misleading.
+
+The [model weights](examples/model-state.pt), [sampled data and split order](examples/model-data.csv), [test predictions](examples/test-predictions.csv), [attributions](examples/attributions.csv), [reversions](examples/reversion-effects.csv) and [completeness checks](examples/completeness.csv) are saved. Run the [executed script](examples/analyze.py) with `python examples/analyze.py`; [results and versions](examples/analysis-results.json) include the source hash. These explain model predictions, not experimentally established causal contributions of residues.

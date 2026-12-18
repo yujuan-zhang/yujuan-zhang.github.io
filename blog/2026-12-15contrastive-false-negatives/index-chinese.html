@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="dcterms.date" content="2026-12-15" />
+  <meta name="description" content="Two actually trained PBMC projection objectives reveal a trade-off between cell-instance retrieval, annotation neighborhoods and representation rank." />
+  <title>对比学习的 loss 降了，保住的是哪种细胞关系？</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>body{font-family:system-ui,-apple-system,sans-serif;color:#243447;line-height:1.8;max-width:930px;margin:52px auto;padding:0 26px}h1{font-size:2.5rem;line-height:1.2;max-width:800px}h2{margin-top:2.5rem;color:#15354d}a{color:#087f83}img{width:100%;height:auto}pre{overflow:auto;padding:20px;background:#f1f5f9;border-radius:10px;font-size:14px;line-height:1.55}table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{padding:10px 14px;border-bottom:1px solid #d9e2eb;text-align:left}th{background:#eaf2f5}p:has(em){color:#61758a;font-size:.9rem}nav#TOC{background:#f5f8fc;border-radius:12px;padding:16px 25px;margin:25px 0}nav#TOC ul{list-style:none;padding-left:0}nav#TOC li{margin:2px 0}nav#TOC a{text-decoration:none;font-size:.9rem}.date{color:#61758a}@media(max-width:650px){body{margin-top:85px}h1{font-size:2rem}table{font-size:.8rem}td,th{padding:7px}}</style><style>.blog-language{position:fixed;right:24px;top:20px;z-index:1000;border:1px solid #087f8c;border-radius:7px;background:white;padding:7px 16px;text-decoration:none;color:#087f8c;box-shadow:0 2px 8px #0001}</style><script>document.addEventListener('DOMContentLoaded',function(){var zh=location.pathname.endsWith('index-chinese.html');var a=document.createElement('a');a.className='blog-language';a.href=zh?'index.html':'index-chinese.html';a.textContent=zh?'English':'Chinese';a.setAttribute('aria-label',zh?'Read in English':'阅读中文版');document.body.appendChild(a);});</script>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">对比学习的 loss 降了，保住的是哪种细胞关系？</h1>
+<p class="date">2026-12-15</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#表示不变batch-也不变"
+id="toc-表示不变batch-也不变">表示不变，batch 也不变</a></li>
+<li><a href="#看看负样本梯度花在哪里"
+id="toc-看看负样本梯度花在哪里">看看负样本梯度花在哪里</a></li>
+<li><a href="#别让评估自己回答自己"
+id="toc-别让评估自己回答自己">别让评估自己回答自己</a></li>
+</ul>
+</nav>
+<p><em>2026 年 12 月 18 日重写并运行分析，保留原归档日期。</em></p>
+<p>同一个细胞的两个噪声视图应该靠近，那其他细胞是不是都该推远？要看目标是识别单个细胞、保留大类状态，还是分辨状态内部的变化。</p>
+<p>这里在固定的小批 PBMC
+上，比较两种明确的目标：只有配对视图为正样本；或者借已有注释，把同类都设为正样本。后者是<strong>有监督的
+oracle 诊断对照</strong>，不是无监督解决假阴性的方法。</p>
+<h2 id="表示不变batch-也不变">表示不变，batch 也不变</h2>
+<p>从<a
+href="https://scanpy.scverse.org/en/stable/api/generated/scanpy.datasets.pbmc3k_processed.html">处理后
+PBMC3k</a>随机取 128 个细胞，使用前三十个已有
+PC，逐细胞归一化，再各加两份标准差为 0.08
+的高斯扰动。这是计算视图，不是两次独立分子测量，也不是已验证的测序增强策略。</p>
+<p>无 bias 的线性层把三十维投影到十二维，再做 L2
+归一化。两种方法从相同权重出发，温度 0.2，在同一双视图 batch 上训练 250
+步 Adam。</p>
+<p>单正样本目标只认配对视图；oracle 对所有已有注释相同的其他视图平均 log
+probability。两者都排除自身比较。</p>
+<figure>
+<img src="figures/contrastive-neighbors.png"
+alt="两种目标训练后的细胞相似性。" />
+<figcaption aria-hidden="true">两种目标训练后的细胞相似性。</figcaption>
+</figure>
+<p><em>同一批第一视图细胞的实际学习余弦相似度，按已有注释排序。对角线遮白，两图共享色阶。这是训练
+batch 内诊断，不是留出生物学性能。</em></p>
+<p>Oracle
+的注释方块更清楚，这本来就是预期，因为训练直接用了注释。不能再用这些方块证明模型独立发现了类别。</p>
+<h2 id="看看负样本梯度花在哪里">看看负样本梯度花在哪里</h2>
+<p>训练之前，先统计负样本 softmax
+概率质量里，有多少落在同一大类注释的细胞上。单正样本损失对负 logit
+的导数，是 softmax 概率除以 batch 大小，因此这个比例也描述了负 logit
+梯度绝对值的分配。</p>
+<p>同注释份额的均值为 <strong>53.03%</strong>，中位数
+<strong>59.27%</strong>。但把这些细胞全叫作“假阴性”，已经偷偷假设了它们在目标任务中应该等价。两个
+CD4 T 细胞可以同名，却存在值得保留的状态差异。</p>
+<p><a href="https://arxiv.org/abs/2007.00224">Debiased Contrastive
+Learning 论文</a>分析了采样负例混入语义相似对象的问题。本例用标签 oracle
+展示目标的后果，没有实现论文的修正方法。</p>
+<figure>
+<img src="figures/contrastive-audit.png"
+alt="负样本概率质量，以及两种目标实际保留的关系。" />
+<figcaption
+aria-hidden="true">负样本概率质量，以及两种目标实际保留的关系。</figcaption>
+</figure>
+<p><em>左图为初始化时按注释分组的诊断。右图为训练后 batch
+内指标，有效秩除以十二以共用纵轴。两种正样本目标不同，原始 loss
+不直接比较。</em></p>
+<p>单正样本版本，配对视图 top-1 检索达到
+<strong>99.22%</strong>，同注释十近邻比例为
+<strong>55.47%</strong>。Oracle 把后者提高到
+<strong>96.17%</strong>，但单细胞实例检索降到
+<strong>27.34%</strong>，有效秩从 <strong>11.86 降到 4.40</strong>。</p>
+<p>这是不同的成功标准。把细胞压成注释团块，可能有利于粗粒度任务，也可能丢掉群内差异。有效秩汇总中心化表示的方差结构；目标本来就要归类时，秩降低也不自动代表失败。</p>
+<h2 id="别让评估自己回答自己">别让评估自己回答自己</h2>
+<p>注释来自同一份 RNA 数据，而且训练与检查使用同一批 128
+个细胞，这些数值只能展示学到的几何，不是泛化估计。PCA
+也来自整份处理后数据。</p>
+<p>真正比较时，需要留出细胞或供者、合理视图和独立下游证据。用标签定义正例，就明确叫有监督；没有标签时，换采样方法或加去偏修正，也会引入需要检验的假设，不会自动告诉我们哪些细胞应该等价。</p>
+<p>按<a
+href="examples/input-source.json">数据来源与哈希</a>获取文件后，运行
+<code>python examples/analyze.py /path/to/pbmc3k.h5ad</code>。<a
+href="examples/analyze.py">完整脚本</a>、<a
+href="examples/batch.csv">细胞 ID</a>、<a
+href="examples/negative-mass.csv">负样本份额</a>、<a
+href="examples/objective-metrics.csv">目标指标</a>和<a
+href="examples/analysis-results.json">结果及版本</a>均已保存。Loss
+下降，最终还是要连接到一个说清楚的生物学目标。</p>
+</body>
+</html>

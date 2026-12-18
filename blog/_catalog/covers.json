@@ -1,0 +1,54 @@
+{
+  "2026-09-24my-story": {
+    "image": "cover.png",
+    "fit": "cover"
+  },
+  "2026-09-25workflow-management": {
+    "image": "octopus.png",
+    "fit": "cover"
+  },
+  "2026-09-25nextflow-pipelines": {
+    "image": "rnaseq-pipeline-infographic.jpg",
+    "fit": "cover"
+  },
+  "2026-09-28nf-core-customize": {
+    "image": "fig1.svg",
+    "fit": "contain"
+  },
+  "2026-09-30nextflow-aws": {
+    "image": "blog5-aws.jpeg",
+    "fit": "cover"
+  },
+  "2026-09-30genome-plot-gallery": {
+    "image": "combined.png",
+    "fit": "contain"
+  },
+  "2026-09-30rnaseq-plot-gallery": {
+    "image": "combined.png",
+    "fit": "contain"
+  },
+  "2026-10-07scrnaseq": {
+    "image": "figures/03_marker_dotplot.png",
+    "fit": "contain"
+  },
+  "2026-10-12matrix-linear-algebra": {
+    "image": "figures/counts.svg",
+    "fit": "contain"
+  },
+  "2026-10-12machine-learning-mistakes": {
+    "image": "figures/accuracy.svg",
+    "fit": "contain"
+  },
+  "2026-10-12stupid-ml-mistakes": {
+    "image": "figures/broadcast.svg",
+    "fit": "contain"
+  },
+  "2026-10-19cocuttag": {
+    "image": "figures/populations.svg",
+    "fit": "contain"
+  },
+  "2026-10-12bioinfo-mistakes": {
+    "image": "cover.svg",
+    "fit": "cover"
+  }
+}

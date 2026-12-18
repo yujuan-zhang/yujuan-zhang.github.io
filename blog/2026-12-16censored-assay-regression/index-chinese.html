@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="dcterms.date" content="2026-12-16" />
+  <meta name="description" content="Eighty simulated assay datasets compare clipping, deletion and a fitted censored likelihood as the detection limit changes." />
+  <title>把“IC50 大于上限”填成上限，回归曲线会怎样？</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>body{font-family:system-ui,-apple-system,sans-serif;color:#243447;line-height:1.8;max-width:930px;margin:52px auto;padding:0 26px}h1{font-size:2.5rem;line-height:1.2;max-width:800px}h2{margin-top:2.5rem;color:#15354d}a{color:#087f83}img{width:100%;height:auto}pre{overflow:auto;padding:20px;background:#f1f5f9;border-radius:10px;font-size:14px;line-height:1.55}table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{padding:10px 14px;border-bottom:1px solid #d9e2eb;text-align:left}th{background:#eaf2f5}p:has(em){color:#61758a;font-size:.9rem}nav#TOC{background:#f5f8fc;border-radius:12px;padding:16px 25px;margin:25px 0}nav#TOC ul{list-style:none;padding-left:0}nav#TOC li{margin:2px 0}nav#TOC a{text-decoration:none;font-size:.9rem}.date{color:#61758a}@media(max-width:650px){body{margin-top:85px}h1{font-size:2rem}table{font-size:.8rem}td,th{padding:7px}}</style><style>.blog-language{position:fixed;right:24px;top:20px;z-index:1000;border:1px solid #087f8c;border-radius:7px;background:white;padding:7px 16px;text-decoration:none;color:#087f8c;box-shadow:0 2px 8px #0001}</style><script>document.addEventListener('DOMContentLoaded',function(){var zh=location.pathname.endsWith('index-chinese.html');var a=document.createElement('a');a.className='blog-language';a.href=zh?'index.html':'index-chinese.html';a.textContent=zh?'English':'Chinese';a.setAttribute('aria-label',zh?'Read in English':'阅读中文版');document.body.appendChild(a);});</script>
+  <script
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js"
+  type="text/javascript"></script>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">把“IC50 大于上限”填成上限，回归曲线会怎样？</h1>
+<p class="date">2026-12-16</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#先生成关系再加测量上限"
+id="toc-先生成关系再加测量上限">先生成关系，再加测量上限</a></li>
+<li><a href="#一条大于上限贡献什么信息"
+id="toc-一条大于上限贡献什么信息">一条“大于上限”贡献什么信息？</a></li>
+<li><a href="#换成真实-ic50-表还要注意什么"
+id="toc-换成真实-ic50-表还要注意什么">换成真实 IC50
+表，还要注意什么？</a></li>
+</ul>
+</nav>
+<p><em>2026 年 12 月 18
+日重写并实际运行下文分析；归档日期保留不变。</em></p>
+<p>表格里写着
+<code>IC50 &gt; 31.6 μM</code>。回归程序需要一个数字，于是填成
+31.6。程序可以跑了，但它学到的是一条实验并没有测出的精确值。</p>
+<p>这次不只比较两个似然数值，而是拟合完整的响应关系，看看处理上限的方式会怎样影响斜率。</p>
+<p><strong>本文全部响应数据都是模拟的，没有分析真实药物实验或临床数据。</strong>模拟的价值在于：知道真实的条件均值，可以直接检查拟合偏到哪里。</p>
+<h2 id="先生成关系再加测量上限">先生成关系，再加测量上限</h2>
+<p>设变换后的响应为：</p>
+<p><span class="math display">\[z=\log_{10}(IC50/\mu
+M)=1+1.5x+\varepsilon,\quad
+x\sim U(-1,1),\quad\varepsilon\sim N(0,0.45^2).\]</span></p>
+<p>每组 600 条独立记录，种子 200–279
+共生成八十组数据。对每一组相同的潜在数值，分别施加 <span
+class="math inline">\(c=0.5,1,1.5,2\)</span>
+四个上限。超过上限的值，只记录“大于 c”。<span
+class="math inline">\(c=1.5\)</span> 对应浓度约 31.6 μM。</p>
+<p>比较三种拟合：把超限值填成上限后做普通最小二乘；删除超限记录后做最小二乘；使用删失高斯回归，同时估计截距、斜率和残差标准差。</p>
+<figure>
+<img src="figures/censoring-fits.png"
+alt="一组模拟数据的拟合，以及不同删失比例下的斜率。" />
+<figcaption
+aria-hidden="true">一组模拟数据的拟合，以及不同删失比例下的斜率。</figcaption>
+</figure>
+<p><em>模拟数据上的实际拟合。左图三角形表示仅知道超过上限的记录，不是恰好测到该高度；黑色虚线是真实对数响应条件均值。右图为八十组独立生成数据的平均结果，不是八十个生物学重复。</em></p>
+<p>上限为 1.5 时，平均 <strong>33.86%</strong>
+的记录被右删失。真实斜率是 1.5；填上限后的平均估计为
+<strong>1.0717</strong>，删除后的估计为
+<strong>1.1703</strong>，删失似然拟合为 <strong>1.4996</strong>。</p>
+<p>第一种方法把高响应压平；第二种方法优先删除实际结果较高的记录，留下的样本也变了。所以，“不填，直接删掉”并不是自动中性的处理。</p>
+<h2 id="一条大于上限贡献什么信息">一条“大于上限”贡献什么信息？</h2>
+<p>未删失值贡献正态密度；右删失值贡献超过界限的概率：</p>
+<p><span class="math display">\[P(Z&gt;c\mid
+x)=\Phi\left(\frac{\mu(x)-c}{\sigma}\right).\]</span></p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>mu <span class="op">=</span> X <span class="op">@</span> theta[:<span class="dv">2</span>]</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>sd <span class="op">=</span> np.exp(theta[<span class="dv">2</span>])</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>right_censored_nll <span class="op">=</span> <span class="op">-</span>log_ndtr((mu <span class="op">-</span> limit) <span class="op">/</span> sd)</span></code></pre></div>
+<p>完整脚本把它与未删失记录的负对数密度合在一起，并检查优化是否收敛。这里用
+<code>log_ndtr</code>
+稳定地计算对数概率，避免先算很小的尾概率、再取对数时发生下溢。</p>
+<p>模型并没有偷看到超限记录的真实值。它使用的是实际可观察的信息：结果落在界限以上。此次拟合效果好，也因为所拟合分布恰好符合模拟数据的生成分布。</p>
+<figure>
+<img src="figures/censoring-diagnostics.png"
+alt="斜率的抽样变化，以及与已知真实均值的误差。" />
+<figcaption
+aria-hidden="true">斜率的抽样变化，以及与已知真实均值的误差。</figcaption>
+</figure>
+<p><em>左图为上限 1.5
+时八十组模拟数据的经验分布；右图为每次拟合与该组已知条件均值曲线的
+RMSE。这是模拟中才能直接计算的检查，不是真实新药物面板的测试性能。</em></p>
+<p>此时三种方法的平均条件均值 RMSE 分别约为
+<strong>0.3178、0.2743、0.0324</strong>。删失越严重，留下的信息越少；即使似然写对，也不能保证大部分值都超限时仍然估得很精确。</p>
+<h2 id="换成真实-ic50-表还要注意什么">换成真实 IC50
+表，还要注意什么？</h2>
+<p>变换响应时，界限也必须一起变。正浓度取 log10
+保持不等号方向；换成按摩尔浓度定义的负对数 pIC50，会反转方向。本例
+<code>IC50 &gt; 31.6 μM</code> 对应
+<code>pIC50 &lt; 4.5</code>，不能继续保留大于号。</p>
+<p>还要保存单位、assay、上下界和删失原因。一条失败的剂量反应曲线，不一定能当成固定实验上限。不同
+assay
+的界限、选择流程和方差结构混在一起，也可能违反这个简单模型的假设。</p>
+<p><a
+href="https://xgboost.readthedocs.io/en/stable/tutorials/aft_survival_analysis.html">XGBoost
+AFT 官方文档</a>提供了有界标签的具体接口；本篇实际使用 SciPy
+拟合小型高斯回归，没有运行 XGBoost，也没有验证某个真实药物任务适合
+AFT。</p>
+<p>运行 <code>python examples/analyze.py</code> 可复算。<a
+href="examples/analyze.py">已运行脚本</a>、<a
+href="examples/simulation-fits.csv">960 次拟合记录</a>、<a
+href="examples/example-observations.csv">一组模拟观测</a>和<a
+href="examples/analysis-results.json">结果及环境版本</a>均已保存。这里的拟合均值在对数尺度上；直接取指数，不能随意称为原始
+IC50 的算术平均值。</p>
+</body>
+</html>

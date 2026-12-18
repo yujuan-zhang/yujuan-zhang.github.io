@@ -1,0 +1,57 @@
+---
+title: "Temperature Changed More Than the Teacher Probabilities"
+date: 2026-12-10
+categories: [bioinformatics, machine-learning, technical-notes]
+description: "Actual PBMC teacher/student fits connect temperature scaling, logit-gradient magnitude, loss weighting and rare-group recall."
+image: figures/distillation-audit.png
+resources: [index-chinese.html, "figures/**", "examples/**"]
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+*Rewritten and analyses executed on December 18, 2026; original archive date retained.*
+
+
+A student can stop learning much from its teacher without an obvious error message. Raising the distillation temperature changes both the softened target and the gradient scale. If the hard-label loss stays fixed, their relative influence changes too.
+
+I followed that effect through actual teacher/student fits on the processed PBMC3k example rather than only differentiating a two-class sigmoid.
+
+## Fix the data and the student capacity
+
+The [Scanpy processed artifact](https://scanpy.scverse.org/en/stable/api/generated/scanpy.datasets.pbmc3k_processed.html) contains 2,638 cells, archived PCs and Louvain annotations. A stratified split gives 1,582 training and 1,056 test cells. Standardization is fitted on training rows.
+
+A logistic-regression teacher sees thirty PCs; a linear eight-class student sees only the first five. The teacher's test agreement with archived annotations is **94.98%**, NLL **0.1373**. Those annotations and the original representation were computed from the full dataset: this is a technical loss comparison, not independent biological accuracy or new-donor validation.
+
+For temperatures 1, 2, 4 and 8, each student trains for 250 full-batch SGD steps at learning rate 0.2. Two seeds repeat the comparison. Both versions use half hard-label cross-entropy and half soft teacher–student KL; only one multiplies the soft term by T².
+
+![Initial soft-loss gradients and actual student test diagnostics.](figures/distillation-audit.png)
+
+*Actual PBMC fits. The left panel holds the initial student logits fixed while changing temperature. The other panels average two initializations on the same split, not independent datasets. NLL and agreement use the archived annotations.*
+
+The initial raw student-logit gradient norm falls from **0.02132 at T=1 to 0.000703 at T=8**. Multiplying by T² gives **0.04499 at T=8**, not 0.02132. It compensates for a high-temperature scaling trend; it does not make every temperature exactly equivalent.
+
+## Keep the KL orientation and reduction visible
+
+With teacher probabilities q and student probabilities p at temperature T, a soft loss has student-logit derivative proportional to `(p − q)/T`. At high temperature, their probability difference also tends to shrink like 1/T under fixed finite logits, motivating the familiar T² factor in the [original distillation note](https://arxiv.org/abs/1503.02531).
+
+```python
+soft = F.kl_div(
+    F.log_softmax(student_logits / T, dim=1),
+    F.softmax(teacher_logits / T, dim=1),
+    reduction="batchmean"
+)
+loss = 0.5 * hard_cross_entropy + 0.5 * T * T * soft
+```
+
+The teacher logits are frozen in this experiment. In PyTorch, the first KL argument here is log probability and the second is target probability. `batchmean` divides the sum by batch size; a different reduction can introduce another class-count factor. See the [official KL documentation](https://docs.pytorch.org/docs/stable/generated/torch.nn.KLDivLoss.html). The runtime used here is 2.2.2.
+
+At T=4, mean test agreement is **91.48% without the factor and 93.04% with it**; mean NLL changes from **0.2794 to 0.2040**. This compares effective training objectives and their optimization at a fixed step budget, not pure information content from temperature alone. The [hard-label-only control](examples/hard-label-baseline.csv) averages **92.95% agreement and NLL 0.2451**. Its accuracy is already close to the scaled student. Much of the striking comparison with unscaled T=4 is therefore about loss weighting, rather than a large new accuracy benefit from the teacher.
+
+![Where the teacher and students still fail at T=4.](figures/distillation-classes.png)
+
+*Per-class recall, seed 17. The fixed five-PC student lacks information available to the thirty-PC teacher. Same colors across all methods; no claim that a high overall score protects every group.*
+
+For Dendritic cells, the teacher gets **10/15** correct. The scaled student gets **2/15**, versus **1/15** without scaling. A numerical loss correction cannot restore information discarded from the student input, and these tiny counts do not justify a strong rare-cell performance claim.
+
+Run `python examples/analyze.py /path/to/pbmc3k.h5ad` using the [exact source and hash](examples/input-source.json). The [executed code](examples/analyze.py), [student metrics](examples/student-metrics.csv), [initial gradients](examples/initial-gradients.csv), [class recalls](examples/class-recall.csv) and [results and versions](examples/analysis-results.json) are included. Temperature, loss mixture, reduction and optimization schedule belong in one description; reporting T alone leaves out much of the experiment.

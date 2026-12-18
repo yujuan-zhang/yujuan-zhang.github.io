@@ -1,0 +1,85 @@
+---
+title: "Temperature Scaling Improved Calibration Loss. Why Did Test Loss Get Worse?"
+date: 2026-11-29
+categories: [bioinformatics, machine-learning]
+description: "A real WDBC split shows why fitting a temperature and demonstrating better held-out probabilities are different tasks."
+image: figures/calibration-audit.png
+resources:
+  - index-chinese.html
+  - figures/**
+  - examples/**
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+*Rewritten and analyses executed on December 17, 2026. The date above retains the original daily slot. This version replaces the arithmetic-only note.*
+
+I fitted a temperature on a calibration set, saw its loss decrease, and then opened the untouched test results. The test loss went **up**. Nothing crashed. The code had done exactly what I asked.
+
+That is a more useful starting point than a diagram promising that temperature scaling always makes probabilities better. Here is the complete small analysis, including the disappointing part.
+
+## What was measured, and what was held out?
+
+The [Wisconsin Diagnostic Breast Cancer dataset](https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic) contains 569 cases with 30 numerical features extracted from cell-nucleus images of fine-needle aspirates. It is **not RNA expression data**, and no raw pathology images are loaded here. I encode malignant as 1; scikit-learn’s original label 0 means malignant, so silently using its label 1 as the positive class would reverse the interpretation.
+
+A stratified split with seed 17 reserves 171 rows for testing. Seed 18 splits the remaining rows into 298 for fitting and 100 for calibration. The [input table](examples/input-wdbc.csv) records every assignment. The classifier is histogram gradient boosting with 100 iterations, at most seven leaves, minimum leaf size 15 and L2 regularization 1. These settings are fixed, not selected on the test set. It is a tree model, not the neural network studied in the calibration paper.
+
+## One parameter, two datasets with different jobs
+
+For binary decision score z, the calibrated probability is sigmoid(z/T), with T positive. I optimize log(T) on the **100 calibration rows**, within T = 0.1–10, by negative log-likelihood. The test set is not involved in that optimization.
+
+```python
+zc = model.decision_function(X[cal])
+objective = lambda logT: log_loss(
+    y[cal], expit(zc / np.exp(logT)), labels=[0, 1]
+)
+opt = minimize_scalar(objective,
+    bounds=(np.log(.1), np.log(10)), method="bounded")
+T = np.exp(opt.x)
+```
+
+The fitted temperature is **0.844**. It is below one: the calibration set asks the model to become *more* confident. “Temperature scaling” does not mean “always cooling an overconfident model.” Calibration NLL changes from **0.0630 to 0.0614**.
+
+![Calibration objective, test reliability and paired predictions](figures/calibration-audit.png)
+
+*Figure 1. Actual WDBC analysis. A: the calibration objective, with the selected T. B: six fixed-width probability bins on the test set; bin sizes are saved in [the bin table](examples/reliability-bins.csv); error bars are pointwise Wilson 95% intervals for the observed fraction. C: paired test probabilities; black outlines identify errors at threshold 0.5. The test labels evaluate the selected T; they do not select it. Sparse bins do not provide precise evidence about calibration.*
+
+## The test set did not follow the calibration set
+
+| Fixed test-set metric | Before | After |
+|---|---:|---:|
+| Negative log-likelihood | 0.10955 | 0.11465 |
+| Brier score | 0.03574 | 0.03708 |
+| AUROC | 0.99460 | 0.99460 |
+| Accuracy at 0.5 | 95.32% | 95.32% |
+
+NLL and Brier both get slightly worse on this split. Ranking and threshold-0.5 decisions stay identical, as the binary transformation implies. Those are different statements: keeping the correct class does not ensure a better probability.
+
+Why might this happen? Temperature is estimated from only 100 rows. Rare mistakes can differ between calibration and test, and NLL penalizes confident wrong predictions strongly. There is also a model restriction: one number can change sharpness, but it cannot separately fix an offset, a subgroup or an arbitrary distortion of the scores. This run cannot tell us how much each explanation contributed.
+
+The reliability plot also needs restraint. A bin containing a handful of observations may move dramatically with one case. Joining its point to a neighbor does not turn it into a precisely estimated calibration curve. I use fixed bins to make the comparison transparent, not because six is a privileged choice.
+
+## Locate the change instead of celebrating a single average
+
+![Per-row loss changes and paired bootstrap uncertainty](figures/calibration-errors.png)
+
+*Figure 2. Left: each test row’s change in log loss, ordered by that change; pink marks classification errors. Right: an empirical distribution from 2,000 paired row-bootstrap resamples of the fixed test predictions. The shaded range is a percentile interval. No models or temperatures are refitted in this bootstrap.*
+
+The mean test ΔNLL is **+0.00510**. Its descriptive paired-bootstrap 95% interval is approximately **−0.00280 to +0.01515**, crossing zero. This supports a modest conclusion: the selected temperature did not improve these observed test scores, and the difference is uncertain in this small sample. It does not prove temperature scaling is generally harmful.
+
+Bootstrapping test rows does not include uncertainty from the training sample, calibration sample or model selection. Repeating the entire fit/calibrate/evaluate experiment would answer a broader stability question; an external cohort would ask another. I have not run either here.
+
+## What I would take into a cell-type classifier
+
+[Guo and colleagues](https://proceedings.mlr.press/v70/guo17a.html) establish temperature scaling as a useful post-hoc calibration approach, not a universal improvement certificate. For a cell classifier, keep donors separated where the intended evaluation requires new-donor generalization, and fit preprocessing and calibration in their proper development partitions. Hundreds of cells from one donor do not supply hundreds of independent donor-level validation units.
+
+Check the probability of interest. A multiclass positive temperature preserves each sample’s argmax; it does not generally preserve confidence ranking across different samples. This article’s AUROC invariance is a **binary** result. A rare cell class can also behave differently from the aggregate. Neither a good overall NLL nor a smooth reliability line settles that subgroup question.
+
+The useful result here is not a winning calibration method. It is a working evaluation boundary: the calibration set chose T, and the untouched test set was allowed to disagree.
+
+## Reproduce this analysis
+
+Run `python examples/analyze.py` from this article directory. The [analysis](examples/analyze.py), [local helpers](examples/common.py), [input with fixed split IDs](examples/input-wdbc.csv), and [machine-readable results](examples/analysis-results.json) are included. The script reloads scikit-learn’s bundled WDBC data and writes the split table; compare its SHA-256 with the JSON record. Use Python 3.11 with NumPy 2.2.6, pandas 2.3.3, SciPy 1.14.1, scikit-learn 1.8.0 and Matplotlib 3.10.8.
+
+Both PNG and editable SVG figures were generated from the saved predictions. These are actual computations on public observations, not a simulated cohort, a neural-network benchmark or a reproduction of the cited paper. This single historic dataset and one fixed split cannot establish clinical performance.

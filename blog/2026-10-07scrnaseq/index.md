@@ -82,7 +82,8 @@ I re-called cells in both matrices with **the same QCatch code and parameters**,
 
 ```python
 # Excerpt of QCatch internals; m is a CountMatrix, cc is the cell-calling module.
-# Imports, versions and matrix conversion are in analysis/; this is not a standalone script.
+# The analysis/ directory is not included with this article.
+# This excerpt lacks the full setup and is not independently reproducible here.
 initial = cc.initial_filtering_OrdMag(m, "10X_3p_v3", None)
 res = cc.find_nonambient_barcodes(m, initial, "10X_3p_v3", None)
 called = {b.decode() for b in initial} | set(res.eval_bcs[res.is_nonambient])
@@ -153,3 +154,6 @@ From the same FASTQ files, Cell Ranger retains **1,221 cells** and Simpleaf + QC
 ## Reproducibility
 
 - AWS template: [scrnaseq-comparison.yaml](scrnaseq-comparison.yaml).
+
+
+*Reproducibility review, December 17, 2026: this article directory contains the figures and CloudFormation template, but not the referenced downstream `analysis/` code, numeric result tables or input count matrices. The reported values are retained as the original analysis report; they were not independently reproduced in this review. The AWS template alone does not reproduce the downstream comparisons. Archive the scripts, cell IDs, result tables and pinned environments before describing this page as a complete reproducible analysis.*

@@ -1,0 +1,38 @@
+{
+  "dataset": "WDBC",
+  "split": {
+    "train": 298,
+    "calibration": 100,
+    "test": 171
+  },
+  "positive": "malignant",
+  "temperature": 0.8443725902878543,
+  "test_before": {
+    "nll": 0.10955001528271725,
+    "brier": 0.035740406390166166,
+    "auroc": 0.9945969626168224,
+    "accuracy_at_half": 0.9532163742690059
+  },
+  "test_after": {
+    "nll": 0.11465491746537525,
+    "brier": 0.037075805856253745,
+    "auroc": 0.9945969626168224,
+    "accuracy_at_half": 0.9532163742690059
+  },
+  "paired_delta_nll_ci95": [
+    -0.0028041729206481725,
+    0.015149932952814096
+  ],
+  "calibration_nll_before": 0.06301481003914393,
+  "calibration_nll_after": 0.0613892014932999,
+  "versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.14.1",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.8"
+  },
+  "python": "3.11.5",
+  "executed_date": "2026-12-17",
+  "input_sha256": "be9fd92b964bc22fef0ee4c8e1841f4ed6f771eab2ae356864d49b28d68e2f4b"
+}

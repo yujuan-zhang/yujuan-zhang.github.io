@@ -1,0 +1,56 @@
+---
+title: "89.6% Overall Coverage, 59.2% Nearer Wild Type"
+date: 2026-12-09
+categories: [bioinformatics, machine-learning, technical-notes]
+description: "Measured GB1 residuals expose input-defined subgroup failures and the infinite interval required when a group has no calibration observations."
+image: figures/subgroup-coverage.png
+resources: [index-chinese.html, "figures/**", "examples/**"]
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+*Rewritten and analyses executed on December 18, 2026; original archive date retained.*
+
+
+An overall coverage near 90% can hide a much weaker result for the variants we care about. More importantly, calibrating each group separately does not make scarce evidence disappear.
+
+I examined this with measured GB1 fitness and **input-defined** groups: Hamming distance from wild-type `VDGV`. The groups are specified without looking at prediction errors or using the unknown test outcome to choose a group.
+
+## Fit once, then separate calibration from evaluation
+
+A histogram gradient-boosted regressor uses four categorical residues to predict natural-log `log(1 + relative fitness)`. A fixed random within-library split contains 20,000 training, 3,000 calibration and 10,000 test variants. The model allows up to 150 iterations, with automatic internal early stopping, fifteen leaves and L2 penalty 1.
+
+The [source measured table](examples/gb1.csv) comes from the GB1 study, mirrored by GraphFLA. This random split does not establish generalization to new proteins or assays. Related variants are not independent biological donors.
+
+I calibrate absolute residuals using the finite-sample 90% rank. A pooled threshold gives the same log1p half-width, **0.05069**, to every test variant.
+
+![Coverage by input distance and the calibration residual distributions.](figures/subgroup-coverage.png)
+
+*Actual fitted model and measured held-out outcomes. Error bars are descriptive Wilson binomial intervals for the observed fractions, not conformal conditional guarantees or donor-level uncertainty. Right: calibration residuals only; the test outcomes are not used to select thresholds.*
+
+Overall test coverage is **89.62%**. For distance-two variants, it is only **74/125 = 59.2%**. Distance-three coverage is **79.47%**, while distance-four variants—8,166 of the 10,000 test records—reach **92.22%**.
+
+The overall number is dominated by the most numerous group. A marginal guarantee was never a statement that all input neighborhoods receive the same protection.
+
+## What groupwise calibration changes
+
+Using a separate calibration threshold per group increases the distance-two half-width to **0.14096** and coverage to **104/125 = 83.2%**. Distance-three coverage reaches **90.03%**. Distance-four intervals become narrower and their coverage is **89.55%**.
+
+Overall groupwise coverage is **89.56%**, almost unchanged. The point is a redistribution of interval width and protection, not an automatic improvement in the aggregate number.
+
+![The evidence supporting each group-specific threshold.](figures/subgroup-support.png)
+
+*Exact counts and half-widths in log1p-fitness units. Infinity is retained as infinity. The group with distance zero or one has no calibration records and only four test observations.*
+
+With **zero calibration observations** in the nearest-wild-type group, this conservative rank rule returns an unbounded interval. Its 100% test coverage is mathematically trivial, not evidence that the method understands those variants.
+
+Even the distance-two group has just 37 calibration examples. Its realized 83.2% coverage does not by itself disprove a groupwise conformal guarantee: such guarantees average over calibration randomness under their assumptions, rather than promising 90% for every realized calibration set. A small group can get an unusually optimistic threshold.
+
+## The grouping rule needs to exist at prediction time
+
+Grouping by a residue pattern or an input distance can be applied before seeing the outcome. Grouping by “the truly high-fitness variants” cannot generally be used to select an interval for an unmeasured candidate. Post-hoc error groups are useful diagnostics, but are not automatically deployable calibration rules.
+
+The [conformal tutorial](https://arxiv.org/abs/2107.07511) discusses the distinction between marginal and conditional protection. In real single-cell work, donors, batches and cell dependence add further constraints; a per-cell split may not support a new-donor claim.
+
+Run `python examples/analyze.py` for the audit of [frozen regression outputs](examples/gb1-regression-scores.csv). The [residuals](examples/residuals.csv), [group metrics](examples/group-coverage.csv) and [results](examples/analysis-results.json) are bundled. `python examples/fit-source-model.py` regenerates the fitting pipeline from the included source data. Counts and interval widths deserve a place beside every subgroup percentage.

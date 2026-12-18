@@ -1,0 +1,80 @@
+{
+  "synthetic_sequences": 600,
+  "train_originals": 450,
+  "test_originals": 150,
+  "length": 96,
+  "teacher_rule": "Exact motif-center events: GATAA plus, TTATC minus; no binding experiment",
+  "metrics": [
+    {
+      "seed": 17,
+      "method": "correct_RC_targets",
+      "event_f1": 0.9801699716713881,
+      "tp": 173,
+      "fp": 7,
+      "fn": 0,
+      "all_position_RC_agreement": 0.9995833333333334,
+      "probability_RC_MAE": 0.0003369569995160597
+    },
+    {
+      "seed": 17,
+      "method": "copied_targets",
+      "event_f1": 0.9942528735632183,
+      "tp": 173,
+      "fp": 2,
+      "fn": 0,
+      "all_position_RC_agreement": 0.9999305555555555,
+      "probability_RC_MAE": 0.02312377443053075
+    },
+    {
+      "seed": 18,
+      "method": "correct_RC_targets",
+      "event_f1": 0.9746478873239437,
+      "tp": 173,
+      "fp": 9,
+      "fn": 0,
+      "all_position_RC_agreement": 0.9997916666666666,
+      "probability_RC_MAE": 0.000641099692001269
+    },
+    {
+      "seed": 18,
+      "method": "copied_targets",
+      "event_f1": 0.9505494505494505,
+      "tp": 173,
+      "fp": 18,
+      "fn": 0,
+      "all_position_RC_agreement": 0.9978472222222222,
+      "probability_RC_MAE": 0.02832951702159342
+    },
+    {
+      "seed": 19,
+      "method": "correct_RC_targets",
+      "event_f1": 0.9774011299435028,
+      "tp": 173,
+      "fp": 8,
+      "fn": 0,
+      "all_position_RC_agreement": 0.999375,
+      "probability_RC_MAE": 0.00035625003004717976
+    },
+    {
+      "seed": 19,
+      "method": "copied_targets",
+      "event_f1": 0.9326145552560647,
+      "tp": 173,
+      "fp": 25,
+      "fn": 0,
+      "all_position_RC_agreement": 0.9965972222222222,
+      "probability_RC_MAE": 0.0262555813195069
+    }
+  ],
+  "run_date": "2026-12-18",
+  "data_kind": "Synthetic DNA and explicit motif-center targets; six trained small CNNs; augmentation performed after split",
+  "versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.14.1",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.8",
+    "torch": "2.2.2",
+    "biopython": "1.86"
+  }
+}

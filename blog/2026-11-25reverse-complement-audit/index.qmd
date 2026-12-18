@@ -1,0 +1,56 @@
+---
+title: "Wrong Reverse-Complement Labels Can Survive an Excellent F1 Score"
+date: 2026-11-25
+categories: [bioinformatics, machine-learning, technical-notes]
+description: "Six trained CNNs reveal why a round-trip assertion and a near-perfect sparse-event F1 can both miss an augmentation-label error."
+image: figures/RC-profiles.png
+resources: [index-chinese.html, "figures/**", "examples/**"]
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+*Rewritten and analyses executed on December 18, 2026; original archive date retained.*
+
+
+I deliberately gave a sequence model the wrong augmentation targets. In one run, its event F1 was **0.9943**, slightly higher than the correctly labeled run's **0.9802**.
+
+That is an uncomfortable result if our debugging plan consists of “the metric will get worse.” The bug was real. The easy task and the selected metric let it survive.
+
+## A small sequence task with known answers
+
+I generated 600 random 96-base sequences, inserting either `GATAA` or its reverse complement `TTATC`. The target records every exact GATAA center in one channel and every exact TTATC center in the other, including accidental matches. This is a constructed motif detector, **not a binding assay**.
+
+The split is made first: 450 original sequences for training, 150 for testing. Only training sequences are augmented. The model is a five-base convolution with sixteen hidden channels, ReLU, then a three-class output at every position: background, plus event or minus event. Both versions use weighted cross-entropy, thirty-five epochs and identical initializations within each of three seeds.
+
+For the correct augmentation, reverse the target position axis and exchange event classes. For the broken version, reverse-complement the DNA and simply copy the original target.
+
+![Known event positions and predictions from the two trained models.](figures/RC-profiles.png)
+
+*Actual CNN predictions on synthetic DNA. The displayed sequence is the first fixed test example, seed 17. Minus-channel probabilities are drawn below zero for visibility; the probabilities themselves are nonnegative. The same vertical limits are used.*
+
+The broken model still learns the sequence rule from the correctly labeled original half of training. The extra incorrect supervision adds a background of misleading targets. In this easy setup it need not destroy peak locations, though it changes probabilities and stability across seeds.
+
+## Round-trip consistency is necessary, not sufficient
+
+The correct label transform is an involution: applying it twice restores the input. But the identity transform also passes that test. “My labels survived two applications” cannot establish that their coordinates are right.
+
+```python
+# Classes: 0 background, 1 plus, 2 minus; final axis is position.
+def reverse_target(y):
+    return torch.tensor([0, 2, 1])[y.flip(-1)]
+```
+
+A useful test includes an asymmetric known event: an event at original position j must move to L−1−j and switch strand. Position-only reversal and strand-only swapping are different bugs. For one-hot DNA, the input transformation must also reverse positions and permute A,C,G,T channels to T,G,C,A.
+
+![Sparse-event F1 and probability-level reverse-complement consistency across three seeds.](figures/RC-audit.png)
+
+*Three initializations on one fixed synthetic dataset, not independent biological experiments. F1 counts correct-strand events; it excludes true-negative background from its numerator. Probability MAE compares predictions after mapping the reverse-complement output back to original coordinates.*
+
+Correct-target runs have F1 **0.9746–0.9802**. Copied-target runs range **0.9326–0.9943**. Looking at the best seed would select the broken pipeline. Probability-level RC discrepancy is about **0.00034–0.00064** with correct targets, versus **0.0231–0.0283** with copied targets.
+
+Even argmax agreement is misleading: almost every position is background, so the broken model can exceed 99.6% agreement. A soft-output comparison exposes changes that sparse hard decisions hide.
+
+The [RC-equivariant-network paper](https://proceedings.neurips.cc/paper/2021/hash/706608cfdbcc1886bb7eea5513f90133-Abstract.html) concerns architectures that encode this symmetry. Here the CNN is ordinary; augmentation is tested directly. Real tasks still need their own output contract: strand-independent region labels, directional transcripts and strand-resolved profiles are different targets.
+
+Run `python examples/analyze.py`. The [executed script](examples/analyze.py), [sequence split](examples/sequences.csv), [six model audits](examples/RC-model-metrics.csv) and [results and versions](examples/analysis-results.json) are included. A high score should accompany a semantic transformation test, not replace it.

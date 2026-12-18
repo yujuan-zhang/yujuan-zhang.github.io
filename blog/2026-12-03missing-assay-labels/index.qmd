@@ -1,0 +1,60 @@
+---
+title: "Filling Missing Labels Improved One Metric. It Still Changed the Experiment."
+date: 2026-12-03
+categories: [bioinformatics, machine-learning, technical-notes]
+description: "Twenty-four actual Tox21 classifier fits expose how missing-as-negative changes probability levels without forcing every ranking metric to worsen."
+image: figures/missing-label-audit.png
+resources: [index-chinese.html, "figures/**", "examples/**"]
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+*Rewritten and analyses executed on December 18, 2026; original archive date retained.*
+
+
+A blank entry in a multitask assay table is inconvenient. Replacing it with zero makes training simpler. It also asserts a negative outcome that this table does not provide.
+
+I compared both treatments on real Tox21 data. Some average-precision values improved after filling blanks. That does not turn the missing entries into verified negatives; it makes this a better debugging example than one where every metric conveniently gets worse.
+
+## Keep the inputs simple and the evaluation identical
+
+The [DeepChem Tox21 release](https://deepchem.readthedocs.io/en/latest/api_reference/moleculenet.html#tox21-datasets) has 7,831 rows and twelve nuclear-receptor or stress-response endpoints. After excluding eight SMILES that this RDKit run could not parse into finite descriptors, **7,823 molecules** remain. **17.06%** of the endpoint entries are missing.
+
+A missing value means the release supplies no usable binary label. The table alone does not establish whether the experiment was never attempted, inconclusive, filtered or unavailable for another reason.
+
+I use eight descriptors: molecular weight, logP, TPSA, hydrogen-bond donors and acceptors, rotatable bonds, ring count and fraction sp3 carbon. A canonical-SMILES group split with seed 17 assigns 5,476 molecules to training and 2,347 to testing. Canonical identities do not cross that boundary; this is still not scaffold or prospective validation.
+
+The scaler sees training molecules only. For each endpoint, two logistic regressions use the same features and C=1: observed training labels only, or all training rows with missing labels set to zero. **Both are evaluated only on the same observed test labels.** That produces twenty-four fits.
+
+![The actual label matrix and changes in average predicted probabilities.](figures/missing-label-audit.png)
+
+*Left: the first 200 parsed molecules, with discrete colors for missing, zero and one; no interpolation between states. Right: all twelve endpoint models on their observed test subsets. Selected endpoint names are labeled for readability. Color reflects the training missing fraction.*
+
+Every endpoint's mean predicted probability falls after zero filling. For **SR-MMP**, it changes from **0.1549 to 0.1076**, while the observed test positive rate is 276/1,706, about **16.18%**.
+
+## Ranking can improve while probability quality worsens
+
+![Paired endpoint metrics under the two label policies.](figures/missing-label-metrics.png)
+
+*Actual held-out metrics for each endpoint. Lines connect the same task under two training-label policies. They do not represent learning trajectories, statistical significance or repeated biological experiments.*
+
+SR-MMP average precision rises from **0.5081 to 0.5200** after filling. Its Brier score worsens from **0.10395 to 0.11251**. The scores rank some observed outcomes slightly better while their probability levels become less appropriate for that test subset.
+
+This is why I would not use a small leaderboard improvement to justify fabricated labels. A different inductive bias or regularization effect can improve a finite metric under a wrong observation model.
+
+For an actual multitask network, a safe starting point is to select measured entries before loss computation:
+
+```python
+observed = torch.isfinite(target)
+assert observed.any()
+loss = F.binary_cross_entropy_with_logits(
+    logits[observed], target[observed]
+)
+```
+
+This is an implementation excerpt, not the logistic-fitting script. Multiplying a loss computed on NaN targets by zero afterwards can retain NaNs. Empty batches require a policy, and averaging all observed entries weights densely measured tasks more heavily than sparse ones. Equal task weighting is a different objective.
+
+Masking also does not solve selection bias. Evaluation on observed labels answers a question about the observed subset; preferential assay selection can make that subset unrepresentative. The [MoleculeNet paper](https://doi.org/10.1039/C7SC02664A) supplies the benchmark context, not validation of these simple descriptor models for a new chemical series.
+
+Run `python examples/analyze.py`. The [source snapshot](examples/tox21.csv.gz), [split IDs](examples/split.csv), [task metrics](examples/task-metrics.csv), [per-molecule predictions](examples/test-predictions.csv) and [results and versions](examples/analysis-results.json) are included. Preserving missingness is about retaining what was measured, not guaranteeing that every metric rises.

@@ -1,0 +1,67 @@
+---
+title: "Nine Calibration Scores: Why a “90th Percentile” Can Give 82% Coverage"
+date: 2026-12-08
+categories: [bioinformatics, machine-learning, technical-notes]
+description: "Order-statistic calculations and 4,000-repeat experiments separate finite-sample conformal ranks from interpolated percentiles."
+image: figures/quantile-coverage.png
+resources: [index-chinese.html, "figures/**", "examples/**"]
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+*Rewritten and analyses executed on December 18, 2026; original archive date retained.*
+
+
+A quantile function returns a number without asking what coverage theorem we intended to use. With nine calibration scores, its default interpolated 90th percentile can be systematically too small for a 90% split-conformal rule.
+
+The difference is not an off-by-one cosmetic detail. In the controlled distribution below, expected coverage changes from **90% to 82%**.
+
+## Start with a score distribution we know exactly
+
+I draw independent scores from Uniform(0,1). They are deliberately synthetic scores, not residuals from a fitted biological predictor. Knowing their distribution lets us compute the coverage of any chosen threshold q exactly as `min(q,1)` for nonnegative q.
+
+For each calibration size 4, 9, 19, 49, 99 and 199, I generate 4,000 calibration sets. Each is evaluated by that exact conditional coverage and also by one independent test draw. This is a Monte Carlo score experiment, not evidence about a particular protein model.
+
+The standard finite-sample split-conformal rank is
+
+$$k=\lceil(n+1)(1-\alpha)\rceil.$$
+
+Use the k-th smallest calibration score, or infinity when k>n. For n=9 and alpha=0.1, k=9: the largest observed calibration score. The usual setup also requires calibration/test exchangeability and a predictor fixed without using calibration labels; the rank correction cannot repair a broken split.
+
+![Coverage and unbounded thresholds as calibration size changes.](figures/quantile-coverage.png)
+
+*Actual Monte Carlo calculations. Lines average exact conditional coverage across calibration draws. Shading is the 10th–90th percentile across those draws, not a confidence interval for the line or an experimental cohort. The second panel records infinity rather than silently truncating it.*
+
+At n=9, mean conditional coverage is **89.81%** for the conformal rank and **81.59%** for interpolation. Their theoretical expectations are 90% and 82%; finite simulation fluctuations are expected. The separate one-test-draw estimate is noisier and is saved in the table.
+
+## Where does 82% come from?
+
+For n independent uniform scores, the expected i-th order statistic is i/(n+1). Linear interpolation at quantile 0.9 uses zero-based index `(n−1)×0.9`. Its expected value is therefore
+
+$$\frac{1+0.9(n-1)}{n+1}.$$
+
+At n=9 this is 8.2/10 = 0.82. This exact calculation depends on the uniform score distribution; the need for the conformal rank does not depend on assuming uniform biological residuals.
+
+![A single rank diagram and variability across calibration draws.](figures/quantile-ranks.png)
+
+*Left: one fixed nine-score draw. Right: distributions of conditional coverage for new nine-score draws. Even the correct rule does not give exactly 90% conditional coverage for every realized calibration set.*
+
+That last distinction matters. The standard guarantee averages over the calibration/test randomness under the stated setup. It is not a promise that each chosen calibration set yields a conditional 90% interval.
+
+## What should happen when the sample is too small?
+
+At n=4, the required rank is five. This rule returns infinity, giving a vacuous all-covering threshold. Replacing it with the largest observed score produces a finite answer but changes the guarantee; interpolation in this uniform experiment has expected coverage only 74%.
+
+A compact implementation avoids floating-point rank surprises:
+
+```python
+k = math.ceil(Fraction(9, 10) * (len(scores) + 1))
+q = sorted(scores)[k - 1] if k <= len(scores) else math.inf
+```
+
+Here 9/10 is the desired coverage, not the error probability. Production code should validate score finiteness, sample size and the requested alpha. Ties and randomization also deserve an explicit convention.
+
+The [Angelopoulos–Bates tutorial](https://arxiv.org/abs/2107.07511) gives the broader conformal framework. In biological applications, correlated cells, sequence relatives or tuning on calibration labels can break the required setup even when this line of code is correct.
+
+Run `python examples/analyze.py`. The [executed script](examples/analyze.py), [Monte Carlo and theoretical summaries](examples/coverage-simulation.csv) and [results and versions](examples/analysis-results.json) are included. A finite number from a percentile API is not itself a finite-sample coverage guarantee.

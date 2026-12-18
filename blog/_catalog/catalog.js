@@ -1,0 +1,20 @@
+/* The unenhanced page remains a complete, readable article feed. */
+(() => {
+ 'use strict';
+ const root=document.querySelector('.blog-catalog');if(!root)return;
+ const grid=root.querySelector('#bc-articles'),articles=Array.from(grid.querySelectorAll('.bc-article'));
+ const labels=JSON.parse(root.dataset.topics),valid=new Set(['all',...Object.keys(labels)]);
+ const search=root.querySelector('#bc-search'),sort=root.querySelector('#bc-sort'),more=root.querySelector('#bc-more'),status=root.querySelector('#bc-status'),heading=root.querySelector('#bc-results-title'),empty=root.querySelector('#bc-empty');
+ const PAGE=12;let state={topic:'all',query:'',order:'newest',limit:PAGE};
+ const norm=s=>s.normalize('NFKC').toLocaleLowerCase().trim();
+ function readURL(){const p=new URLSearchParams(location.hash.slice(1));const legacy={bioinformatics:'sequencing','deep-learning':'machine-learning',nextflow:'workflows',workflow:'workflows'};const t=p.get('topic')||legacy[p.get('category')]||p.get('category');state={topic:valid.has(t)?t:'all',query:(p.get('q')||'').slice(0,200),order:p.get('sort')==='oldest'?'oldest':'newest',limit:PAGE};search.value=state.query;sort.value=state.order;}
+ function writeURL(push=false){const p=new URLSearchParams();if(state.topic!=='all')p.set('topic',state.topic);if(state.query.trim())p.set('q',state.query.trim());if(state.order!=='newest')p.set('sort',state.order);try{history[push?'pushState':'replaceState'](null,'',location.pathname+location.search+(p.size?'#'+p:''));}catch(_){}}
+ function render(){const terms=norm(state.query).split(/\s+/).filter(Boolean);const results=articles.filter(a=>(state.topic==='all'||a.dataset.category===state.topic)&&terms.every(t=>norm(a.dataset.search).includes(t)));results.sort((a,b)=>state.order==='oldest'?a.dataset.id.localeCompare(b.dataset.id):b.dataset.id.localeCompare(a.dataset.id));articles.forEach(a=>a.hidden=true);results.forEach((a,i)=>{grid.appendChild(a);a.hidden=i>=state.limit;});heading.textContent=state.topic==='all'?'Blog Feed':labels[state.topic];const shown=Math.min(results.length,state.limit);status.textContent=`${shown} of ${results.length} posts${state.query.trim()?` matching “${state.query.trim()}”`:''}`;empty.hidden=results.length!==0;more.hidden=shown>=results.length;more.textContent=`More posts (${Math.min(PAGE,results.length-shown)}) ↓`;document.querySelectorAll('[data-topic]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.topic===state.topic)));document.querySelectorAll('a[href*="#topic="]').forEach(a=>{const key=new URLSearchParams(a.getAttribute('href').split('#')[1]).get('topic');if(key===state.topic)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+ function choose(t){state.topic=valid.has(t)?t:'all';state.limit=PAGE;writeURL(true);render();}
+ root.querySelectorAll('[data-topic]').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.topic)));
+ search.addEventListener('input',()=>{state.query=search.value;state.limit=PAGE;writeURL();render();});sort.addEventListener('change',()=>{state.order=sort.value;state.limit=PAGE;writeURL();render();});
+ more.addEventListener('click',()=>{const old=state.limit;state.limit+=PAGE;render();const a=Array.from(grid.children).filter(a=>!a.hidden)[old];if(a)a.querySelector('h2 a').focus({preventScroll:true});});
+ root.querySelector('#bc-reset').addEventListener('click',()=>{state={topic:'all',query:'',order:'newest',limit:PAGE};search.value='';sort.value='newest';writeURL(true);render();search.focus();});
+ const localMenu=document.querySelector('.bc-blog-menu');if(localMenu){localMenu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{localMenu.open=false;}));document.addEventListener('click',e=>{if(!localMenu.contains(e.target))localMenu.open=false;});localMenu.addEventListener('keydown',e=>{if(e.key==='Escape'){localMenu.open=false;localMenu.querySelector('summary').focus();}});}
+ window.addEventListener('popstate',()=>{readURL();render();});window.addEventListener('hashchange',()=>{if(location.hash==='#reading-paths')return;readURL();render();});readURL();render();
+})();

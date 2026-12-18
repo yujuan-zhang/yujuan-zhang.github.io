@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="dcterms.date" content="2026-11-26" />
+  <meta name="description" content="An actual hg38 CpG-island audit follows 737 disjoint regions through five input-window lengths and verifies a component-based split." />
+  <title>区间没有重叠，模型输入却重叠了</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>body{font-family:system-ui,-apple-system,sans-serif;color:#243447;line-height:1.8;max-width:930px;margin:52px auto;padding:0 26px}h1{font-size:2.5rem;line-height:1.2;max-width:800px}h2{margin-top:2.5rem;color:#15354d}a{color:#087f83}img{width:100%;height:auto}pre{overflow:auto;padding:20px;background:#f1f5f9;border-radius:10px;font-size:14px;line-height:1.55}table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{padding:10px 14px;border-bottom:1px solid #d9e2eb;text-align:left}th{background:#eaf2f5}p:has(em){color:#61758a;font-size:.9rem}nav#TOC{background:#f5f8fc;border-radius:12px;padding:16px 25px;margin:25px 0}nav#TOC ul{list-style:none;padding-left:0}nav#TOC li{margin:2px 0}nav#TOC a{text-decoration:none;font-size:.9rem}.date{color:#61758a}@media(max-width:650px){body{margin-top:85px}h1{font-size:2rem}table{font-size:.8rem}td,th{padding:7px}}</style><style>.blog-language{position:fixed;right:24px;top:20px;z-index:1000;border:1px solid #087f8c;border-radius:7px;background:white;padding:7px 16px;text-decoration:none;color:#087f8c;box-shadow:0 2px 8px #0001}</style><script>document.addEventListener('DOMContentLoaded',function(){var zh=location.pathname.endsWith('index-chinese.html');var a=document.createElement('a');a.className='blog-language';a.href=zh?'index.html':'index-chinese.html';a.textContent=zh?'English':'Chinese';a.setAttribute('aria-label',zh?'Read in English':'阅读中文版');document.body.appendChild(a);});</script>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">区间没有重叠，模型输入却重叠了</h1>
+<p class="date">2026-11-26</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#一直跟到最终输入的坐标"
+id="toc-一直跟到最终输入的坐标">一直跟到最终输入的坐标</a></li>
+<li><a href="#窗口越长影响有多大"
+id="toc-窗口越长影响有多大">窗口越长，影响有多大？</a></li>
+<li><a href="#划分要经得起后续提取"
+id="toc-划分要经得起后续提取">划分要经得起后续提取</a></li>
+</ul>
+</nav>
+<p><em>2026 年 12 月 18
+日重写并实际运行下文分析；归档日期保留不变。</em></p>
+<p>样本表里的两个区域没有重叠，不代表模型收到的两段序列也没有重叠。只要在中心两侧扩展窗口，原本干净的训练、测试边界就可能被重新连起来。</p>
+<p>这次使用真实的 <a
+href="https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/">UCSC
+hg38 注释表</a> <code>cpgIslandExt</code>。它记录的是 <strong>CpG
+岛，不是 ATAC
+peaks</strong>。我们只检查区间几何，不假设这些位置在某个细胞中开放。</p>
+<h2 id="一直跟到最终输入的坐标">一直跟到最终输入的坐标</h2>
+<p>保留 chr22 区间，按起点排序，依次排除与上一个保留区间重叠的记录，得到
+<strong>737 个互不重叠的区域</strong>。种子 17 随机分出 221 个测试区域和
+516 个训练区域。</p>
+<p>以 <code>floor((start + end)/2)</code> 为中心，分别构造
+512、1,024、2,114、4,096、8,192 bp
+的定长窗口。这些窗口是人为构造的模型输入；没有提取
+DNA，也没有训练网络。</p>
+<figure>
+<img src="figures/window-locus.png"
+alt="真实注释区间及扩展后的模型窗口。" />
+<figcaption
+aria-hidden="true">真实注释区间及扩展后的模型窗口。</figcaption>
+</figure>
+<p><em>真实 hg38 chr22 坐标。青色为训练，粉色为测试。图中选择的是 2,114
+bp
+设置下跨集合重叠最大的一对，属于事后挑选的极端案例，不是随机位点。</em></p>
+<p>原区间没有交集，扩展后却共享 <strong>1,604
+bp</strong>，约占各自输入的
+<strong>75.9%</strong>。也就是说，同一段坐标范围的大部分内容，会出现在评估边界两侧。</p>
+<p>这还不能直接说模型分数被抬高多少。本次没有拟合预测器，也没有比较序列内容；确认的是一种精确的输入依赖，而原始区间检查没有发现它。</p>
+<h2 id="窗口越长影响有多大">窗口越长，影响有多大？</h2>
+<figure>
+<img src="figures/window-audit.png"
+alt="不同窗口长度下的跨集合重叠，以及逐窗口分布。" />
+<figcaption
+aria-hidden="true">不同窗口长度下的跨集合重叠，以及逐窗口分布。</figcaption>
+</figure>
+<p><em>由真实注释计算得到。左图统计至少与一个训练窗口相交的测试窗口比例；右图记录每个测试窗口与单个训练窗口共享比例的最大值，包括零。这不是模型性能，也不是进化序列相似性。</em></p>
+<p>512 bp 时，221 个测试窗口中只有 <strong>1
+个</strong>与训练窗口重叠。2,114 bp 时变成 <strong>12 个，即
+5.43%</strong>，涉及十三对跨集合区间。8,192 bp 时达到 <strong>67 个，即
+30.32%</strong>。</p>
+<p>但每种设置下，“最大共享比例”的中位数仍然是零，因为多数测试窗口没有重叠。只报一个中位数，会漏掉受影响的子集；只展示最夸张的位点，又会让人高估问题的普遍程度。总体分布和具体案例应该放在一起看。</p>
+<h2 id="划分要经得起后续提取">划分要经得起后续提取</h2>
+<p>对于半开区间，交集长度为：</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>shared <span class="op">=</span> <span class="bu">max</span>(<span class="dv">0</span>, <span class="bu">min</span>(end_a, end_b) <span class="op">-</span> <span class="bu">max</span>(start_a, start_b))</span></code></pre></div>
+<p>这里按<strong>最终窗口</strong>的重叠关系连边，再把连通分量整体分配到训练或测试集，最后检查真实分界是否仍有交集。2,114
+bp 时有 706 个分量，最大分量含四个区域；这次分配得到 221
+个测试区域，跨集合字面重叠为零。</p>
+<p>它堵住的是已经定义的坐标重叠路径，不能消除附近调控背景的相关性、其他染色体上的重复序列、共享供者或预训练暴露。按染色体留出也是一种评估设计，但本例只有一条染色体，没有评估它。</p>
+<p>实际提取器还要记录染色体边界、补齐或截断规则、基因组版本和训练时的随机位移。如果划分后才加
+jitter，而分组或隔离带没有包含全部可能位置，边界还可能再次被打开。</p>
+<p><a href="https://github.com/kundajelab/chrombpnet">ChromBPNet
+工作流</a>就是需要区分区域名称与序列上下文的实际例子。这里的五种宽度只是敏感性检查，并没有训练五个
+ChromBPNet 模型。</p>
+<p><a href="examples/cpgIslandExt.txt.gz">注释快照</a>、<a
+href="examples/regions-and-splits.csv">保留区间和分组</a>、<a
+href="examples/window-audit.csv">汇总表</a>、<a
+href="examples/analyze.py">已运行脚本</a>及<a
+href="examples/analysis-results.json">结果和输入哈希</a>均随文保存。运行
+<code>python examples/analyze.py</code>
+可复算。检查评估边界时，应该一直跟到最后一个改变模型输入的操作。</p>
+</body>
+</html>

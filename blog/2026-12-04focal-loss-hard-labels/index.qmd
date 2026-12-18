@@ -1,0 +1,78 @@
+---
+title: "Focal Loss Found the Hard Examples. Some Were Wrong Labels."
+date: 2026-12-04
+categories: [bioinformatics, machine-learning, technical-notes]
+image: figures/focal-noise.png
+resources: [index-chinese.html, "figures/**", "examples/**"]
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+*Rewritten and analyses executed on December 18, 2026. The date above retains the original article slot.*
+
+
+A cell classifier keeps getting a handful of examples wrong. Should we make the loss pay more attention to them?
+
+Maybe. But a persistently difficult cell could be a rare state, a blurred image, a doublet or a labeling mistake. The loss function sees the disagreement; it cannot tell us which explanation is right.
+
+The [original focal loss paper](https://arxiv.org/abs/1708.02002) addressed the dominance of easy background examples in dense object detection. Here I ask a narrower question: what happens when we deliberately make some training labels wrong?
+
+## A real dataset, with explicitly artificial errors
+
+I used the [Wisconsin Diagnostic Breast Cancer dataset](https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic), available through scikit-learn: 569 observations and 30 numeric features derived from cell-nucleus images. These are **not gene-expression data**; no raw images are analyzed here.
+
+A stratified split with seed 17 gives 398 training observations and 171 test observations. Standardization is fitted on training rows only. The test labels remain unchanged. For each of 20 seeds, I flip 0%, about 5% or about 15% of training labels and fit the same linear classifier with either BCE or focal loss ($\gamma=2$). Both losses receive the same flipped rows. That is 120 fits; the 20 zero-noise fits repeat the same deterministic calculation.
+
+The objective is mean loss plus $0.01\|w\|^2/2$, excluding the intercept. No class weighting or focal alpha term is used. Keeping this penalty fixed makes the comparison easy to inspect, but does **not** equalize effective regularization across losses.
+
+![Test performance as the fraction of flipped training labels increases.](figures/focal-noise.png)
+
+*Actual fits on measured public features with simulated label corruption. Lines show means; shading shows the 10th–90th percentiles across corruption realizations, not confidence intervals across independent cohorts. All fits share one test set.*
+
+At 15% corruption, mean test AUROC is **0.9912 for BCE and 0.9887 for focal loss**. Mean Brier score is **0.0731 versus 0.1485**, respectively; lower is better. Without label corruption, both have accuracy 0.9708, while their Brier scores already differ: 0.0213 and 0.0429.
+
+That last observation matters. A poorer Brier score cannot be attributed entirely to noise sensitivity. Focal loss changes what its output scores mean, even before we corrupt labels.
+
+## Where did the gradient go?
+
+For the probability assigned to the training label, $p_t$, focal loss is
+
+$$L=-(1-p_t)^\gamma\log(p_t).$$
+
+It is tempting to call $(1-p_t)^\gamma$ a sample weight and stop there. But this term depends on the prediction, so it must also be differentiated. With signed logit $u=(2y-1)z$,
+
+$$\frac{\partial L}{\partial u}=(1-p_t)^\gamma[\gamma p_t\log(p_t)-(1-p_t)].$$
+
+Here is the important part of the implemented derivative; the complete script adds the regularization gradient:
+
+```python
+s = 2*y - 1
+u = s * (X @ w)
+p = expit(u)
+logp = -np.logaddexp(0, -u)
+q = expit(-u)
+derivative = q**gamma * (gamma*p*logp - q) * s
+```
+
+The analytical gradient passed a finite-difference check (error below $3\times10^{-8}$). Optimizer convergence is checked for every fit; that does not prove a global optimum for the focal objective.
+
+![Gradient ratios at identical predictions, and cumulative concentration of logit gradients.](figures/focal-gradients.png)
+
+*Both losses are evaluated at the same BCE-fitted logits for one 15% corruption realization. Pink points are known flipped labels. The right panel sorts rows separately by absolute logit gradient for each loss.*
+
+The flipped rows are **15.08% of training data**, but account for **40.44% of summed absolute logit gradients under BCE and 73.29% under focal loss** at these identical predictions. This isolates the loss's behavior from differences between fitted models.
+
+These are logit derivatives, not each row's complete parameter update: parameter gradients also depend on its feature vector. Still, the diagnostic answers the practical question. The difficult mislabeled rows attract a much larger share of the focal gradient budget.
+
+## What I would check before increasing gamma
+
+I would first inspect the highest-loss records alongside their original inputs and label provenance. If the disagreement is a consistent boundary error or an annotation conflict, increasing its importance may reinforce the problem. If it is a genuine underrepresented cell state, that leads to a different investigation.
+
+I would also evaluate ranking, operating-threshold errors and probability quality separately. [Charoenphakdee and colleagues](https://arxiv.org/abs/2011.09172) show why focal scores need not equal true class probabilities: focal loss is not strictly proper. Their population result does not determine the winner of this finite experiment, but it explains why a sigmoid output alone is no probability guarantee.
+
+This small linear experiment is not a RetinaNet benchmark or a verdict on focal loss. It shows a failure mode worth checking before treating “hard” as a synonym for “valuable.”
+
+## Reproduce the calculation
+
+Run `python examples/analyze.py` from this article's directory with NumPy, pandas, SciPy, scikit-learn and Matplotlib. The [executed script](examples/analyze.py), [split row IDs](examples/split.csv), [all 120 results](examples/noise-experiments.csv), [per-row gradient audit](examples/gradient-audit.csv) and [versioned result summary](examples/analysis-results.json) are included. The script loads scikit-learn's bundled dataset; the corruption is simulated. No clinical validation is claimed.

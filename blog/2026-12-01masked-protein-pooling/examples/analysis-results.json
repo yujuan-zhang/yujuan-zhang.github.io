@@ -1,0 +1,147 @@
+{
+  "query": "sp|P68871|HBB_HUMAN",
+  "length": 147,
+  "records": 113,
+  "mixed_batch_max_difference": 1.1102230246251565e-16,
+  "audit": [
+    {
+      "padded_length": 147,
+      "method": "both_masks",
+      "pooled_l2_change": 0.0,
+      "max_valid_state_change": 0.0
+    },
+    {
+      "padded_length": 147,
+      "method": "pooling_only",
+      "pooled_l2_change": 2.118423398892693e-16,
+      "max_valid_state_change": 1.3322676295501878e-15
+    },
+    {
+      "padded_length": 147,
+      "method": "attention_only",
+      "pooled_l2_change": 0.0,
+      "max_valid_state_change": 0.0
+    },
+    {
+      "padded_length": 147,
+      "method": "neither",
+      "pooled_l2_change": 2.118423398892693e-16,
+      "max_valid_state_change": 1.3322676295501878e-15
+    },
+    {
+      "padded_length": 176,
+      "method": "both_masks",
+      "pooled_l2_change": 1.1693631858900543e-16,
+      "max_valid_state_change": 6.661338147750939e-16
+    },
+    {
+      "padded_length": 176,
+      "method": "pooling_only",
+      "pooled_l2_change": 0.12101194233225815,
+      "max_valid_state_change": 0.10852157863557998
+    },
+    {
+      "padded_length": 176,
+      "method": "attention_only",
+      "pooled_l2_change": 0.53823383498891,
+      "max_valid_state_change": 6.661338147750939e-16
+    },
+    {
+      "padded_length": 176,
+      "method": "neither",
+      "pooled_l2_change": 0.5687496975264458,
+      "max_valid_state_change": 0.10852157863557998
+    },
+    {
+      "padded_length": 224,
+      "method": "both_masks",
+      "pooled_l2_change": 1.1693631858900543e-16,
+      "max_valid_state_change": 6.661338147750939e-16
+    },
+    {
+      "padded_length": 224,
+      "method": "pooling_only",
+      "pooled_l2_change": 0.2249524989762614,
+      "max_valid_state_change": 0.21120546173343216
+    },
+    {
+      "padded_length": 224,
+      "method": "attention_only",
+      "pooled_l2_change": 1.0224963769408986,
+      "max_valid_state_change": 6.661338147750939e-16
+    },
+    {
+      "padded_length": 224,
+      "method": "neither",
+      "pooled_l2_change": 1.0352520269138852,
+      "max_valid_state_change": 0.21120546173343216
+    },
+    {
+      "padded_length": 320,
+      "method": "both_masks",
+      "pooled_l2_change": 1.1693631858900543e-16,
+      "max_valid_state_change": 6.661338147750939e-16
+    },
+    {
+      "padded_length": 320,
+      "method": "pooling_only",
+      "pooled_l2_change": 0.3220092073462918,
+      "max_valid_state_change": 0.22015736870031205
+    },
+    {
+      "padded_length": 320,
+      "method": "attention_only",
+      "pooled_l2_change": 1.5583058707443562,
+      "max_valid_state_change": 6.661338147750939e-16
+    },
+    {
+      "padded_length": 320,
+      "method": "neither",
+      "pooled_l2_change": 1.5749747622670633,
+      "max_valid_state_change": 0.22015736870031205
+    },
+    {
+      "padded_length": 448,
+      "method": "both_masks",
+      "pooled_l2_change": 1.1693631858900543e-16,
+      "max_valid_state_change": 6.661338147750939e-16
+    },
+    {
+      "padded_length": 448,
+      "method": "pooling_only",
+      "pooled_l2_change": 0.44255978552835157,
+      "max_valid_state_change": 0.31929611461890994
+    },
+    {
+      "padded_length": 448,
+      "method": "attention_only",
+      "pooled_l2_change": 1.863647723156191,
+      "max_valid_state_change": 6.661338147750939e-16
+    },
+    {
+      "padded_length": 448,
+      "method": "neither",
+      "pooled_l2_change": 1.943185515453792,
+      "max_valid_state_change": 0.31929611461890994
+    }
+  ],
+  "run_date": "2026-12-18",
+  "data_kind": "Real HBB-query sequences; deliberately untrained diagnostic Transformer layer; padding perturbation, not protein representation quality",
+  "versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.14.1",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.8",
+    "torch": "2.2.2",
+    "biopython": "1.86",
+    "anndata": "0.12.10",
+    "rdkit": "2025.9.3"
+  },
+  "inputs": [
+    {
+      "file": "hbb.fasta",
+      "sha256": "419e7e0ceae33eac7726c3fb0c7df5075d039adf9a415c5e8cdf318805e2b3f1"
+    }
+  ]
+}

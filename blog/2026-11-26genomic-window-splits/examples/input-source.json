@@ -1,0 +1,11 @@
+{
+  "url": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/cpgIslandExt.txt.gz",
+  "note": "UCSC hg38 CpG-island annotation, not ATAC-seq peaks. Full compressed source bundled.",
+  "download_date": "2026-12-18",
+  "inputs": [
+    {
+      "file": "cpgIslandExt.txt.gz",
+      "sha256": "2339f8bad0ec9993211287b319b8d59ddeff30a5010505f649817332ed8222f8"
+    }
+  ]
+}

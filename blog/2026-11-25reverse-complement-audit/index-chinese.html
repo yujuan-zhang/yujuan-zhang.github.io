@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="dcterms.date" content="2026-11-25" />
+  <meta name="description" content="Six trained CNNs reveal why a round-trip assertion and a near-perfect sparse-event F1 can both miss an augmentation-label error." />
+  <title>反向互补标签写错了，F1 为什么还能很好看？</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>body{font-family:system-ui,-apple-system,sans-serif;color:#243447;line-height:1.8;max-width:930px;margin:52px auto;padding:0 26px}h1{font-size:2.5rem;line-height:1.2;max-width:800px}h2{margin-top:2.5rem;color:#15354d}a{color:#087f83}img{width:100%;height:auto}pre{overflow:auto;padding:20px;background:#f1f5f9;border-radius:10px;font-size:14px;line-height:1.55}table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{padding:10px 14px;border-bottom:1px solid #d9e2eb;text-align:left}th{background:#eaf2f5}p:has(em){color:#61758a;font-size:.9rem}nav#TOC{background:#f5f8fc;border-radius:12px;padding:16px 25px;margin:25px 0}nav#TOC ul{list-style:none;padding-left:0}nav#TOC li{margin:2px 0}nav#TOC a{text-decoration:none;font-size:.9rem}.date{color:#61758a}@media(max-width:650px){body{margin-top:85px}h1{font-size:2rem}table{font-size:.8rem}td,th{padding:7px}}</style><style>.blog-language{position:fixed;right:24px;top:20px;z-index:1000;border:1px solid #087f8c;border-radius:7px;background:white;padding:7px 16px;text-decoration:none;color:#087f8c;box-shadow:0 2px 8px #0001}</style><script>document.addEventListener('DOMContentLoaded',function(){var zh=location.pathname.endsWith('index-chinese.html');var a=document.createElement('a');a.className='blog-language';a.href=zh?'index.html':'index-chinese.html';a.textContent=zh?'English':'Chinese';a.setAttribute('aria-label',zh?'Read in English':'阅读中文版');document.body.appendChild(a);});</script>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">反向互补标签写错了，F1 为什么还能很好看？</h1>
+<p class="date">2026-11-25</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#做一个答案已知的序列任务"
+id="toc-做一个答案已知的序列任务">做一个答案已知的序列任务</a></li>
+<li><a href="#变两次能还原不代表变对了"
+id="toc-变两次能还原不代表变对了">变两次能还原，不代表变对了</a></li>
+</ul>
+</nav>
+<p><em>2026 年 12 月 18 日重写并运行分析，保留原归档日期。</em></p>
+<p>我故意把数据增强的标签配错了。其中一次训练，事件 F1 仍达到
+<strong>0.9943</strong>，甚至高于正确版本的
+<strong>0.9802</strong>。</p>
+<p>如果排错只靠“写错了分数就会下降”，这个结果很容易蒙混过去。错误确实存在，只是任务太容易，指标没能把它暴露出来。</p>
+<h2 id="做一个答案已知的序列任务">做一个答案已知的序列任务</h2>
+<p>构造 600 条长度 96 的随机 DNA，插入 <code>GATAA</code> 或它的反向互补
+<code>TTATC</code>。标签分别记录所有精确匹配的中心位置，包括随机背景里偶然出现的匹配。这是人为定义的
+motif 检测任务，<strong>不是结合实验</strong>。</p>
+<p>先划分：450 条原序列训练，150
+条测试，只增强训练集。网络是五碱基卷积、十六个隐藏通道、ReLU，再逐位置输出背景、正向事件、反向事件三类。两种版本都使用加权交叉熵和
+35 个 epoch，在三个种子下分别从相同参数出发。</p>
+<p>正确版本把标签位置倒过来，再交换正反向事件。错误版本只对 DNA
+做反向互补，标签原样复制。</p>
+<figure>
+<img src="figures/RC-profiles.png"
+alt="已知事件位置与两种模型的实际输出。" />
+<figcaption
+aria-hidden="true">已知事件位置与两种模型的实际输出。</figcaption>
+</figure>
+<p><em>合成 DNA 上的实际 CNN 预测。展示固定的第一条测试序列，种子
+17。反向通道画在零以下方便阅读，概率本身没有负值；各面板使用相同纵轴范围。</em></p>
+<p>错误模型仍能从原始、标签正确的那半份训练数据中学到规则。额外的错误监督会留下背景和概率偏差，却未必把这个简单任务的峰位置彻底毁掉。</p>
+<h2 id="变两次能还原不代表变对了">变两次能还原，不代表变对了</h2>
+<p>正确变换做两次会还原。但“什么都不做”也能通过同一个测试。因此，往返断言只能检查一致性，不能证明坐标含义正确。</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 类别：0 背景，1 正向，2 反向；最后一维是位置。</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> reverse_target(y):</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> torch.tensor([<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">1</span>])[y.flip(<span class="op">-</span><span class="dv">1</span>)]</span></code></pre></div>
+<p>还需要一个不对称的已知事件：原来的 j 位置，应该移动到
+L−1−j，并交换方向。只反转位置、不换通道，与只换通道、不反转位置，是两种不同错误。one-hot
+DNA 也需要同时反转位置，并按 T、G、C、A 重排原来的 A、C、G、T 通道。</p>
+<figure>
+<img src="figures/RC-audit.png"
+alt="三个种子下的事件 F1，以及概率层面的反向互补一致性。" />
+<figcaption aria-hidden="true">三个种子下的事件
+F1，以及概率层面的反向互补一致性。</figcaption>
+</figure>
+<p><em>同一份模拟数据的三次初始化，不是独立生物学实验。F1
+按方向正确的事件计算，不把大量真阴性背景计入分子。概率 MAE
+则先把反向互补输出映回原坐标，再比较。</em></p>
+<p>正确版本 F1 为 <strong>0.9746–0.9802</strong>；错误版本为
+<strong>0.9326–0.9943</strong>。如果只展示最好的一次，反而会选中错误流程。</p>
+<p>概率层面的反向互补差异更清楚：正确版本约
+<strong>0.00034–0.00064</strong>，错误版本约
+<strong>0.0231–0.0283</strong>。只比较 argmax
+也可能误导，因为绝大多数位置是背景，错误版本仍能超过 99.6% 一致。</p>
+<p><a
+href="https://proceedings.neurips.cc/paper/2021/hash/706608cfdbcc1886bb7eea5513f90133-Abstract.html">反向互补等变网络论文</a>讨论了把这种对称性写进结构的方法。本例使用普通
+CNN，直接检查增强是否正确。实际任务仍要先定义输出：无方向区域标签、转录方向和分链
+profile，不能共用一个标签变换规则。</p>
+<p>运行 <code>python examples/analyze.py</code> 可复算。<a
+href="examples/analyze.py">完整脚本</a>、<a
+href="examples/sequences.csv">序列与划分</a>、<a
+href="examples/RC-model-metrics.csv">六次训练检查</a>和<a
+href="examples/analysis-results.json">结果及版本</a>已保存。分数很好看时，语义检查仍然不能省。</p>
+</body>
+</html>

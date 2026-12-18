@@ -16,7 +16,7 @@ In bioinformatics, analyzing a single sample often involves a dozen or even seve
 ![](snakemake-logo.png)
 :::
 
-By contrast, the model-training stage of deep learning is usually more cohesive. Frameworks such as `PyTorch` and `TensorFlow` provide a relatively unified programming environment: data loading, the forward pass, loss computation, backpropagation, and optimizer updates can all happen in the same codebase. There is no need to write an intermediate file and invoke a separate external program at every step. One reason is that `PyTorch` and `TensorFlow` are developed and maintained by large companies such as Meta and Google.
+By contrast, the model-training stage of deep learning is usually more cohesive. Frameworks such as `PyTorch` and `TensorFlow` provide a relatively unified programming environment: data loading, the forward pass, loss computation, backpropagation, and optimizer updates can all happen in the same codebase. There is no need to write an intermediate file and invoke a separate external program at every step. `PyTorch` originated at Meta and `TensorFlow` at Google, but company origins alone do not explain their APIs. PyTorch is now supported through the Linux Foundation-hosted [PyTorch Foundation](https://pytorch.org/foundation/) and an open-source community; both frameworks have contributors beyond their originating companies.
 
 **End-to-end programmability**: Data loading (`DataLoader`), the model's forward pass (`Forward`), loss computation (`Loss`), backpropagation (`Backward`), and optimizer updates (`Optimizer`) can flow through a single Python script or framework object, without repeatedly writing intermediate files and calling standalone external binaries.
 
@@ -38,7 +38,7 @@ Although deep learning does not always need a workflow engine to connect a colle
 
 **Easy reuse and reproducibility** *(a research-side analogue to nf-core)*
 
-- **Hugging Face [Transformers](https://huggingface.co/docs/transformers) / [Timm](https://github.com/huggingface/pytorch-image-models)**: In areas such as computer vision and natural language processing, these libraries serve as collections of standard building blocks. Instead of writing every training loop and low-level operation from scratch, you can use packaged models and datasets to assemble a complete workflow.
+- **Hugging Face [Transformers](https://huggingface.co/docs/transformers) / [Timm](https://github.com/huggingface/pytorch-image-models)**: In areas such as computer vision and natural language processing, these libraries provide model implementations and related utilities. They do not by themselves supply a validated dataset or a complete scientific workflow; dataset preparation, evaluation design and experiment tracking remain separate responsibilities.
 
 ## One Workflow to Rule Them All?
 

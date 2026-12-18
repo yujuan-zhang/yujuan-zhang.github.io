@@ -1,0 +1,77 @@
+---
+title: "The Loss Looks Right. Are the Accumulated Gradients Right?"
+date: 2026-12-02
+categories: [bioinformatics, machine-learning, technical-notes]
+description: "Actual PyTorch backward passes compare full-batch and microbatch gradients, then follow the error into an SGD parameter update."
+image: figures/gradient-audit.png
+resources: [index-chinese.html, "figures/**", "examples/**"]
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+*Rewritten on December 18, 2026, with the analyses below executed on that date. The archive date is retained.*
+
+
+The usual advice is to divide the loss by the number of accumulation steps. That works for some objectives. With unequal numbers of valid tokens, it can quietly train a different one.
+
+The earlier arithmetic example only compared two average losses. This version actually runs PyTorch backward passes and one optimizer update, so we can inspect what changed inside the model.
+
+## Five sequences, 121 valid residues
+
+I generated five amino-acid-token sequences of lengths **7, 13, 29, 61 and 11**. Tokens come from a twenty-symbol alphabet; labels are a deterministic three-class construction. These are synthetic inputs, not measured protein annotations.
+
+The network has an eight-dimensional embedding and a three-class linear head: **187 parameters**. It uses float64 on CPU, no dropout, no batch normalization and no padding. Each residue is processed independently. Those choices deliberately remove complications that could obscure the denominator error.
+
+Starting from exactly the same parameters, I compute gradients in three ways:
+
+- Concatenate all 121 residues and take one mean cross-entropy.
+- Backpropagate each microbatch's loss **sum divided by 121**.
+- Backpropagate each microbatch's mean loss **divided by five**.
+
+The optimizer steps only after the full accumulation group.
+
+![Actual parameter gradients under the three calculations.](figures/gradient-audit.png)
+
+*Actual PyTorch calculations on synthetic tokens. Left: all 187 gradients against the full-batch reference. Middle: absolute differences for the mean-of-means method. Right: an additional deterministic two-sequence construction; length and token composition change together, so the curve is not a universal length-only law.*
+
+The correctly normalized accumulation differs from full-batch by at most **2.78 × 10⁻¹⁷** per gradient component. The mean-of-means method has relative L2 gradient error **0.3773**, with cosine similarity **0.9394** to the reference.
+
+That is not just a common rescaling of the learning rate. The gradient direction changes too. After one SGD step at learning rate 0.1, its largest parameter difference is **0.01053**; correct accumulation agrees to floating-point precision.
+
+## What did each residue get paid?
+
+The intended token-average objective gives every residue weight $1/121$. Averaging five microbatch means gives a residue in sequence $j$ weight $1/(5n_j)$.
+
+A residue in the seven-token sequence therefore receives about **8.7 times** the weight of a residue in the sixty-one-token sequence. Neither weighting is inherently forbidden. The error is calling them the same objective.
+
+![Sequence-level and residue-level weights implied by the two objectives.](figures/token-weights.png)
+
+*Exact weights for the executed five-sequence construction. Left: each sequence's share of the objective. Right: individual-residue weights in concatenated sequence order. These are objective weights, not learned attention weights.*
+
+## Put the denominator next to backward
+
+This excerpt assumes microbatches and their valid-label masks are already defined:
+
+```python
+optimizer.zero_grad()
+total_valid = sum(int(mask.sum()) for _, _, mask in microbatches)
+assert total_valid > 0
+for x, y, mask in microbatches:
+    logits = model(x)
+    loss_sum = F.cross_entropy(logits[mask], y[mask], reduction="sum")
+    (loss_sum / total_valid).backward()
+optimizer.step()
+```
+
+It is an explanatory excerpt, not the standalone example. The [complete executed script](examples/analyze.py) uses unpadded token lists, clones identical model parameters, and asserts agreement before plotting. For all-masked microbatches, define a safe policy rather than relying on a mean of an empty tensor. In distributed training that policy also has to respect collective synchronization.
+
+[Hugging Face's gradient-accumulation correction](https://huggingface.co/blog/gradient_accumulation) describes the same token-denominator problem in language-model training. This experiment isolates the mechanism; it does not test a particular current Trainer release.
+
+## What this equivalence does not cover
+
+Real sequence models may have dropout or batch-dependent state. Gradient clipping per microbatch is different from clipping after accumulation. Mixed-precision scaling, distributed gradient averaging and a framework's own loss normalization can each change the calculation. A manual division on top of automatic scaling can be wrong again.
+
+Before a large run, I would compare both gradients and a parameter update on a deterministic miniature case. Decide first whether residues, proteins or patients should receive equal weight. The scientific objective chooses the denominator; the memory-saving implementation should preserve it.
+
+Run `python examples/analyze.py`. The [per-parameter gradients](examples/parameter-gradients.csv), [checks](examples/gradient-check.csv), [results and package versions](examples/analysis-results.json) are saved. The third panel is a sensitivity construction, not a training benchmark; no biological performance is inferred.

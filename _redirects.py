@@ -9,7 +9,7 @@ STUB = ('<!doctype html><html><head><meta charset="utf-8">'
         '<meta http-equiv="refresh" content="0; url={url}"></head>'
         '<body><a href="{url}">{url}</a></body></html>\n')
 
-for new in os.listdir(SITE):
+for new in os.listdir(SITE) if os.path.isdir(SITE) else []:
     m = re.fullmatch(r"20(\d\d)-(\d\d)-(\d\d)(.+)", new)
     if not m or m.group(1) + m.group(2) + m.group(3) > "261009":
         continue

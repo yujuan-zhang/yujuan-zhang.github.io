@@ -1,0 +1,112 @@
+{
+  "pooled_half_width": 0.0506926938817228,
+  "overall_pooled_coverage": 0.8962,
+  "overall_groupwise_coverage": 0.8956,
+  "summary": [
+    {
+      "group": "distance 0\u20131",
+      "method": "pooled",
+      "n_calibration": 0,
+      "n_test": 4,
+      "threshold": 0.0506926938817228,
+      "coverage": 0.5,
+      "covered": 2,
+      "wilson_low": 0.15003898915214947,
+      "wilson_high": 0.8499610108478506
+    },
+    {
+      "group": "distance 0\u20131",
+      "method": "groupwise",
+      "n_calibration": 0,
+      "n_test": 4,
+      "threshold": "infinity",
+      "coverage": 1.0,
+      "covered": 4,
+      "wilson_low": 0.5101091635454027,
+      "wilson_high": 1.0
+    },
+    {
+      "group": "distance 2",
+      "method": "pooled",
+      "n_calibration": 37,
+      "n_test": 125,
+      "threshold": 0.0506926938817228,
+      "coverage": 0.592,
+      "covered": 74,
+      "wilson_low": 0.504351064828952,
+      "wilson_high": 0.6741629027287159
+    },
+    {
+      "group": "distance 2",
+      "method": "groupwise",
+      "n_calibration": 37,
+      "n_test": 125,
+      "threshold": 0.14095947650743382,
+      "coverage": 0.832,
+      "covered": 104,
+      "wilson_low": 0.7567907928528235,
+      "wilson_high": 0.8874117857248478
+    },
+    {
+      "group": "distance 3",
+      "method": "pooled",
+      "n_calibration": 536,
+      "n_test": 1705,
+      "threshold": 0.0506926938817228,
+      "coverage": 0.7947214076246334,
+      "covered": 1355,
+      "wilson_low": 0.774897079554887,
+      "wilson_high": 0.8132206740333076
+    },
+    {
+      "group": "distance 3",
+      "method": "groupwise",
+      "n_calibration": 536,
+      "n_test": 1705,
+      "threshold": 0.13412732961262858,
+      "coverage": 0.9002932551319648,
+      "covered": 1535,
+      "wilson_low": 0.8851595923639164,
+      "wilson_high": 0.913627207285721
+    },
+    {
+      "group": "distance 4",
+      "method": "pooled",
+      "n_calibration": 2427,
+      "n_test": 8166,
+      "threshold": 0.0506926938817228,
+      "coverage": 0.9222385500857213,
+      "covered": 7531,
+      "wilson_low": 0.916229710692276,
+      "wilson_high": 0.9278503164121213
+    },
+    {
+      "group": "distance 4",
+      "method": "groupwise",
+      "n_calibration": 2427,
+      "n_test": 8166,
+      "threshold": 0.0311171634702395,
+      "coverage": 0.8955424932647563,
+      "covered": 7313,
+      "wilson_low": 0.8887217540595781,
+      "wilson_high": 0.9019912643705853
+    }
+  ],
+  "run_date": "2026-12-18",
+  "data_kind": "Real measured GB1 outcomes; fixed random within-library regression split; groups defined by input Hamming distance, not outcomes",
+  "versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.14.1",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.8",
+    "torch": "2.2.2",
+    "biopython": "1.86"
+  },
+  "inputs": [
+    {
+      "file": "gb1-regression-scores.csv",
+      "sha256": "f12d92a17bec90e8692e7d93ad65a0576946784508cf75dbf7899a4b4dfe9351"
+    }
+  ]
+}

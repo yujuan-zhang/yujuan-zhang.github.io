@@ -69,7 +69,7 @@ Suppose STAR alignment fails because it runs out of memory. To request more reso
 
 ```groovy
 process {
-  withName: 'NFCORE_RNASEQ:RNASEQ:ALIGN_STAR:STAR_ALIGN' {
+  withName: '.*:STAR_ALIGN' {
     cpus = 16
     memory = 80.GB
   }
@@ -85,12 +85,15 @@ nextflow run nf-core/rnaseq -r 3.27.0 \
   -c custom.config
 ```
 
-This file changes the CPU and memory requested for the task; the machine or cluster must have those resources available. The withName selector targets a specific process, leaving the other steps at their configured settings.
+This file changes the CPU and memory requested for the task; the machine or cluster must have those resources available. This regular-expression selector matches process names ending in `:STAR_ALIGN`, avoiding an assumed subworkflow prefix. Check the fully qualified names in the run trace for your pinned version; if more than one matches and only one is intended, use that exact name. Other processes retain their configured settings.
 
-On an existing HPC cluster, check whether nf-core already provides a profile for it. At the time of writing, nf-core/configs lists 158 shared configurations, including UPPMAX. On a supported UPPMAX cluster, -profile uppmax loads its settings.
+On an existing HPC cluster, check whether nf-core already provides a profile for it. [nf-core/configs](https://nf-co.re/configs) provides shared institutional configurations, including UPPMAX. Use `-profile uppmax` only on a supported UPPMAX system after checking that profile’s current prerequisites. The number of profiles changes over time.
 
 ## 6. When Should You Edit .nf Files?
 
 Maintain your own pipeline version only when you need to insert a new step into the workflow, replace a tool that the pipeline does not support, or change how data passes between steps. For example, if a new module must run after per-sample quantification and feed its output into subsequent steps, you are changing the workflow, not just selecting parameters. If the new analysis only uses the pipeline's final output, run it separately after nf-core/rnaseq finishes.
 
 The practical order is simple: check built-in parameters first, adjust runtime configuration if needed, and edit .nf files only when the workflow itself must change.
+
+
+*Technical review: December 17, 2026. Parameters were checked against the [pinned rnaseq usage guide](https://nf-co.re/rnaseq/3.27.0/docs/usage/) and [parameter reference](https://nf-co.re/rnaseq/3.27.0/parameters/). Commands are configuration examples; this review did not execute nf-core/rnaseq.*

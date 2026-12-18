@@ -1,0 +1,81 @@
+---
+title: "Same Shape, Wrong Genes: A PBMC Prediction Audit"
+date: 2026-12-12
+categories: [bioinformatics, machine-learning, technical-notes]
+image: figures/alignment-confusion.png
+resources: [index-chinese.html, "figures/**", "examples/**"]
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+*Rewritten and analyses executed on December 18, 2026. The date above retains the original article slot.*
+
+
+The classifier loads. The matrix has the expected number of columns. Every output is a plausible probability vector. Nothing crashes.
+
+There is one problem: column 100 no longer represents the gene the model learned at column 100.
+
+This is an easy mistake to describe. To see whether a shape check would catch it, I deliberately shuffled the columns of a real PBMC matrix while retaining the gene names, then restored the original order.
+
+## Keep the model fixed; change only the interface
+
+The processed dataset has 2,638 cells and 1,838 selected genes. I stratified the archived annotations into 1,582 fitting cells and 1,056 technical test cells (seed 17). A training-fitted StandardScaler and logistic classifier (`C=0.1`) predict those annotations. The model itself is not the subject of this experiment.
+
+Because the feature selection, preprocessing and annotations were already computed on the full dataset, this is **not an independent cell-type prediction benchmark**. It is a controlled test of whether an input error changes a frozen calculation.
+
+Three inputs go through the same fitted model: the correctly ordered matrix, a randomly column-permuted matrix converted to NumPy without alignment, and the permuted matrix reindexed by gene name before prediction. The shuffle uses seed 17. Values, cells and gene identities are unchanged; only the order presented to the model changes.
+
+![Confusion matrices before and after ignoring the shuffled gene order.](figures/alignment-confusion.png)
+
+*Actual predictions on 1,056 technical test cells. Colors are normalized within each archived annotation; printed values are cell counts. The reference annotation is not independently established biological truth.*
+
+Agreement with archived annotations falls from **92.80% to 34.75%**. More importantly for this experiment, **62.22% of cells change predicted class**. The first statistic depends on the reference labels; the second directly measures the interface's effect on a fixed model.
+
+Even the aligned model is imperfect. Rare categories can perform poorly, so the purpose is not to celebrate a single overall percentage. Row-normalized colors make these smaller groups visible instead of letting large T-cell groups dominate the picture.
+
+## A probability distribution can be perfectly well formed and wrong
+
+![Where predictions change, and how much each cell's probability vector moves.](figures/alignment-recovery.png)
+
+*Left: changed predictions on the stored UMAP, with technical test cells overlaid on all cells. Red marks a changed predicted class and blue an unchanged class; the background provides context. Right: cumulative distribution of the largest absolute class-probability difference for each test cell.*
+
+For each cell I calculate the largest absolute change among class probabilities. Its mean is **0.6351**. This is not a cosmetic difference near a decision threshold. Yet the output still sums to one. Checking probability normalization would pass.
+
+After name-based reindexing, the maximum absolute probability difference from the original output is **exactly zero** in this run. Recovery is the useful control: it shows that the shuffle did not destroy information. We simply fed it to the wrong coordinates.
+
+## Save the feature contract with the model
+
+The following excerpt assumes a pandas DataFrame whose columns still carry gene identifiers:
+
+```python
+expected = pd.Index(training_gene_ids)
+assert expected.is_unique
+assert incoming.columns.is_unique
+assert set(incoming.columns) == set(expected)
+aligned = incoming.reindex(columns=expected)
+assert aligned.columns.equals(expected)
+probabilities = model.predict_proba(scaler.transform(aligned))
+```
+
+A missing gene should fail this exact-set contract. `reindex` alone may insert missing values; silently filling everything with zero would introduce a different biological assumption. Duplicate symbols and versioned Ensembl identifiers also need an explicit mapping policy, not an automatic string cleanup.
+
+The same logic applies to cell rows: attach predictions back by cell identifier, not by whatever row order a merge happens to return. Exporting the expected gene list alongside the fitted scaler is more useful than saving just `n_features=1838`.
+
+This warning concerns models that interpret matrix positions as fixed features. A model that explicitly carries gene identity through tokens can have a different input contract. Check that contract before applying a blanket “all gene order must be fixed” rule.
+
+The saved [feature contract](examples/feature-contract.csv) and [per-cell predictions](examples/predictions.csv) let you inspect this experiment without rerunning the classifier. A successful load and a matching shape are only the start of input validation.
+
+## Data and reproduction
+
+This is a reanalysis of the [processed Scanpy PBMC3k example](https://scanpy.scverse.org/en/stable/api/generated/scanpy.datasets.pbmc3k_processed.html): 2,638 cells, 1,838 selected features, archived PCs, UMAP coordinates and Louvain annotations. The `.raw` expression used here is an archived log-expression matrix, **not raw UMI counts**. All plots use the same stored UMAP; neighborhoods are calculated in PC space, never in the two-dimensional picture.
+
+The representation and annotations were produced from the full dataset. Agreement with these annotations is a technical diagnostic, not independent biological accuracy. These data do not establish performance on a new donor.
+
+Download the [original H5AD artifact](https://raw.githubusercontent.com/chanzuckerberg/cellxgene/main/example-dataset/pbmc3k.h5ad), then run from this article's directory:
+
+```bash
+python examples/analyze.py ARTICLE_NAME /path/to/pbmc3k.h5ad
+```
+
+Replace `ARTICLE_NAME` with this directory's full name. The complete [executed script](examples/analyze.py), [input URL and SHA-256](examples/input-source.json), [environment versions](examples/requirements.txt) and [results](examples/analysis-results.json) are included. The script refuses a different input hash. Computational perturbations are described separately from the measured expression data.

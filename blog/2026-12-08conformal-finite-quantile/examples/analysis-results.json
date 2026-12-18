@@ -1,0 +1,150 @@
+{
+  "repetitions_per_n": 4000,
+  "alpha": 0.1,
+  "scores": "Independent Uniform(0,1), deliberately known continuous score distribution",
+  "summary": [
+    {
+      "n": 4,
+      "method": "finite_sample",
+      "rank": 5,
+      "mean_conditional_coverage": 1.0,
+      "empirical_coverage": 1.0,
+      "q10": 1.0,
+      "q90": 1.0,
+      "infinite_fraction": 1.0,
+      "theoretical_mean": 1.0
+    },
+    {
+      "n": 4,
+      "method": "interpolated",
+      "rank": 5,
+      "mean_conditional_coverage": 0.7380071333876711,
+      "empirical_coverage": 0.74175,
+      "q10": 0.5117720475056091,
+      "q90": 0.9193229383507081,
+      "infinite_fraction": 0.0,
+      "theoretical_mean": 0.74
+    },
+    {
+      "n": 9,
+      "method": "finite_sample",
+      "rank": 9,
+      "mean_conditional_coverage": 0.8981259941925616,
+      "empirical_coverage": 0.8905,
+      "q10": 0.7766755569055712,
+      "q90": 0.9876826750010328,
+      "infinite_fraction": 0.0,
+      "theoretical_mean": 0.9
+    },
+    {
+      "n": 9,
+      "method": "interpolated",
+      "rank": 9,
+      "mean_conditional_coverage": 0.8158580635826536,
+      "empirical_coverage": 0.8155,
+      "q10": 0.6596319748569328,
+      "q90": 0.9427159942086909,
+      "infinite_fraction": 0.0,
+      "theoretical_mean": 0.82
+    },
+    {
+      "n": 19,
+      "method": "finite_sample",
+      "rank": 18,
+      "mean_conditional_coverage": 0.9005295944035121,
+      "empirical_coverage": 0.9035,
+      "q10": 0.8117689018315477,
+      "q90": 0.9723333305599414,
+      "infinite_fraction": 0.0,
+      "theoretical_mean": 0.9
+    },
+    {
+      "n": 19,
+      "method": "interpolated",
+      "rank": 18,
+      "mean_conditional_coverage": 0.8591834908317078,
+      "empirical_coverage": 0.86625,
+      "q10": 0.7577482883236509,
+      "q90": 0.9450725255291219,
+      "infinite_fraction": 0.0,
+      "theoretical_mean": 0.86
+    },
+    {
+      "n": 49,
+      "method": "finite_sample",
+      "rank": 45,
+      "mean_conditional_coverage": 0.8999231070594135,
+      "empirical_coverage": 0.89775,
+      "q10": 0.8419523261444569,
+      "q90": 0.9491897501766582,
+      "infinite_fraction": 0.0,
+      "theoretical_mean": 0.9
+    },
+    {
+      "n": 49,
+      "method": "interpolated",
+      "rank": 45,
+      "mean_conditional_coverage": 0.8838475970026334,
+      "empirical_coverage": 0.879,
+      "q10": 0.8234453997533014,
+      "q90": 0.9368186900398465,
+      "infinite_fraction": 0.0,
+      "theoretical_mean": 0.884
+    },
+    {
+      "n": 99,
+      "method": "finite_sample",
+      "rank": 90,
+      "mean_conditional_coverage": 0.8999563294884065,
+      "empirical_coverage": 0.89775,
+      "q10": 0.8599715801477769,
+      "q90": 0.9366863165617905,
+      "infinite_fraction": 0.0,
+      "theoretical_mean": 0.9
+    },
+    {
+      "n": 99,
+      "method": "interpolated",
+      "rank": 90,
+      "mean_conditional_coverage": 0.891976500661232,
+      "empirical_coverage": 0.89175,
+      "q10": 0.8509860320006812,
+      "q90": 0.9299629745890499,
+      "infinite_fraction": 0.0,
+      "theoretical_mean": 0.892
+    },
+    {
+      "n": 199,
+      "method": "finite_sample",
+      "rank": 180,
+      "mean_conditional_coverage": 0.8997238183835163,
+      "empirical_coverage": 0.90575,
+      "q10": 0.8723789128191884,
+      "q90": 0.9252591007697843,
+      "infinite_fraction": 0.0,
+      "theoretical_mean": 0.9
+    },
+    {
+      "n": 199,
+      "method": "interpolated",
+      "rank": 180,
+      "mean_conditional_coverage": 0.8956409153069509,
+      "empirical_coverage": 0.9015,
+      "q10": 0.8676148760698356,
+      "q90": 0.9215109806303574,
+      "infinite_fraction": 0.0,
+      "theoretical_mean": 0.8960000000000001
+    }
+  ],
+  "run_date": "2026-12-18",
+  "data_kind": "Monte Carlo score experiment; no biological model, residual dataset or interval-width benchmark",
+  "versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.14.1",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.8",
+    "torch": "2.2.2",
+    "biopython": "1.86"
+  }
+}

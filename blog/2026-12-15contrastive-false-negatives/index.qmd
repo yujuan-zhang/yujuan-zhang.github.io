@@ -1,0 +1,56 @@
+---
+title: "The Loss Fell. Which Cell Relationships Did It Preserve?"
+date: 2026-12-15
+categories: [bioinformatics, machine-learning, technical-notes]
+description: "Two actually trained PBMC projection objectives reveal a trade-off between cell-instance retrieval, annotation neighborhoods and representation rank."
+image: figures/contrastive-neighbors.png
+resources: [index-chinese.html, "figures/**", "examples/**"]
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+*Rewritten and analyses executed on December 18, 2026; original archive date retained.*
+
+
+Two noisy views of the same cell should be close. Should every other cell be pushed away? That depends on whether we want to identify individual cells, preserve broad states, or resolve variation inside those states.
+
+I compared two explicit objectives on a small fixed PBMC batch. One treats only the matched view as positive. The other uses existing annotations to define multiple positives. The second is a **supervised oracle diagnostic**, not an unsupervised solution to false negatives.
+
+## Keep the representation and the batch fixed
+
+I randomly select 128 cells from the [processed PBMC3k artifact](https://scanpy.scverse.org/en/stable/api/generated/scanpy.datasets.pbmc3k_processed.html), take the first thirty archived PCs and normalize each vector. Two Gaussian perturbations with standard deviation 0.08 provide computational views. They are not independently measured molecular profiles or validated sequencing augmentations.
+
+A bias-free linear projection maps thirty coordinates to twelve, followed by L2 normalization. Both versions start from identical weights and train for 250 Adam steps on the same two-view batch, temperature 0.2.
+
+The one-positive objective targets the paired view. The oracle averages log probabilities over all other views with the same archived annotation. Self-comparisons are excluded from both.
+
+![Cell similarities after training under the two objectives.](figures/contrastive-neighbors.png)
+
+*Actual learned cosine similarities for the same first-view cells, sorted by archived annotation. Diagonals are masked white. The color scale is shared. These are training-batch diagnostics, not held-out biological performance.*
+
+The oracle yields cleaner annotation blocks. That is expected because annotations are explicitly used in training. It is not independent evidence that the representation discovered those classes.
+
+## Inspect the negative gradient budget
+
+Before training, I measure how much negative softmax mass falls on cells with the same broad annotation. For the one-positive loss, a negative logit's derivative is its softmax probability divided by batch size. Thus the ratio of these masses also describes the allocation of negative logit-gradient magnitude.
+
+The mean same-annotation share is **53.03%**, with median **59.27%**. Calling all of those cells “false negatives” would already assume the desired biological equivalence. Two CD4 T cells can share an annotation yet differ in a state worth preserving.
+
+The [debiased-contrastive-learning paper](https://arxiv.org/abs/2007.00224) analyzes the contamination of sampled negatives by semantically similar observations. This experiment instead uses a labeled oracle to expose the objective's consequences; it does not implement that paper's correction.
+
+![Negative-mass allocation and what each trained objective retains.](figures/contrastive-audit.png)
+
+*Left: frozen-initialization diagnostics by annotation. Right: in-batch metrics after training; effective rank is divided by twelve to share an axis. Raw losses are not compared because the positive-target distributions differ.*
+
+With one positive, matched-view top-1 retrieval is **99.22%**, while same-annotation ten-neighbor fraction is **55.47%**. The oracle raises the latter to **96.17%** but lowers instance retrieval to **27.34%**. Effective rank drops from **11.86 to 4.40**.
+
+These are different notions of success. Compressing cells into annotation clusters may help a coarse task while removing useful within-state differences. Effective rank summarizes centered embedding variance; a lower value is not automatically failure when the objective intentionally groups states.
+
+## Do not let the evaluation answer its own question
+
+The annotations come from the same RNA dataset. We train and inspect the same 128 cells, so these numbers are demonstrations of learned geometry, not generalization estimates. The PCA was also precomputed on the full processed dataset.
+
+A real comparison needs held-out cells or donors, justified views and independent downstream evidence. If labels define positives, call the method supervised. If labels are unavailable, changing the sampler or using a debiasing method introduces assumptions that need evaluation, rather than magically revealing which cells are equivalent.
+
+Run `python examples/analyze.py /path/to/pbmc3k.h5ad` using the [source URL and hash](examples/input-source.json). The [executed script](examples/analyze.py), [batch IDs](examples/batch.csv), [negative-mass audit](examples/negative-mass.csv), [objective metrics](examples/objective-metrics.csv) and [results and versions](examples/analysis-results.json) are included. Lower contrastive loss should be connected to a declared biological objective, not treated as proof that every useful relationship survived.

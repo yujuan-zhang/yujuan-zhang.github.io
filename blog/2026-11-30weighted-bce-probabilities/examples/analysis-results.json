@@ -1,0 +1,61 @@
+{
+  "split": {
+    "train": 298,
+    "unused_calibration": 100,
+    "test": 171
+  },
+  "positive_weight": 5.0,
+  "metrics": [
+    {
+      "model": "Unweighted",
+      "nll": 0.0771067809465636,
+      "brier": 0.021542887184093022,
+      "auroc": 0.9973714953271028,
+      "accuracy_at_half": 0.9766081871345029,
+      "tp": 60,
+      "fp": 0,
+      "fn": 4,
+      "tn": 107
+    },
+    {
+      "model": "Positive weight 5",
+      "nll": 0.09968186521577142,
+      "brier": 0.030082348771664533,
+      "auroc": 0.9950350467289719,
+      "accuracy_at_half": 0.9649122807017544,
+      "tp": 63,
+      "fp": 5,
+      "fn": 1,
+      "tn": 102
+    },
+    {
+      "model": "Weight 5, inverse corrected",
+      "nll": 0.09929005259325624,
+      "brier": 0.032087976315289785,
+      "auroc": 0.9950350467289719,
+      "accuracy_at_half": 0.9590643274853801,
+      "tp": 57,
+      "fp": 0,
+      "fn": 7,
+      "tn": 107
+    }
+  ],
+  "penalty_control_C": 0.40161725067385445,
+  "penalty_control_corrected": {
+    "nll": 0.09633911093834722,
+    "brier": 0.029761137672772057,
+    "auroc": 0.9960572429906542,
+    "accuracy_at_half": 0.9532163742690059
+  },
+  "corrected_minus_unweighted_abs_mean": 0.023702177571586935,
+  "versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.14.1",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.8"
+  },
+  "python": "3.11.5",
+  "executed_date": "2026-12-17",
+  "input_sha256": "be9fd92b964bc22fef0ee4c8e1841f4ed6f771eab2ae356864d49b28d68e2f4b"
+}

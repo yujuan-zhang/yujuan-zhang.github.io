@@ -1,0 +1,141 @@
+{
+  "sampled_variants": 20000,
+  "train_variants": 16000,
+  "test_variants": 4000,
+  "epochs": 35,
+  "test_rmse_log1p": 0.09065210179904284,
+  "test_spearman": 0.3867243542048282,
+  "query": "MNCA",
+  "query_measured_fitness": 5.483682015,
+  "query_prediction_log1p": 1.6497732261885862,
+  "checks": [
+    {
+      "baseline": "zero encoding",
+      "steps": 16,
+      "output_difference": 1.7293102242709197,
+      "attribution_sum": 1.72995815764908,
+      "completeness_residual": 0.0006479333781601593
+    },
+    {
+      "baseline": "zero encoding",
+      "steps": 64,
+      "output_difference": 1.7293102242709197,
+      "attribution_sum": 1.7293506940343175,
+      "completeness_residual": 4.046976339777686e-05
+    },
+    {
+      "baseline": "zero encoding",
+      "steps": 256,
+      "output_difference": 1.7293102242709197,
+      "attribution_sum": 1.7293127535290853,
+      "completeness_residual": 2.529258165573367e-06
+    },
+    {
+      "baseline": "zero encoding",
+      "steps": 1024,
+      "output_difference": 1.7293102242709197,
+      "attribution_sum": 1.7293103823491562,
+      "completeness_residual": 1.5807823650071384e-07
+    },
+    {
+      "baseline": "wild type VDGV",
+      "steps": 16,
+      "output_difference": 1.025710981398697,
+      "attribution_sum": 1.0267171634006957,
+      "completeness_residual": 0.0010061820019986456
+    },
+    {
+      "baseline": "wild type VDGV",
+      "steps": 64,
+      "output_difference": 1.025710981398697,
+      "attribution_sum": 1.0257737171181112,
+      "completeness_residual": 6.27357194140643e-05
+    },
+    {
+      "baseline": "wild type VDGV",
+      "steps": 256,
+      "output_difference": 1.025710981398697,
+      "attribution_sum": 1.0257149017964735,
+      "completeness_residual": 3.920397776413509e-06
+    },
+    {
+      "baseline": "wild type VDGV",
+      "steps": 1024,
+      "output_difference": 1.025710981398697,
+      "attribution_sum": 1.0257112264212749,
+      "completeness_residual": 2.4502257778280523e-07
+    },
+    {
+      "baseline": "sequence AAAA",
+      "steps": 16,
+      "output_difference": 0.7568166595480437,
+      "attribution_sum": 0.7571916475764763,
+      "completeness_residual": 0.00037498802843261014
+    },
+    {
+      "baseline": "sequence AAAA",
+      "steps": 64,
+      "output_difference": 0.7568166595480437,
+      "attribution_sum": 0.7568400716122341,
+      "completeness_residual": 2.341206419043118e-05
+    },
+    {
+      "baseline": "sequence AAAA",
+      "steps": 256,
+      "output_difference": 0.7568166595480437,
+      "attribution_sum": 0.7568181227058188,
+      "completeness_residual": 1.4631577751611502e-06
+    },
+    {
+      "baseline": "sequence AAAA",
+      "steps": 1024,
+      "output_difference": 0.7568166595480437,
+      "attribution_sum": 0.7568167509950284,
+      "completeness_residual": 9.144698476237778e-08
+    }
+  ],
+  "reversions": [
+    {
+      "position": 39,
+      "query_aa": "M",
+      "replacement_aa": "V",
+      "prediction_difference": 0.05291309675725708
+    },
+    {
+      "position": 40,
+      "query_aa": "N",
+      "replacement_aa": "D",
+      "prediction_difference": 0.10215673725592422
+    },
+    {
+      "position": 41,
+      "query_aa": "C",
+      "replacement_aa": "G",
+      "prediction_difference": 0.8503469106817063
+    },
+    {
+      "position": 54,
+      "query_aa": "A",
+      "replacement_aa": "V",
+      "prediction_difference": 1.2807264173824322
+    }
+  ],
+  "training_mse_final": 0.005665305361394113,
+  "run_date": "2026-12-18",
+  "data_kind": "Measured GB1 table; actual fitted small MLP; explanations of model outputs, not causal protein effects",
+  "versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.14.1",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.8",
+    "torch": "2.2.2",
+    "biopython": "1.86"
+  },
+  "inputs": [
+    {
+      "file": "gb1.csv",
+      "sha256": "5bf1bfe87334086f3097c41ef7e4fd2d1c6cc35d284ff6884b62c583f6906479"
+    }
+  ]
+}

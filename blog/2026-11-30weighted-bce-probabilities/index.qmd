@@ -1,0 +1,87 @@
+---
+title: "Class Weighting, Probability Correction and the Errors That Remain"
+date: 2026-11-30
+categories: [bioinformatics, machine-learning]
+description: "Real fitted probabilities, coefficients and confusion counts show why weighting is not just an intercept shift."
+image: figures/weighting-audit.png
+resources:
+  - index-chinese.html
+  - figures/**
+  - examples/**
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+*Rewritten and analyses executed on December 17, 2026. The date above retains the original daily slot. This version replaces the arithmetic-only note.*
+
+A class-weighted model recovered more malignant cases. Then I algebraically “corrected” its probabilities and lost some of that sensitivity. Was the formula wrong? No. I had asked a population formula to undo a finite, penalized model fit.
+
+This article compares the actual fitted outputs, coefficients and errors. The distinction matters whenever class weighting is used in rare-cell, variant or assay prediction.
+
+## A fixed experiment before the formula
+
+I use the [public WDBC cell-nucleus feature data](https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic): 569 observations and 30 features, with malignant encoded as positive. The same fixed 298/100/171 train/calibration/test row assignments as the companion temperature article are saved in [the input](examples/input-wdbc.csv). The 100 calibration rows are **unused here**. This is morphometry, not an RNA-seq dataset or a rare-disease screening population.
+
+A StandardScaler is fitted on the 298 training rows only. Two logistic regressions use C=1 and at most 2,000 iterations. One is unweighted; the other assigns positive cases weight five. Five is a declared comparison setting, not an estimated optimal clinical cost.
+
+```python
+scaler = StandardScaler().fit(X[tr])
+a, b = scaler.transform(X[tr]), scaler.transform(X[te])
+weighted = LogisticRegression(C=1, max_iter=2000,
+    class_weight={0: 1, 1: 5}).fit(a, y[tr])
+q = weighted.predict_proba(b)[:, 1]
+corrected = q / (5 - 4*q)
+```
+
+## What the inverse actually promises
+
+If the true conditional positive probability at a feature vector is η, the ideal positive-weighted BCE risk is −wη log(q) − (1−η)log(1−q). Its population optimum is q = wη/(1−η+wη), so the inverse is η = q/[w−(w−1)q]. Under that idealization, q≥0.5 corresponds to η≥1/(w+1).
+
+Here w multiplies only positive-label contributions. It is not a common multiplier on both terms; PyTorch calls the former [pos_weight](https://docs.pytorch.org/docs/2.15/generated/torch.nn.BCEWithLogitsLoss.html). scikit-learn’s binary class weights implement the corresponding per-observation likelihood weighting. Their reduction and regularization conventions still matter.
+
+The derivation assumes that the fitted output reaches that pointwise population optimum. A 30-feature linear logit, finite observations, collinear features and L2 regularization do not guarantee it.
+
+![Paired probabilities, reliability and threshold curves](figures/weighting-audit.png)
+
+*Figure 1. Actual fixed-test predictions. A: paired weighted and unweighted outputs, with malignant/benign observations in pink/teal. B: reliability with fixed bins and Wilson intervals; counts are in [the bin table](examples/reliability-bins.csv). C: sensitivity (solid) and specificity (dashed) as the threshold varies. These curves describe the same 171 held-out rows; they do not choose a deployment threshold.*
+
+## The confusion counts explain more than accuracy alone
+
+| Output, at threshold 0.5 | True positives | False negatives | False positives | True negatives | Test NLL |
+|---|---:|---:|---:|---:|---:|
+| Unweighted | 60 | 4 | 0 | 107 | 0.0771 |
+| Positive weight 5 | 63 | 1 | 5 | 102 | 0.0997 |
+| Weighted, inverse corrected | 57 | 7 | 0 | 107 | 0.0993 |
+
+Weighting moves this fitted model toward sensitivity: three additional malignant cases are found, alongside five additional false positives. Accuracy drops from 97.66% to 96.49%, but that alone cannot decide whether the tradeoff is useful.
+
+The inverse removes those false positives at 0.5, but it also loses six of the weighted model’s true positives. The corrected output has the **same AUROC as the weighted output**, because the inverse is monotone for positive w. It does not have the unweighted model’s AUROC: the separately trained models rank some rows differently.
+
+Corrected Brier score is 0.03209, compared with 0.02154 for the unweighted fit. In this experiment, algebraic inversion did not produce calibrated probabilities or recover the unweighted predictions. We can see the mismatch rather than explaining it away.
+
+## An intercept shift is not the only thing that changed
+
+![Coefficient changes and a regularization-scale control](figures/weighting-coefficients.png)
+
+*Figure 2. Left: fitted coefficients in the same training-standardized feature space; annotations identify the five largest coefficient changes. Right: corrected outputs versus unweighted outputs. The orange control adjusts C by the inverse mean training weight to account for the overall weight scale. It remains a weighted fit, not a reference probability estimator.*
+
+If weighting only added log(w) to the intercept, an inverse correction would simply undo that shift. The coefficient plot shows that the slopes also changed. It is useful diagnostic evidence, not a claim that a coefficient is a causal biological effect.
+
+There is a second implementation detail: multiplying observation weights changes the relative scale of the summed likelihood and the penalty. I therefore also fit a control with C divided by the mean training weight. That controls one scale effect, but it cannot remove the changed relative emphasis of positive and negative rows, nor make the linear model well specified. The [results JSON](examples/analysis-results.json) retains that control’s scores.
+
+## Weight, threshold and calibration answer different questions
+
+A threshold changes decisions for an already fitted score. Class weighting changes the training objective and can change coefficients and rankings. Calibration tries to attach an interpretable event frequency to scores. They are connected operations, but none is a substitute for all the others.
+
+For an assay project, first specify what a positive means, how cases were sampled and what experimental workload or costs the decision should reflect. If the training dataset is case-control enriched, prior shift is an additional problem; undoing a training weight is not the same as correcting a deployment prevalence.
+
+Keep probability estimation and decision evaluation separate. Compare sensible unweighted and weighted baselines on development data, choose a policy without reading the final test labels, and evaluate both confusion counts and probabilistic scores. A good test result on these 171 historical observations would still not establish performance in a new laboratory or population.
+
+The inverse formula remains useful. Its role is to explain the target of an idealized objective, not to guarantee that a fitted model has become calibrated after one line of arithmetic.
+
+## Reproduce this analysis
+
+Run `python examples/analyze.py` from this article directory. The [analysis](examples/analyze.py), [local helpers](examples/common.py), [input with fixed split IDs](examples/input-wdbc.csv), and [machine-readable results](examples/analysis-results.json) are included. The script reloads scikit-learn’s bundled WDBC data and writes the split table; compare its SHA-256 with the JSON record. Use Python 3.11 with NumPy 2.2.6, pandas 2.3.3, SciPy 1.14.1, scikit-learn 1.8.0 and Matplotlib 3.10.8.
+
+Both PNG and editable SVG figures were generated from the saved predictions. These are actual computations on public observations, not a simulated cohort, a neural-network benchmark or a reproduction of the cited paper. This single historic dataset and one fixed split cannot establish clinical performance.

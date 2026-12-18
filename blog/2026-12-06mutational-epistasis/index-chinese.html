@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="dcterms.date" content="2026-12-06" />
+  <meta name="description" content="Measured GB1 single and double mutants reveal background-dependent effects, impossible additive predictions and the limits of interpreting interaction scores." />
+  <title>两个单突变都变差，为什么双突变反而更好？</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>body{font-family:system-ui,-apple-system,sans-serif;color:#243447;line-height:1.8;max-width:930px;margin:52px auto;padding:0 26px}h1{font-size:2.5rem;line-height:1.2;max-width:800px}h2{margin-top:2.5rem;color:#15354d}a{color:#087f83}img{width:100%;height:auto}pre{overflow:auto;padding:20px;background:#f1f5f9;border-radius:10px;font-size:14px;line-height:1.55}table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{padding:10px 14px;border-bottom:1px solid #d9e2eb;text-align:left}th{background:#eaf2f5}p:has(em){color:#61758a;font-size:.9rem}nav#TOC{background:#f5f8fc;border-radius:12px;padding:16px 25px;margin:25px 0}nav#TOC ul{list-style:none;padding-left:0}nav#TOC li{margin:2px 0}nav#TOC a{text-decoration:none;font-size:.9rem}.date{color:#61758a}@media(max-width:650px){body{margin-top:85px}h1{font-size:2rem}table{font-size:.8rem}td,th{padding:7px}}</style><style>.blog-language{position:fixed;right:24px;top:20px;z-index:1000;border:1px solid #087f8c;border-radius:7px;background:white;padding:7px 16px;text-decoration:none;color:#087f8c;box-shadow:0 2px 8px #0001}</style><script>document.addEventListener('DOMContentLoaded',function(){var zh=location.pathname.endsWith('index-chinese.html');var a=document.createElement('a');a.className='blog-language';a.href=zh?'index.html':'index-chinese.html';a.textContent=zh?'English':'Chinese';a.setAttribute('aria-label',zh?'Read in English':'阅读中文版');document.body.appendChild(a);});</script>
+  <script
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js"
+  type="text/javascript"></script>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">两个单突变都变差，为什么双突变反而更好？</h1>
+<p class="date">2026-12-06</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#先找齐四种状态"
+id="toc-先找齐四种状态">先找齐四种状态</a></li>
+<li><a href="#看背景改变比只看-epsilon-更清楚"
+id="toc-看背景改变比只看-epsilon-更清楚">看背景改变，比只看 epsilon
+更清楚</a></li>
+<li><a href="#选择哪个尺度也是在选择零假设"
+id="toc-选择哪个尺度也是在选择零假设">选择哪个尺度，也是在选择零假设</a></li>
+</ul>
+</nav>
+<p><em>2026 年 12 月 18
+日重写并实际运行下文分析；归档日期保留不变。</em></p>
+<p>第一个突变让结合表现变差，第二个突变也变差。是不是可以不测它们的组合了？</p>
+<p>在一个实测 GB1 例子里，这会漏掉相对 fitness 为
+<strong>3.1453</strong> 的双突变。野生型为 1，而两个单突变只有
+<strong>0.00977 和 0.26582</strong>。</p>
+<p>这次用公开实验数据直接重算，不再用一个人为乘法函数说明相互作用，也不把神经网络预测当成实测。</p>
+<h2 id="先找齐四种状态">先找齐四种状态</h2>
+<p><a href="https://pubmed.ncbi.nlm.nih.gov/27391790/">Wu 等人</a>研究了
+GB1 的 39、40、41、54 四个位点。这里使用 <a
+href="https://github.com/COLA-Laboratory/GraphFLA/blob/main/data/BioSequence/Wu2016_GB1.csv">GraphFLA
+保存的表格</a>，含 149,361 条实测变体，不包含另行插补的部分。</p>
+<p>对每条相对野生型 <code>VDGV</code>
+恰好改变两个位置的序列，再寻找两个对应单突变。只有野生型、两个单突变和双突变都存在测量值，才纳入比较，共
+<strong>2,091 个双突变</strong>。没有测到的状态不补零。</p>
+<p>在原始相对 fitness 尺度上，加性预测和交互项为：</p>
+<p><span class="math display">\[\hat f_{AB}=f_A+f_B-f_{WT},\qquad
+\epsilon=f_{AB}-f_A-f_B+f_{WT}.\]</span></p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>predicted_double <span class="op">=</span> single_a <span class="op">+</span> single_b <span class="op">-</span> wild_type</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>interaction <span class="op">=</span> measured_double <span class="op">-</span> predicted_double</span></code></pre></div>
+<p>这只是指定响应尺度上的差值，不是结合能，不是显著性检验，也不能直接证明两个残基存在物理接触。</p>
+<figure>
+<img src="figures/epistasis-audit.png"
+alt="单突变加性预测与双突变实测值，以及不同位点对的交互分布。" />
+<figcaption
+aria-hidden="true">单突变加性预测与双突变实测值，以及不同位点对的交互分布。</figcaption>
+</figure>
+<p><em>真实 GB1
+测量。左图包含全部满足条件的双突变，六边形颜色表示记录数；右图按六个位点对分组。共享单突变参考的记录，不是彼此独立的实验重复。</em></p>
+<p>2,091 个双突变中，有 <strong>996
+个</strong>加性预测为负，但记录中的相对 fitness
+都非负。把负预测统一截成零，并没有解释问题，只是藏起了所选加性基线的失败。加性预测与测量值的秩相关约为
+<strong>0.6577</strong>。</p>
+<h2 id="看背景改变比只看-epsilon-更清楚">看背景改变，比只看 epsilon
+更清楚</h2>
+<figure>
+<img src="figures/epistasis-background.png"
+alt="固定位置对的交互图，以及一个实测效应反转案例。" />
+<figcaption
+aria-hidden="true">固定位置对的交互图，以及一个实测效应反转案例。</figcaption>
+</figure>
+<p><em>左图预先固定展示 39 ×
+54，缺测或不属于双突变的格子留白，不填零；正负色阶在绝对值第 98
+百分位饱和。右图是事后挑选的强恢复案例，不代表典型结果，也不是统计筛选出的新发现。</em></p>
+<p>选出的案例是 G41L 与 V54G：</p>
+<table>
+<thead>
+<tr>
+<th>四位点状态</th>
+<th style="text-align: right;">实测相对 fitness</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VDGV，野生型</td>
+<td style="text-align: right;">1.00000</td>
+</tr>
+<tr>
+<td>VDLV，仅 G41L</td>
+<td style="text-align: right;">0.00977</td>
+</tr>
+<tr>
+<td>VDGG，仅 V54G</td>
+<td style="text-align: right;">0.26582</td>
+</tr>
+<tr>
+<td>VDLG，两个突变</td>
+<td style="text-align: right;">3.14527</td>
+</tr>
+</tbody>
+</table>
+<p>G41L 在野生型背景中使 fitness 降低，在 V54G
+背景中却使它提高。另一个突变也会随背景改变效应方向。这比一句“交互分数很高”更具体。</p>
+<p>表中有四十个完整双突变符合脚本定义的双向恢复规则；这是描述性计数，不能说成四十种独立验证的机制。</p>
+<h2
+id="选择哪个尺度也是在选择零假设">选择哪个尺度，也是在选择零假设</h2>
+<p>原始尺度的加性，只是一种参考。相对 fitness
+的乘法关系，取对数后可以变成加法；但整张表有 <strong>29,477
+条零值记录</strong>，不能直接取对数。随手加一个伪计数，可能明显改变低
+fitness 区域的交互结果。</p>
+<p>为了方便核对，保存的表还包含 <code>log1p</code> 混合差。VDLG 的原始
+epsilon 约为 <strong>3.8697</strong>，log1p 混合差约为
+<strong>1.8697</strong>。两者不是对同一个物理常数的不同估计，而是相对于不同尺度的加性偏离。<code>log1p</code>
+方便使用，但没有因此成为正确的生物学能量尺度。</p>
+<p>这个测量分数还可能混合折叠、结合和实验选择过程的影响。只有这四个点估计，并不能得到
+epsilon 的不确定性；没有重复或计数层面的模型，就不应该附会一个 P
+值或具体生化机制。</p>
+<p>对机器学习也有直接启发：主要在单突变上训练的序列模型，应该先在组合变体上检查，再拿来设计组合。总体排序有用，也不代表能识别某个重要的恢复案例。</p>
+<p>运行 <code>python examples/analyze.py</code> 可复算。<a
+href="examples/analyze.py">完整脚本</a>、<a
+href="examples/gb1.csv">实测数据快照</a>、<a
+href="examples/double-mutants.csv">全部完整四状态记录</a>及<a
+href="examples/analysis-results.json">结果、版本和输入哈希</a>均已保存。同一数据上的<a
+href="../2026-12-05integrated-gradients-baseline/index-chinese.html">积分梯度文章</a>解释的是拟合模型；本篇直接分析实验测量，两者的问题不同。</p>
+</body>
+</html>

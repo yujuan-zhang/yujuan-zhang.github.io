@@ -1,0 +1,6 @@
+{
+  "url": "https://raw.githubusercontent.com/chanzuckerberg/cellxgene/main/example-dataset/pbmc3k.h5ad",
+  "sha256": "0db367b991dd95809732b218539ede489bea99113807f62ebd7ccc970025fe38",
+  "description": "Scanpy PBMC3k processed artifact; archived PCs and Louvain annotations, not raw UMI counts",
+  "download_date": "2026-12-18"
+}

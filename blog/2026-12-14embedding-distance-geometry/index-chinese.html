@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="dcterms.date" content="2026-12-14" />
+  <title>只换了距离，单细胞的邻居为什么就变了？</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>body{font-family:system-ui,-apple-system,sans-serif;color:#243447;line-height:1.8;max-width:930px;margin:52px auto;padding:0 26px}h1{font-size:2.5rem;line-height:1.2;max-width:800px}h2{margin-top:2.5rem;color:#15354d}a{color:#087f83}img{width:100%;height:auto}pre{overflow:auto;padding:20px;background:#f1f5f9;border-radius:10px;font-size:14px;line-height:1.55}table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{padding:10px 14px;border-bottom:1px solid #d9e2eb;text-align:left}th{background:#eaf2f5}p:has(em){color:#61758a;font-size:.9rem}nav#TOC{background:#f5f8fc;border-radius:12px;padding:16px 25px;margin:25px 0}nav#TOC ul{list-style:none;padding-left:0}nav#TOC li{margin:2px 0}nav#TOC a{text-decoration:none;font-size:.9rem}.date{color:#61758a}@media(max-width:650px){body{margin-top:85px}h1{font-size:2rem}table{font-size:.8rem}td,th{padding:7px}}</style><style>.blog-language{position:fixed;right:24px;top:20px;z-index:1000;border:1px solid #087f8c;border-radius:7px;background:white;padding:7px 16px;text-decoration:none;color:#087f8c;box-shadow:0 2px 8px #0001}</style><script>document.addEventListener('DOMContentLoaded',function(){var zh=location.pathname.endsWith('index-chinese.html');var a=document.createElement('a');a.className='blog-language';a.href=zh?'index.html':'index-chinese.html';a.textContent=zh?'English':'Chinese';a.setAttribute('aria-label',zh?'Read in English':'阅读中文版');document.body.appendChild(a);});</script>
+  <script
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js"
+  type="text/javascript"></script>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">只换了距离，单细胞的邻居为什么就变了？</h1>
+<p class="date">2026-12-14</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#两种距离问的不是同一个问题"
+id="toc-两种距离问的不是同一个问题">两种距离，问的不是同一个问题</a></li>
+<li><a href="#跟着一个细胞看"
+id="toc-跟着一个细胞看">跟着一个细胞看</a></li>
+<li><a href="#要不要去掉长度是一个分析决定"
+id="toc-要不要去掉长度是一个分析决定">要不要去掉长度，是一个分析决定</a></li>
+<li><a href="#数据与复现" id="toc-数据与复现">数据与复现</a></li>
+</ul>
+</nav>
+<p><em>本文于 2026 年 12 月 18
+日重写并实际运行分析；页面日期保留原文章归档日期。</em></p>
+<p>“欧氏距离还是余弦距离？”看起来像一个很小的参数选择。但在邻居图里，它决定了哪些细胞有机会互相影响。</p>
+<p>这次固定 PBMC3k 的前 30 个
+PC，分别找两种距离下的邻居。没有重新训练模型，没有换批次整合方法，UMAP
+坐标也不动。只改一件事：怎么算“近”。</p>
+<h2 id="两种距离问的不是同一个问题">两种距离，问的不是同一个问题</h2>
+<p>欧氏距离同时受向量方向和长度影响；余弦相似度通过归一化点积比较方向，定义见
+<a
+href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.pairwise.cosine_similarity.html">scikit-learn
+文档</a>。</p>
+<p>非零向量归一化到单位长度后，有：</p>
+<p><span class="math display">\[\|\hat x-\hat
+y\|^2=2(1-\cos(x,y)).\]</span></p>
+<p>因此，先逐行归一化，再用欧氏距离，邻居排序应与余弦距离一致，数值并列情况除外。但在归一化之前，两者保留的信息不同。这个公式本身不告诉我们哪种更符合生物学。</p>
+<p>每个细胞找 20 个邻居，排除自己。用 Jaccard 比较两个邻居集合 <span
+class="math inline">\(E\)</span> 和 <span
+class="math inline">\(C\)</span>：</p>
+<p><span class="math display">\[J=\frac{|E\cap C|}{|E\cup
+C|}.\]</span></p>
+<figure>
+<img src="figures/distance-audit.png"
+alt="同一份 PBMC 表示中，邻居集合改变的程度。" />
+<figcaption aria-hidden="true">同一份 PBMC
+表示中，邻居集合改变的程度。</figcaption>
+</figure>
+<p><em>实际 PC 空间计算结果，投影到同一套已有 UMAP。左图为逐细胞
+Jaccard；中图比较 PC 向量长度与
+Jaccard；右图比较两种距离下同注释邻居的比例，重叠点可对应多个细胞。</em></p>
+<p>Jaccard 中位数为 <strong>0.4815</strong>。两边各 20
+个邻居时，这相当于共有 13 个邻居、并集有 27
+个；不能理解为“每份邻居列表只共享 48%”。约 <strong>59.0%
+的细胞</strong>，Jaccard 小于 0.5。</p>
+<p>可是，邻居与查询细胞具有相同已有注释的平均比例，几乎没有变化：欧氏距离为
+<strong>0.9143</strong>，余弦距离为
+<strong>0.9138</strong>。粗粒度的细胞类型指标很稳定，具体邻居却换掉了不少。只看一个
+purity 均值，很容易漏掉这种变化。</p>
+<h2 id="跟着一个细胞看">跟着一个细胞看</h2>
+<figure>
+<img src="figures/neighbors-case-study.png"
+alt="一个变化最大的查询细胞，以及向量缩放的对照实验。" />
+<figcaption
+aria-hidden="true">一个变化最大的查询细胞，以及向量缩放的对照实验。</figcaption>
+</figure>
+<p><em>前两图选择全体细胞中 Jaccard
+最小的一个，属于检查后挑出的极端例子，不能代表所有细胞。青色星号为查询细胞，粉色点为邻居。右图是人工缩放
+PC 向量后的邻居稳定性。</em></p>
+<p><code>AATCAAACTATCGG-1</code> 的两组 20 近邻，没有一个重合。<a
+href="examples/query-neighbors.csv">按排名列出的邻居
+ID</a>已经保存，可以逐个核对。这里不能按 UMAP
+上看起来离得远近来判断对错：邻居始终是在原 PC 空间计算的。</p>
+<p>再做一个对照：随机抽取 20% 的 PC 向量，乘以
+3，方向不变。这是计算扰动，不是新的生物学状态，更不是重新测了一次序。余弦邻居全部保持不变；欧氏邻居在缩放前后的
+Jaccard 中位数为 <strong>0.6667</strong>。</p>
+<p>把原 PC
+向量逐行归一化后，两种距离在本次计算中给出完全一致的排序，也核对了前面的公式。计算使用
+float64，减少邻居边界处的舍入差异。</p>
+<h2
+id="要不要去掉长度是一个分析决定">要不要去掉长度，是一个分析决定</h2>
+<p>向量长度可能包含技术因素，也可能包含生物学信号，还可能两者都有。对于中心化后的
+PC，余弦比较的是相对于这个表示原点的方向；不能自动理解成“已经去除了测序深度的表达相似性”。PC
+向量长，也不等于这个细胞的文库大。</p>
+<p>只因为图更稳定就归一化，可能丢掉有用信号；保留所有长度差异，也可能把不希望保留的变化带进邻居图。需要先说明这个表示里哪些变化值得保留，再检查下游结论是否受影响。</p>
+<p>把邻居数改成 10、20、40，Jaccard 中位数分别约为
+<strong>0.4286、0.4815、0.4815</strong>。邻居身份变化并不只发生在某一个
+k，但变化程度与 k 有关。</p>
+<p>实际比较时，我会固定细胞和表示，先看重合程度，再追踪不稳定细胞，最后检查真正关心的下游结果。已有注释也来自同一份表达数据，不能仅凭注释一致率，就判定哪个距离更符合生物学。<a
+href="examples/neighborhood-audit.csv">逐细胞检查表</a>保留两种结果，让选择有依据，而不急着宣布一个赢家。</p>
+<h2 id="数据与复现">数据与复现</h2>
+<p>这里重新分析的是 <a
+href="https://scanpy.scverse.org/en/stable/api/generated/scanpy.datasets.pbmc3k_processed.html">Scanpy
+的 PBMC3k 处理后示例</a>：2,638 个细胞、1,838
+个筛选特征，以及文件内已有的 PC、UMAP 和 Louvain 注释。所用
+<code>.raw</code> 是保存下来的对数表达矩阵，<strong>不是原始 UMI
+计数</strong>。所有面板共用同一套 UMAP 坐标；邻居在 PC
+空间计算，不在二维图上计算。</p>
+<p>这些表示和注释都来自整份数据。与已有注释一致，只能作为技术检查，不能当作独立的生物学准确率；也不能由此推断新供者上的表现。</p>
+<p>下载<a
+href="https://raw.githubusercontent.com/chanzuckerberg/cellxgene/main/example-dataset/pbmc3k.h5ad">原始
+H5AD 文件</a>，在文章目录执行：</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> examples/analyze.py ARTICLE_NAME /path/to/pbmc3k.h5ad</span></code></pre></div>
+<p>把 <code>ARTICLE_NAME</code> 换成本篇完整目录名。<a
+href="examples/analyze.py">已运行脚本</a>、<a
+href="examples/input-source.json">数据来源与 SHA-256</a>、<a
+href="examples/requirements.txt">环境版本</a>和<a
+href="examples/analysis-results.json">结果文件</a>随文保存。脚本会核对输入文件的哈希值。文中的打乱、扩散和缩放属于计算实验，不能当成新测序数据。</p>
+</body>
+</html>

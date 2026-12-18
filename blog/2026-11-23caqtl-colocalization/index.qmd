@@ -21,7 +21,7 @@ A large study published in October 2026 makes this distinction especially practi
 
 ## 1. A new atlas gives us candidate links, not permission to skip inference
 
-[“Genetic variants shape single-cell chromatin accessibility and disease risk”](https://www.nature.com/articles/s41586-026-11173-4), published October 28, 2026 in Nature, studies chromatin accessibility across 1,042 donors. It integrates caQTL and eQTL evidence and reports colocalization-supported candidate regulatory elements.
+[“Genetic variants shape single-cell chromatin accessibility and disease risk”](https://www.nature.com/articles/s41586-026-11173-4), published October 28, 2026 in Nature, profiled 1,042 individuals; the main post-QC analysis included about 3.5 million high-quality nuclei from 922 donors. It integrates caQTL and eQTL evidence and reports colocalization-supported candidate regulatory elements.
 
 The [authors' analysis repository](https://github.com/powellgenomicslab/tenk10k_phase1_multiome) is a starting point for reading the workflow. The paper separates controlled-access individual-level data from public summary resources. This post does not download those data or reproduce its links.
 

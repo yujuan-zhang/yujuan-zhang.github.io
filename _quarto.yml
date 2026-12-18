@@ -1,6 +1,7 @@
 project:
   type: website
   output-dir: _site
+  pre-render: python3 blog/_catalog/build_catalog.py
   # course/ and file/ are pre-existing, self-contained course sites/materials
   # (not part of this migration) -- restrict rendering to just this site's
   # own pages so Quarto doesn't try to interpret their own (non-Quarto)
@@ -33,9 +34,22 @@ website:
         text: Projects
       - href: talks_pubs.qmd
         text: Publications
-      - href: blog.qmd
-        text: Blog
-        icon: lightning-charge-fill
+      - text: Blog
+        icon: bookmark-fill
+        menu:
+          - text: All Blog Posts
+            href: blog.qmd
+          - text: "---"
+          - text: Sequencing & Multiomics
+            href: blog.qmd#topic=sequencing
+          - text: Machine Learning & DL
+            href: blog.qmd#topic=machine-learning
+          - text: Statistics & Study Design
+            href: blog.qmd#topic=statistics
+          - text: Workflows & Reproducibility
+            href: blog.qmd#topic=workflows
+          - text: Research Notes
+            href: blog.qmd#topic=notes
     right:
       - icon: github
         href: https://github.com/yujuan-zhang

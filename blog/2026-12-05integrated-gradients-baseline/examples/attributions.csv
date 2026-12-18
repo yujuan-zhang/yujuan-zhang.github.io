@@ -1,0 +1,241 @@
+baseline,position,aa,attribution
+zero encoding,39,A,-0.0
+zero encoding,39,C,-0.0
+zero encoding,39,D,-0.0
+zero encoding,39,E,-0.0
+zero encoding,39,F,0.0
+zero encoding,39,G,-0.0
+zero encoding,39,H,-0.0
+zero encoding,39,I,0.0
+zero encoding,39,K,-0.0
+zero encoding,39,L,0.0
+zero encoding,39,M,0.1667382472437021
+zero encoding,39,N,-0.0
+zero encoding,39,P,-0.0
+zero encoding,39,Q,-0.0
+zero encoding,39,R,-0.0
+zero encoding,39,S,-0.0
+zero encoding,39,T,-0.0
+zero encoding,39,V,0.0
+zero encoding,39,W,0.0
+zero encoding,39,Y,0.0
+zero encoding,40,A,-0.0
+zero encoding,40,C,-0.0
+zero encoding,40,D,-0.0
+zero encoding,40,E,-0.0
+zero encoding,40,F,-0.0
+zero encoding,40,G,-0.0
+zero encoding,40,H,0.0
+zero encoding,40,I,-0.0
+zero encoding,40,K,-0.0
+zero encoding,40,L,-0.0
+zero encoding,40,M,-0.0
+zero encoding,40,N,-0.10447314186224241
+zero encoding,40,P,-0.0
+zero encoding,40,Q,-0.0
+zero encoding,40,R,-0.0
+zero encoding,40,S,-0.0
+zero encoding,40,T,-0.0
+zero encoding,40,V,0.0
+zero encoding,40,W,0.0
+zero encoding,40,Y,-0.0
+zero encoding,41,A,0.0
+zero encoding,41,C,0.767024005366153
+zero encoding,41,D,-0.0
+zero encoding,41,E,-0.0
+zero encoding,41,F,0.0
+zero encoding,41,G,0.0
+zero encoding,41,H,-0.0
+zero encoding,41,I,-0.0
+zero encoding,41,K,-0.0
+zero encoding,41,L,0.0
+zero encoding,41,M,0.0
+zero encoding,41,N,-0.0
+zero encoding,41,P,-0.0
+zero encoding,41,Q,-0.0
+zero encoding,41,R,-0.0
+zero encoding,41,S,-0.0
+zero encoding,41,T,-0.0
+zero encoding,41,V,-0.0
+zero encoding,41,W,-0.0
+zero encoding,41,Y,-0.0
+zero encoding,54,A,0.9000212716015435
+zero encoding,54,C,0.0
+zero encoding,54,D,-0.0
+zero encoding,54,E,-0.0
+zero encoding,54,F,-0.0
+zero encoding,54,G,0.0
+zero encoding,54,H,-0.0
+zero encoding,54,I,-0.0
+zero encoding,54,K,-0.0
+zero encoding,54,L,-0.0
+zero encoding,54,M,-0.0
+zero encoding,54,N,-0.0
+zero encoding,54,P,-0.0
+zero encoding,54,Q,-0.0
+zero encoding,54,R,-0.0
+zero encoding,54,S,0.0
+zero encoding,54,T,0.0
+zero encoding,54,V,-0.0
+zero encoding,54,W,-0.0
+zero encoding,54,Y,-0.0
+wild type VDGV,39,A,-0.0
+wild type VDGV,39,C,-0.0
+wild type VDGV,39,D,-0.0
+wild type VDGV,39,E,-0.0
+wild type VDGV,39,F,0.0
+wild type VDGV,39,G,-0.0
+wild type VDGV,39,H,-0.0
+wild type VDGV,39,I,0.0
+wild type VDGV,39,K,-0.0
+wild type VDGV,39,L,0.0
+wild type VDGV,39,M,0.12658175592830367
+wild type VDGV,39,N,-0.0
+wild type VDGV,39,P,-0.0
+wild type VDGV,39,Q,-0.0
+wild type VDGV,39,R,-0.0
+wild type VDGV,39,S,-0.0
+wild type VDGV,39,T,-0.0
+wild type VDGV,39,V,-0.23061585115850133
+wild type VDGV,39,W,0.0
+wild type VDGV,39,Y,0.0
+wild type VDGV,40,A,-0.0
+wild type VDGV,40,C,-0.0
+wild type VDGV,40,D,0.33812039250335524
+wild type VDGV,40,E,-0.0
+wild type VDGV,40,F,-0.0
+wild type VDGV,40,G,-0.0
+wild type VDGV,40,H,0.0
+wild type VDGV,40,I,-0.0
+wild type VDGV,40,K,-0.0
+wild type VDGV,40,L,-0.0
+wild type VDGV,40,M,-0.0
+wild type VDGV,40,N,-0.159561751329623
+wild type VDGV,40,P,-0.0
+wild type VDGV,40,Q,-0.0
+wild type VDGV,40,R,-0.0
+wild type VDGV,40,S,-0.0
+wild type VDGV,40,T,-0.0
+wild type VDGV,40,V,0.0
+wild type VDGV,40,W,0.0
+wild type VDGV,40,Y,0.0
+wild type VDGV,41,A,0.0
+wild type VDGV,41,C,0.8315305260666389
+wild type VDGV,41,D,-0.0
+wild type VDGV,41,E,-0.0
+wild type VDGV,41,F,0.0
+wild type VDGV,41,G,-0.49453762078338165
+wild type VDGV,41,H,-0.0
+wild type VDGV,41,I,-0.0
+wild type VDGV,41,K,-0.0
+wild type VDGV,41,L,0.0
+wild type VDGV,41,M,0.0
+wild type VDGV,41,N,-0.0
+wild type VDGV,41,P,-0.0
+wild type VDGV,41,Q,-0.0
+wild type VDGV,41,R,-0.0
+wild type VDGV,41,S,-0.0
+wild type VDGV,41,T,-0.0
+wild type VDGV,41,V,-0.0
+wild type VDGV,41,W,-0.0
+wild type VDGV,41,Y,-0.0
+wild type VDGV,54,A,0.5583338658409212
+wild type VDGV,54,C,0.0
+wild type VDGV,54,D,-0.0
+wild type VDGV,54,E,-0.0
+wild type VDGV,54,F,-0.0
+wild type VDGV,54,G,0.0
+wild type VDGV,54,H,-0.0
+wild type VDGV,54,I,-0.0
+wild type VDGV,54,K,-0.0
+wild type VDGV,54,L,-0.0
+wild type VDGV,54,M,0.0
+wild type VDGV,54,N,-0.0
+wild type VDGV,54,P,-0.0
+wild type VDGV,54,Q,-0.0
+wild type VDGV,54,R,-0.0
+wild type VDGV,54,S,0.0
+wild type VDGV,54,T,0.0
+wild type VDGV,54,V,0.055859909353562026
+wild type VDGV,54,W,-0.0
+wild type VDGV,54,Y,-0.0
+sequence AAAA,39,A,0.30147470575510504
+sequence AAAA,39,C,-0.0
+sequence AAAA,39,D,-0.0
+sequence AAAA,39,E,-0.0
+sequence AAAA,39,F,0.0
+sequence AAAA,39,G,-0.0
+sequence AAAA,39,H,-0.0
+sequence AAAA,39,I,0.0
+sequence AAAA,39,K,-0.0
+sequence AAAA,39,L,0.0
+sequence AAAA,39,M,0.15524467670178882
+sequence AAAA,39,N,-0.0
+sequence AAAA,39,P,-0.0
+sequence AAAA,39,Q,-0.0
+sequence AAAA,39,R,-0.0
+sequence AAAA,39,S,-0.0
+sequence AAAA,39,T,-0.0
+sequence AAAA,39,V,0.0
+sequence AAAA,39,W,0.0
+sequence AAAA,39,Y,0.0
+sequence AAAA,40,A,0.14445175764200166
+sequence AAAA,40,C,-0.0
+sequence AAAA,40,D,-0.0
+sequence AAAA,40,E,-0.0
+sequence AAAA,40,F,-0.0
+sequence AAAA,40,G,-0.0
+sequence AAAA,40,H,0.0
+sequence AAAA,40,I,-0.0
+sequence AAAA,40,K,-0.0
+sequence AAAA,40,L,-0.0
+sequence AAAA,40,M,-0.0
+sequence AAAA,40,N,-0.2003786134164701
+sequence AAAA,40,P,-0.0
+sequence AAAA,40,Q,-0.0
+sequence AAAA,40,R,-0.0
+sequence AAAA,40,S,-0.0
+sequence AAAA,40,T,-0.0
+sequence AAAA,40,V,0.0
+sequence AAAA,40,W,0.0
+sequence AAAA,40,Y,-0.0
+sequence AAAA,41,A,-0.6019394643150601
+sequence AAAA,41,C,0.9579636886276631
+sequence AAAA,41,D,-0.0
+sequence AAAA,41,E,-0.0
+sequence AAAA,41,F,0.0
+sequence AAAA,41,G,0.0
+sequence AAAA,41,H,-0.0
+sequence AAAA,41,I,-0.0
+sequence AAAA,41,K,-0.0
+sequence AAAA,41,L,0.0
+sequence AAAA,41,M,0.0
+sequence AAAA,41,N,-0.0
+sequence AAAA,41,P,-0.0
+sequence AAAA,41,Q,-0.0
+sequence AAAA,41,R,-0.0
+sequence AAAA,41,S,-0.0
+sequence AAAA,41,T,-0.0
+sequence AAAA,41,V,-0.0
+sequence AAAA,41,W,-0.0
+sequence AAAA,41,Y,-0.0
+sequence AAAA,54,A,0.0
+sequence AAAA,54,C,0.0
+sequence AAAA,54,D,-0.0
+sequence AAAA,54,E,-0.0
+sequence AAAA,54,F,-0.0
+sequence AAAA,54,G,0.0
+sequence AAAA,54,H,-0.0
+sequence AAAA,54,I,-0.0
+sequence AAAA,54,K,-0.0
+sequence AAAA,54,L,-0.0
+sequence AAAA,54,M,0.0
+sequence AAAA,54,N,-0.0
+sequence AAAA,54,P,-0.0
+sequence AAAA,54,Q,-0.0
+sequence AAAA,54,R,-0.0
+sequence AAAA,54,S,0.0
+sequence AAAA,54,T,0.0
+sequence AAAA,54,V,-0.0
+sequence AAAA,54,W,-0.0
+sequence AAAA,54,Y,-0.0

@@ -1,0 +1,52 @@
+---
+title: "AUC Is 0.989. What Goes into the 96-Well Plate?"
+date: 2026-11-27
+categories: [bioinformatics, machine-learning, technical-notes]
+description: "A measured GB1 screen follows ROC performance into a fixed validation budget and uncovers a large calibrated-score tie."
+image: figures/screening-audit.png
+resources: [index-chinese.html, "figures/**", "examples/**"]
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+*Rewritten and analyses executed on December 18, 2026; original archive date retained.*
+
+
+A ROC AUC of **0.9885** looks encouraging. It still does not tell us which ninety-six candidates a laboratory should test next.
+
+I followed one actual fitted classifier through that decision using measured GB1 variants. The surprising detail was not only prevalence. Calibration had assigned the **same highest score to 1,966 candidates**. A ninety-six-well budget therefore needed a rule the ROC curve never specified.
+
+## Define a hit before fitting
+
+The [GB1 experiment](https://pubmed.ncbi.nlm.nih.gov/27391790/) measures a four-position protein landscape. I call relative fitness at least 1 a hit: a declared wild-type-level threshold for this analysis, not a universal activity definition.
+
+From the 149,361 measured records in the [GraphFLA mirror](https://github.com/COLA-Laboratory/GraphFLA/blob/main/data/BioSequence/Wu2016_GB1.csv), I take 1,214 hits and 1,214 non-hits for training, then a disjoint 607 of each for isotonic calibration. The classifier is a 100-iteration histogram gradient-boosting model on four categorical amino-acid identities, with fifteen leaves and L2 penalty 1.
+
+The remaining **145,719 candidates contain 1,823 hits, or 1.251%**. This prevalence follows the class-enriched development sampling; the remainder is not a randomly sampled prospective screen. All fitting and calibration precede the retrospective evaluation.
+
+![Ranking performance and the actual fixed-budget recovery curve.](figures/screening-audit.png)
+
+*Actual model scores and measured GB1 labels. ROC AUC is 0.9885 and average precision is 0.4986. The budget curve uses score descending, then sequence-string order to resolve ties. Random-selection hits are an expectation, not a second experiment.*
+
+At that explicit ordering, the first 96 candidates contain **37 hits**, precision **38.54%**, recovering **2.03%** of all remaining hits. Random selection would recover about 1.20 hits in expectation. The model is useful, but neither “99% accurate” nor “almost all proposed experiments succeed” follows from its AUC.
+
+## The top of the ranking is a plateau
+
+![The top-score plateau and the effect of random tie breaking.](figures/screening-ties.png)
+
+*Left: calibrated source scores, clipped to [10⁻⁶, 1−10⁻⁶] for numerical calculations. Right: 2,000 random selections within the fixed score tie. This is tie-policy variability, not a confidence interval from new assay measurements.*
+
+All top 1,966 candidates have the same clipped calibrated score, 0.999999. None strictly outranks that plateau. Lexicographic sequence order picks one reproducible subset, but the alphabet is not additional model evidence.
+
+Randomly resolving this tie yields a median **55 hits** in 96, with 5th–95th percentiles **48–63**. The lexicographic result of 37 is consequently a property of the score **and** the tie rule, not a stable property of the classifier alone. No tie policy here uses the withheld labels.
+
+This is a practical cost of isotonic calibration's flat steps. Saving an uncalibrated ranking score alongside the calibrated probability would permit a predeclared secondary ranking rule. It should be chosen without looking at which tied test candidates are hits.
+
+## Report the decision, not just the curve
+
+For an experimental handoff, I would retain candidate IDs, score version, capacity, tie policy and the exact selected list. Precision–recall behavior is useful, but depends on the evaluation prevalence; the [scikit-learn definition](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_recall_curve.html) should not be confused with a prevalence-independent ranking statistic.
+
+The selected records are related variants in one protein library. These counts do not establish new-family generalization, new-assay performance or the reliability of a score near one. The [prior-shift companion](../2026-11-28label-shift-odds/index.html) examines that probability problem separately.
+
+Run `python examples/analyze.py` to reproduce the figures from [frozen scores](examples/gb1-screen-scores.csv). The [ranked candidates](examples/ranked-candidates.csv), [budget table](examples/budget-audit.csv) and [results](examples/analysis-results.json) are bundled. `python examples/fit-source-model.py` regenerates the source models from the included GB1 snapshot. A validation budget belongs in the evaluation specification.

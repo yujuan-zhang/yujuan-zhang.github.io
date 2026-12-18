@@ -1,0 +1,71 @@
+---
+title: "Replacing “IC50 > Limit” with the Limit Flattens the Fitted Response"
+date: 2026-12-16
+categories: [bioinformatics, machine-learning, technical-notes]
+description: "Eighty simulated assay datasets compare clipping, deletion and a fitted censored likelihood as the detection limit changes."
+image: figures/censoring-fits.png
+resources: [index-chinese.html, "figures/**", "examples/**"]
+format:
+  html:
+    include-in-header: lang-switch.html
+---
+
+*Rewritten on December 18, 2026, with the analyses below executed on that date. The archive date is retained.*
+
+
+A table cell says `IC50 > 31.6 μM`. The regression pipeline wants a number, so we enter 31.6. The code runs. It has also replaced an inequality with a measurement that was never made.
+
+The issue becomes clearer when we fit full response relationships rather than comparing two likelihood values. Here I simulate an assay with a known generating process and ask how three treatments of the upper limit affect the fitted slope.
+
+**All responses in this article are simulated.** No drug assay or clinical dataset is analyzed. The simulation is useful precisely because the conditional mean is known and we can measure estimation error against it.
+
+## A known relationship, then a measurement limit
+
+Let the transformed response be
+
+$$z=\log_{10}(IC50/\mu M)=1+1.5x+\varepsilon,\quad
+x\sim U(-1,1),\quad\varepsilon\sim N(0,0.45^2).$$
+
+Each simulated dataset contains 600 independent observations. I generate eighty datasets with seeds 200–279. For each dataset, limits $c=0.5,1,1.5,2$ are applied to the **same underlying values**: a response above $c$ is recorded only as “greater than c.” At $c=1.5$, that corresponds to about 31.6 μM.
+
+The three fitting methods are ordinary least squares after replacing high values by the limit, least squares after discarding censored rows, and a Gaussian censored regression estimating intercept, slope and residual standard deviation.
+
+![A fitted simulated response and slope estimates across censoring levels.](figures/censoring-fits.png)
+
+*Simulated data and actual fitted models. Left: one dataset, with censored observations shown as triangles at the bound; they are not exact values at that height. Dashed black line is the true conditional mean of the log response. Right: means over eighty independently generated datasets, not eighty biological replicates.*
+
+At limit 1.5, mean censoring is **33.86%**. The true slope is 1.5. Mean fitted slopes are **1.0717 after clipping**, **1.1703 after deletion**, and **1.4996 with the censored likelihood**.
+
+The first method flattens the upper response. The second preferentially removes high observed outcomes, changing the sample that remains. Deleting values is not automatically a neutral alternative to replacing them.
+
+## What the censored observation contributes
+
+For an uncensored transformed response, the model contributes a normal density. For a right-censored response, it contributes a survival probability:
+
+$$P(Z>c\mid x)=\Phi\left(\frac{\mu(x)-c}{\sigma}\right).$$
+
+```python
+mu = X @ theta[:2]
+sd = np.exp(theta[2])
+right_censored_nll = -log_ndtr((mu - limit) / sd)
+```
+
+The complete script combines this with the uncensored negative log density and checks optimizer convergence. `log_ndtr` evaluates the log probability stably; calculating a tiny survival probability first and then taking its logarithm can underflow.
+
+This does not tell the model the hidden true values. It tells the model what was observed: an event beyond a threshold. The favorable result is expected because the fitted distribution and the simulation's generating distribution agree.
+
+![Sampling variation in slopes and error against the known mean relationship.](figures/censoring-diagnostics.png)
+
+*Left: empirical distributions across the eighty simulated datasets at limit 1.5. Right: each fit's RMSE against its dataset's known conditional-mean curve. These are oracle simulation diagnostics, not performance on a new measured drug panel.*
+
+At this limit, average conditional-mean RMSE is approximately **0.3178, 0.2743 and 0.0324** for clipping, deletion and censored fitting. More severe censoring leaves less information; the correct likelihood is not a promise of precision when nearly everything is beyond the limit.
+
+## What changes in a real IC50 table?
+
+The response scale must travel with the bounds. Taking log10 of a positive concentration preserves an inequality. Switching to pIC50, defined using negative log10 molar concentration, reverses it. Here `IC50 > 31.6 μM` corresponds to `pIC50 < 4.5`, not `> 4.5`.
+
+Also preserve units, assay identity, lower and upper bounds, and the reason a value was censored. A failed dose-response curve is not necessarily an administrative upper bound. Combining assay-dependent limits or using an inappropriate variance model can invalidate this simple likelihood's assumptions.
+
+[XGBoost's AFT documentation](https://xgboost.readthedocs.io/en/stable/tutorials/aft_survival_analysis.html) provides a concrete interface for bounded labels. This article instead fits a small Gaussian regression with SciPy; it neither runs XGBoost nor validates AFT for a particular drug-response application.
+
+Run `python examples/analyze.py`. The [executed script](examples/analyze.py), [all 960 fitted records](examples/simulation-fits.csv), [one simulated observation table](examples/example-observations.csv) and [results with package versions](examples/analysis-results.json) are saved. A fitted mean here is a mean on the log scale; it should not be exponentiated and casually called the arithmetic mean IC50.

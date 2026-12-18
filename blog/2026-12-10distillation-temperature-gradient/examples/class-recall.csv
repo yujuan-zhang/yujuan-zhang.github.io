@@ -1,0 +1,25 @@
+method,cell_type,n,recall
+student_unscaled,B cells,137,1.0
+student_unscaled,CD14+ Monocytes,192,0.9895833333333334
+student_unscaled,CD4 T cells,458,0.9934497816593887
+student_unscaled,CD8 T cells,126,0.5238095238095238
+student_unscaled,Dendritic cells,15,0.06666666666666667
+student_unscaled,FCGR3A+ Monocytes,60,0.9333333333333333
+student_unscaled,Megakaryocytes,6,1.0
+student_unscaled,NK cells,62,0.9193548387096774
+student_scaled,B cells,137,1.0
+student_scaled,CD14+ Monocytes,192,0.9895833333333334
+student_scaled,CD4 T cells,458,0.9934497816593887
+student_scaled,CD8 T cells,126,0.6190476190476191
+student_scaled,Dendritic cells,15,0.13333333333333333
+student_scaled,FCGR3A+ Monocytes,60,0.9666666666666667
+student_scaled,Megakaryocytes,6,1.0
+student_scaled,NK cells,62,0.9193548387096774
+teacher,B cells,137,0.9927007299270073
+teacher,CD14+ Monocytes,192,0.9895833333333334
+teacher,CD4 T cells,458,0.9694323144104804
+teacher,CD8 T cells,126,0.8174603174603174
+teacher,Dendritic cells,15,0.6666666666666666
+teacher,FCGR3A+ Monocytes,60,0.9833333333333333
+teacher,Megakaryocytes,6,1.0
+teacher,NK cells,62,0.8870967741935484

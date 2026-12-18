@@ -1,0 +1,8 @@
+{
+  "url": "https://raw.githubusercontent.com/COLA-Laboratory/GraphFLA/main/data/BioSequence/Wu2016_GB1.csv",
+  "reference": "https://doi.org/10.7554/eLife.16965",
+  "snapshot": "gb1.csv",
+  "note": "149361 measured variants, excludes separately imputed variants",
+  "sha256": "5bf1bfe87334086f3097c41ef7e4fd2d1c6cc35d284ff6884b62c583f6906479",
+  "download_date": "2026-12-18"
+}
