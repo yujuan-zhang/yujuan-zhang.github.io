@@ -1,0 +1,7 @@
+{
+  "url": "https://deepchemdata.s3-us-west-1.amazonaws.com/datasets/tox21.csv.gz",
+  "reference": "https://doi.org/10.1039/C7SC02664A",
+  "snapshot": "tox21.csv.gz",
+  "sha256": "45d09792492ce049039dd24aa27b07fc79ce20c573187d4d90bcd178c0c0d360",
+  "download_date": "2026-12-18"
+}

@@ -1,0 +1,41 @@
+{
+  "cells": 128,
+  "view_noise_sd": 0.08,
+  "temperature": 0.2,
+  "training_steps": 250,
+  "metrics": [
+    {
+      "method": "one_positive",
+      "training_objective": 2.059092305850226,
+      "same_annotation_10nn_fraction": 0.5546875,
+      "paired_view_top1": 0.9921875,
+      "effective_rank": 11.86326373744773
+    },
+    {
+      "method": "annotation_oracle",
+      "training_objective": 4.080692274260175,
+      "same_annotation_10nn_fraction": 0.96171875,
+      "paired_view_top1": 0.2734375,
+      "effective_rank": 4.40268944859609
+    }
+  ],
+  "mean_same_annotation_negative_mass": 0.530342568205046,
+  "median_same_annotation_negative_mass": 0.5927453890565941,
+  "run_date": "2026-12-18",
+  "data_kind": "Processed PBMC PCs; synthetic noisy views; projection trained and audited on the same 128 cells; annotation oracle is supervised, not an unsupervised fix",
+  "versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.14.1",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.8",
+    "torch": "2.2.2",
+    "biopython": "1.86"
+  },
+  "inputs": [
+    {
+      "file": "pbmc3k-blog.h5ad",
+      "sha256": "0db367b991dd95809732b218539ede489bea99113807f62ebd7ccc970025fe38"
+    }
+  ]
+}

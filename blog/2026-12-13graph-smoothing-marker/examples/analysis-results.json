@@ -1,0 +1,571 @@
+{
+  "metrics": [
+    {
+      "step": 0,
+      "gene": "PPBP",
+      "inside_n": 15,
+      "contrast": 3.5763144493103027,
+      "variance": 0.08793341368436813,
+      "new_gt_1e6": 0,
+      "new_gt_01": 0
+    },
+    {
+      "step": 0,
+      "gene": "MS4A1",
+      "inside_n": 342,
+      "contrast": 0.9555925130844116,
+      "variance": 0.1675795018672943,
+      "new_gt_1e6": 0,
+      "new_gt_01": 0
+    },
+    {
+      "step": 0,
+      "gene": "NKG7",
+      "inside_n": 154,
+      "contrast": 2.7434427738189697,
+      "variance": 0.9501725435256958,
+      "new_gt_1e6": 0,
+      "new_gt_01": 0
+    },
+    {
+      "step": 1,
+      "gene": "PPBP",
+      "inside_n": 15,
+      "contrast": 3.0958135065863006,
+      "variance": 0.06290387102782796,
+      "new_gt_1e6": 1040,
+      "new_gt_01": 6
+    },
+    {
+      "step": 1,
+      "gene": "MS4A1",
+      "inside_n": 342,
+      "contrast": 0.9402213427525807,
+      "variance": 0.11900193004244206,
+      "new_gt_1e6": 1703,
+      "new_gt_01": 8
+    },
+    {
+      "step": 1,
+      "gene": "NKG7",
+      "inside_n": 154,
+      "contrast": 2.7462964082673187,
+      "variance": 0.8139767973313029,
+      "new_gt_1e6": 1776,
+      "new_gt_01": 423
+    },
+    {
+      "step": 2,
+      "gene": "PPBP",
+      "inside_n": 15,
+      "contrast": 2.728519810363358,
+      "variance": 0.04887489853418368,
+      "new_gt_1e6": 2464,
+      "new_gt_01": 17
+    },
+    {
+      "step": 2,
+      "gene": "MS4A1",
+      "inside_n": 342,
+      "contrast": 0.9303982924068489,
+      "variance": 0.1049709474931073,
+      "new_gt_1e6": 2175,
+      "new_gt_01": 10
+    },
+    {
+      "step": 2,
+      "gene": "NKG7",
+      "inside_n": 154,
+      "contrast": 2.7324672702713726,
+      "variance": 0.7514666010171085,
+      "new_gt_1e6": 1850,
+      "new_gt_01": 848
+    },
+    {
+      "step": 3,
+      "gene": "PPBP",
+      "inside_n": 15,
+      "contrast": 2.4289630015662684,
+      "variance": 0.03912505839904984,
+      "new_gt_1e6": 2560,
+      "new_gt_01": 28
+    },
+    {
+      "step": 3,
+      "gene": "MS4A1",
+      "inside_n": 342,
+      "contrast": 0.9232020391949087,
+      "variance": 0.09982144981037933,
+      "new_gt_1e6": 2175,
+      "new_gt_01": 14
+    },
+    {
+      "step": 3,
+      "gene": "NKG7",
+      "inside_n": 154,
+      "contrast": 2.710718689024327,
+      "variance": 0.70940367909971,
+      "new_gt_1e6": 1850,
+      "new_gt_01": 1127
+    },
+    {
+      "step": 4,
+      "gene": "PPBP",
+      "inside_n": 15,
+      "contrast": 2.1745240294470722,
+      "variance": 0.031705063454182204,
+      "new_gt_1e6": 2562,
+      "new_gt_01": 38
+    },
+    {
+      "step": 4,
+      "gene": "MS4A1",
+      "inside_n": 342,
+      "contrast": 0.9173149684980628,
+      "variance": 0.09732639369809287,
+      "new_gt_1e6": 2175,
+      "new_gt_01": 16
+    },
+    {
+      "step": 4,
+      "gene": "NKG7",
+      "inside_n": 154,
+      "contrast": 2.6847436259419712,
+      "variance": 0.6748955892680517,
+      "new_gt_1e6": 1850,
+      "new_gt_01": 1367
+    },
+    {
+      "step": 5,
+      "gene": "PPBP",
+      "inside_n": 15,
+      "contrast": 1.953189058263515,
+      "variance": 0.025856004219087694,
+      "new_gt_1e6": 2562,
+      "new_gt_01": 41
+    },
+    {
+      "step": 5,
+      "gene": "MS4A1",
+      "inside_n": 342,
+      "contrast": 0.912123424566374,
+      "variance": 0.09575791671185331,
+      "new_gt_1e6": 2175,
+      "new_gt_01": 21
+    },
+    {
+      "step": 5,
+      "gene": "NKG7",
+      "inside_n": 154,
+      "contrast": 2.656187205420139,
+      "variance": 0.6442992786245506,
+      "new_gt_1e6": 1850,
+      "new_gt_01": 1526
+    },
+    {
+      "step": 6,
+      "gene": "PPBP",
+      "inside_n": 15,
+      "contrast": 1.7580085970550319,
+      "variance": 0.021178453239603195,
+      "new_gt_1e6": 2562,
+      "new_gt_01": 51
+    },
+    {
+      "step": 6,
+      "gene": "MS4A1",
+      "inside_n": 342,
+      "contrast": 0.9073295578572357,
+      "variance": 0.09456450763959272,
+      "new_gt_1e6": 2175,
+      "new_gt_01": 23
+    },
+    {
+      "step": 6,
+      "gene": "NKG7",
+      "inside_n": 154,
+      "contrast": 2.625852089195276,
+      "variance": 0.6163467955467767,
+      "new_gt_1e6": 1850,
+      "new_gt_01": 1541
+    },
+    {
+      "step": 7,
+      "gene": "PPBP",
+      "inside_n": 15,
+      "contrast": 1.5845491643739462,
+      "variance": 0.017412825770540742,
+      "new_gt_1e6": 2562,
+      "new_gt_01": 52
+    },
+    {
+      "step": 7,
+      "gene": "MS4A1",
+      "inside_n": 342,
+      "contrast": 0.9027813908325341,
+      "variance": 0.09354499887718634,
+      "new_gt_1e6": 2175,
+      "new_gt_01": 27
+    },
+    {
+      "step": 7,
+      "gene": "NKG7",
+      "inside_n": 154,
+      "contrast": 2.5941843480427944,
+      "variance": 0.5904687521373244,
+      "new_gt_1e6": 1850,
+      "new_gt_01": 1541
+    },
+    {
+      "step": 8,
+      "gene": "PPBP",
+      "inside_n": 15,
+      "contrast": 1.429697403118707,
+      "variance": 0.01437046101565068,
+      "new_gt_1e6": 2562,
+      "new_gt_01": 52
+    },
+    {
+      "step": 8,
+      "gene": "MS4A1",
+      "inside_n": 342,
+      "contrast": 0.8983968912538374,
+      "variance": 0.0926167161135519,
+      "new_gt_1e6": 2175,
+      "new_gt_01": 28
+    },
+    {
+      "step": 8,
+      "gene": "NKG7",
+      "inside_n": 154,
+      "contrast": 2.5614717494810644,
+      "variance": 0.5663382455312544,
+      "new_gt_1e6": 1850,
+      "new_gt_01": 1543
+    },
+    {
+      "step": 9,
+      "gene": "PPBP",
+      "inside_n": 15,
+      "contrast": 1.2910841310158025,
+      "variance": 0.011906830773519162,
+      "new_gt_1e6": 2562,
+      "new_gt_01": 54
+    },
+    {
+      "step": 9,
+      "gene": "MS4A1",
+      "inside_n": 342,
+      "contrast": 0.8941291158392379,
+      "variance": 0.09174197068790092,
+      "new_gt_1e6": 2175,
+      "new_gt_01": 34
+    },
+    {
+      "step": 9,
+      "gene": "NKG7",
+      "inside_n": 154,
+      "contrast": 2.5279259615292355,
+      "variance": 0.5437308416662839,
+      "new_gt_1e6": 1850,
+      "new_gt_01": 1544
+    },
+    {
+      "step": 10,
+      "gene": "PPBP",
+      "inside_n": 15,
+      "contrast": 1.1667972537568485,
+      "variance": 0.009908449631539236,
+      "new_gt_1e6": 2562,
+      "new_gt_01": 64
+    },
+    {
+      "step": 10,
+      "gene": "MS4A1",
+      "inside_n": 342,
+      "contrast": 0.8899496440283107,
+      "variance": 0.09090196164229546,
+      "new_gt_1e6": 2175,
+      "new_gt_01": 34
+    },
+    {
+      "step": 10,
+      "gene": "NKG7",
+      "inside_n": 154,
+      "contrast": 2.493717422681326,
+      "variance": 0.5224753035487717,
+      "new_gt_1e6": 1850,
+      "new_gt_01": 1545
+    },
+    {
+      "step": 11,
+      "gene": "PPBP",
+      "inside_n": 15,
+      "contrast": 1.0552319374160763,
+      "variance": 0.008285115853634192,
+      "new_gt_1e6": 2562,
+      "new_gt_01": 69
+    },
+    {
+      "step": 11,
+      "gene": "MS4A1",
+      "inside_n": 342,
+      "contrast": 0.8858403664444067,
+      "variance": 0.09008653725689872,
+      "new_gt_1e6": 2175,
+      "new_gt_01": 36
+    },
+    {
+      "step": 11,
+      "gene": "NKG7",
+      "inside_n": 154,
+      "contrast": 2.458990704566317,
+      "variance": 0.5024333369702544,
+      "new_gt_1e6": 1850,
+      "new_gt_01": 1545
+    },
+    {
+      "step": 12,
+      "gene": "PPBP",
+      "inside_n": 15,
+      "contrast": 0.9550075978663086,
+      "variance": 0.006964668490488837,
+      "new_gt_1e6": 2562,
+      "new_gt_01": 76
+    },
+    {
+      "step": 12,
+      "gene": "MS4A1",
+      "inside_n": 342,
+      "contrast": 0.8817892154730728,
+      "variance": 0.08928981705812795,
+      "new_gt_1e6": 2175,
+      "new_gt_01": 36
+    },
+    {
+      "step": 12,
+      "gene": "NKG7",
+      "inside_n": 154,
+      "contrast": 2.423871735772732,
+      "variance": 0.48348974194624234,
+      "new_gt_1e6": 1850,
+      "new_gt_01": 1545
+    },
+    {
+      "step": 13,
+      "gene": "PPBP",
+      "inside_n": 15,
+      "contrast": 0.8649184284512091,
+      "variance": 0.005889162322221857,
+      "new_gt_1e6": 2562,
+      "new_gt_01": 80
+    },
+    {
+      "step": 13,
+      "gene": "MS4A1",
+      "inside_n": 342,
+      "contrast": 0.8777878308160686,
+      "variance": 0.08850817511296573,
+      "new_gt_1e6": 2175,
+      "new_gt_01": 37
+    },
+    {
+      "step": 13,
+      "gene": "NKG7",
+      "inside_n": 154,
+      "contrast": 2.388471572378687,
+      "variance": 0.46554679205581,
+      "new_gt_1e6": 1850,
+      "new_gt_01": 1545
+    },
+    {
+      "step": 14,
+      "gene": "PPBP",
+      "inside_n": 15,
+      "contrast": 0.7839014378395671,
+      "variance": 0.005011957030761357,
+      "new_gt_1e6": 2562,
+      "new_gt_01": 87
+    },
+    {
+      "step": 14,
+      "gene": "MS4A1",
+      "inside_n": 342,
+      "contrast": 0.873830218790795,
+      "variance": 0.0877392485218337,
+      "new_gt_1e6": 2175,
+      "new_gt_01": 38
+    },
+    {
+      "step": 14,
+      "gene": "NKG7",
+      "inside_n": 154,
+      "contrast": 2.352888662074237,
+      "variance": 0.4485205802005181,
+      "new_gt_1e6": 1850,
+      "new_gt_01": 1545
+    },
+    {
+      "step": 15,
+      "gene": "PPBP",
+      "inside_n": 15,
+      "contrast": 0.7110140989688554,
+      "variance": 0.004295450393104577,
+      "new_gt_1e6": 2562,
+      "new_gt_01": 89
+    },
+    {
+      "step": 15,
+      "gene": "MS4A1",
+      "inside_n": 342,
+      "contrast": 0.869911947260556,
+      "variance": 0.08698142094901673,
+      "new_gt_1e6": 2175,
+      "new_gt_01": 38
+    },
+    {
+      "step": 15,
+      "gene": "NKG7",
+      "inside_n": 154,
+      "contrast": 2.317210417280052,
+      "variance": 0.4323384136889956,
+      "new_gt_1e6": 1850,
+      "new_gt_01": 1546
+    },
+    {
+      "step": 16,
+      "gene": "PPBP",
+      "inside_n": 15,
+      "contrast": 0.645417605714417,
+      "variance": 0.00370928993021512,
+      "new_gt_1e6": 2562,
+      "new_gt_01": 94
+    },
+    {
+      "step": 16,
+      "gene": "MS4A1",
+      "inside_n": 342,
+      "contrast": 0.8660296434275037,
+      "variance": 0.0862335392763256,
+      "new_gt_1e6": 2175,
+      "new_gt_01": 38
+    },
+    {
+      "step": 16,
+      "gene": "NKG7",
+      "inside_n": 154,
+      "contrast": 2.281514442109588,
+      "variance": 0.41693684401160624,
+      "new_gt_1e6": 1850,
+      "new_gt_01": 1547
+    },
+    {
+      "step": 17,
+      "gene": "PPBP",
+      "inside_n": 15,
+      "contrast": 0.5863636370425372,
+      "variance": 0.0032289511926241153,
+      "new_gt_1e6": 2562,
+      "new_gt_01": 95
+    },
+    {
+      "step": 17,
+      "gene": "MS4A1",
+      "inside_n": 342,
+      "contrast": 0.8621806705897682,
+      "variance": 0.08549475067280643,
+      "new_gt_1e6": 2175,
+      "new_gt_01": 38
+    },
+    {
+      "step": 17,
+      "gene": "NKG7",
+      "inside_n": 154,
+      "contrast": 2.245869561450415,
+      "variance": 0.40226012130903344,
+      "new_gt_1e6": 1850,
+      "new_gt_01": 1547
+    },
+    {
+      "step": 18,
+      "gene": "PPBP",
+      "inside_n": 15,
+      "contrast": 0.5331834789534811,
+      "variance": 0.0028346021414649143,
+      "new_gt_1e6": 2562,
+      "new_gt_01": 100
+    },
+    {
+      "step": 18,
+      "gene": "MS4A1",
+      "inside_n": 342,
+      "contrast": 0.8583629147553202,
+      "variance": 0.08476440479333226,
+      "new_gt_1e6": 2175,
+      "new_gt_01": 40
+    },
+    {
+      "step": 18,
+      "gene": "NKG7",
+      "inside_n": 154,
+      "contrast": 2.210336718142882,
+      "variance": 0.388258954615432,
+      "new_gt_1e6": 1850,
+      "new_gt_01": 1547
+    },
+    {
+      "step": 19,
+      "gene": "PPBP",
+      "inside_n": 15,
+      "contrast": 0.4852788418275533,
+      "variance": 0.002510193229846097,
+      "new_gt_1e6": 2562,
+      "new_gt_01": 101
+    },
+    {
+      "step": 19,
+      "gene": "MS4A1",
+      "inside_n": 342,
+      "contrast": 0.8545746408402768,
+      "variance": 0.08404199270230268,
+      "new_gt_1e6": 2175,
+      "new_gt_01": 40
+    },
+    {
+      "step": 19,
+      "gene": "NKG7",
+      "inside_n": 154,
+      "contrast": 2.174969769753677,
+      "variance": 0.3748895034122937,
+      "new_gt_1e6": 1850,
+      "new_gt_01": 1547
+    },
+    {
+      "step": 20,
+      "gene": "PPBP",
+      "inside_n": 15,
+      "contrast": 0.4421139684749143,
+      "variance": 0.002242726761636106,
+      "new_gt_1e6": 2562,
+      "new_gt_01": 104
+    },
+    {
+      "step": 20,
+      "gene": "MS4A1",
+      "inside_n": 342,
+      "contrast": 0.8508143940632967,
+      "variance": 0.08332710731003852,
+      "new_gt_1e6": 2175,
+      "new_gt_01": 40
+    },
+    {
+      "step": 20,
+      "gene": "NKG7",
+      "inside_n": 154,
+      "contrast": 2.1398162019569305,
+      "variance": 0.36211254987483477,
+      "new_gt_1e6": 1850,
+      "new_gt_01": 1549
+    }
+  ]
+}

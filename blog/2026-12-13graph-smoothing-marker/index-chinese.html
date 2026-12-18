@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="dcterms.date" content="2026-12-13" />
+  <title>图平滑之后，稀有细胞的 marker 去哪里了？</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>body{font-family:system-ui,-apple-system,sans-serif;color:#243447;line-height:1.8;max-width:930px;margin:52px auto;padding:0 26px}h1{font-size:2.5rem;line-height:1.2;max-width:800px}h2{margin-top:2.5rem;color:#15354d}a{color:#087f83}img{width:100%;height:auto}pre{overflow:auto;padding:20px;background:#f1f5f9;border-radius:10px;font-size:14px;line-height:1.55}table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{padding:10px 14px;border-bottom:1px solid #d9e2eb;text-align:left}th{background:#eaf2f5}p:has(em){color:#61758a;font-size:.9rem}nav#TOC{background:#f5f8fc;border-radius:12px;padding:16px 25px;margin:25px 0}nav#TOC ul{list-style:none;padding-left:0}nav#TOC li{margin:2px 0}nav#TOC a{text-decoration:none;font-size:.9rem}.date{color:#61758a}@media(max-width:650px){body{margin-top:85px}h1{font-size:2rem}table{font-size:.8rem}td,th{padding:7px}}</style><style>.blog-language{position:fixed;right:24px;top:20px;z-index:1000;border:1px solid #087f8c;border-radius:7px;background:white;padding:7px 16px;text-decoration:none;color:#087f8c;box-shadow:0 2px 8px #0001}</style><script>document.addEventListener('DOMContentLoaded',function(){var zh=location.pathname.endsWith('index-chinese.html');var a=document.createElement('a');a.className='blog-language';a.href=zh?'index.html':'index-chinese.html';a.textContent=zh?'English':'Chinese';a.setAttribute('aria-label',zh?'Read in English':'阅读中文版');document.body.appendChild(a);});</script>
+  <script
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js"
+  type="text/javascript"></script>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">图平滑之后，稀有细胞的 marker 去哪里了？</h1>
+<p class="date">2026-12-13</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#同一张图三种不同的信号"
+id="toc-同一张图三种不同的信号">同一张图，三种不同的信号</a></li>
+<li><a href="#ppbp-的群体差异消失得更快"
+id="toc-ppbp-的群体差异消失得更快">PPBP 的群体差异消失得更快</a></li>
+<li><a href="#从零变成非零不等于细胞开始表达"
+id="toc-从零变成非零不等于细胞开始表达">从零变成非零，不等于细胞开始表达</a></li>
+<li><a href="#在-umap-旁边留一个检查" id="toc-在-umap-旁边留一个检查">在
+UMAP 旁边留一个检查</a></li>
+<li><a href="#数据与复现" id="toc-数据与复现">数据与复现</a></li>
+</ul>
+</nav>
+<p><em>本文于 2026 年 12 月 18
+日重写并实际运行分析；页面日期保留原文章归档日期。</em></p>
+<p>表达图平滑一点，确实容易看。但图好看了，原本想看的生物学差异还在不在？</p>
+<p>这次不画抽象的“平滑前后”示意图。我在真实 PBMC
+数据上固定一张邻居图，连续扩散三个基因的表达，看看哪些信号保住了，哪些信号慢慢消失。</p>
+<h2 id="同一张图三种不同的信号">同一张图，三种不同的信号</h2>
+<p>使用文件中已有的前 30 个 PC，以欧氏距离构建每个细胞的 20
+近邻，排除自己。再把有向边与其转置取并集，得到无向二值图。因此，最终无向图上的度数可以大于
+20。</p>
+<p>每一步保留一半自身数值，另一半取邻居均值：</p>
+<p><span class="math display">\[H_{t+1}=PH_t,\qquad P=\tfrac12
+I+\tfrac12D^{-1}A.\]</span></p>
+<p>这是固定图上的线性扩散，没有训练 GNN，也没有恢复原始 UMI
+计数，更不是某个插补软件的性能评测。对数表达值上求平均，也不同于先平均
+UMI 再取对数。</p>
+<p>选择三个基因：PPBP 对照已有的 Megakaryocytes 注释群（15
+个细胞），MS4A1 对照 B 细胞（342 个），NKG7 对照 NK 细胞（154
+个）。这里只借这些群体观察差异，不把基因当成绝对专一的标签；例如 NKG7
+并不限于 NK 细胞。</p>
+<figure>
+<img src="figures/marker-diffusion.png"
+alt="三个基因在扩散 0、1、5、20 步时的表达图。" />
+<figcaption aria-hidden="true">三个基因在扩散 0、1、5、20
+步时的表达图。</figcaption>
+</figure>
+<p><em>实际表达数据上的计算扩散。各列共用同一套 UMAP
+坐标；同一基因的四幅图共用色阶，上限取初始值第 99.5 百分位且不小于
+1，超过上限的值显示为饱和色。不同基因的色阶可以不同。</em></p>
+<p>这个色阶设置不能省。如果每张图都自动调到最亮，即使 PPBP
+已经弱了很多，它在第 20 步看起来仍可以很醒目。</p>
+<h2 id="ppbp-的群体差异消失得更快">PPBP 的群体差异消失得更快</h2>
+<p>对每个基因，计算“参考群内均值减去群外均值”。PPBP 的差值从
+<strong>3.5763</strong>，降到第 5 步约 <strong>1.9532</strong>，第 20
+步只有 <strong>0.4421</strong>，剩下最初的 <strong>12.4%</strong>。</p>
+<p>同样扩散 20 步，MS4A1 还保留约 <strong>89.0%</strong>，NKG7 保留约
+<strong>78.0%</strong>。所以，只说“平滑降低了方差”太笼统了：不同信号付出的代价并不一样。</p>
+<figure>
+<img src="figures/smoothing-diagnostics.png"
+alt="群内外差异、群外新增非零值和方差随扩散步数的变化。" />
+<figcaption
+aria-hidden="true">群内外差异、群外新增非零值和方差随扩散步数的变化。</figcaption>
+</figure>
+<p><em>差值与方差各自除以初始值。中图统计参考群外原本为零、扩散后大于
+10⁻⁶ 的条目；这是数值阈值，不是生物学阳性的判定标准。</em></p>
+<p>这里有个很具体的结构原因：Megakaryocytes 注释群只有 15
+个细胞。对其中任意一个细胞，同群的其他细胞最多只有 14 个；要找满 20
+个不同邻居，至少得包含 6 个群外细胞。连续求平均时，集中的 marker
+信号就有路径向群外扩散。</p>
+<p>这解释了本次实验里小群体为什么脆弱，但不能直接推成“所有稀有细胞都不应该做图平滑”。邻居图如何构建，同样影响结果。</p>
+<h2
+id="从零变成非零不等于细胞开始表达">从零变成非零，不等于细胞开始表达</h2>
+<p>第 20 步时，群外有 2,562 个原本 PPBP 为零的条目超过 <span
+class="math inline">\(10^{-6}\)</span>。这个数字听起来很大，但把阈值提高到
+0.1，只剩 <strong>104</strong> 个。</p>
+<p>这些值是扩散算法算出来的，不是新测到的转录本，也不是新发现了几千个
+PPBP
+阳性细胞。只数“填上了多少个零”，很容易把数值变化说成生物学发现。</p>
+<p>反过来，群体差异减弱，也不能单独证明所有下游分析都会变差。原始测量有噪声，注释本身也有限。要判断是否有帮助，需要围绕具体任务设定评价，而不是只比较一张图是否更顺眼。</p>
+<h2 id="在-umap-旁边留一个检查">在 UMAP 旁边留一个检查</h2>
+<p>实际用到的算子很短：</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>P <span class="op">=</span> <span class="fl">0.5</span> <span class="op">*</span> sparse.eye(n) <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> sparse.diags(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="dv">1</span> <span class="op">/</span> np.asarray(A.<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)).ravel()</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>) <span class="op">@</span> A</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>H <span class="op">=</span> P <span class="op">@</span> H</span></code></pre></div>
+<p>本次图中没有孤立细胞。换成一般图时，要先规定度数为零的行怎么处理。这个
+<span class="math inline">\(P\)</span> 每行和为
+1，因此常数信号保持不变；但在度数不规则的图上，它通常<strong>不保证全体细胞数值总和不变</strong>。</p>
+<p><a href="https://arxiv.org/abs/1801.07606">Li
+等人关于图卷积的论文</a>讨论了图卷积与平滑的关系，以及重复平滑的风险。这里用的是更简单的固定线性算子，不能把步数直接等同于任意
+GNN 的层数。</p>
+<p>真正用到流程里，我会保留几种步数的稀有群 marker
+图，同时查看群内外差异，并检查更换建图方式后结论是否还在。<a
+href="examples/smoothing-metrics.csv">逐步指标</a>和<a
+href="examples/cell-values.csv">逐细胞数值</a>已保存。图变漂亮之后，才更需要问一句：我们想研究的差异还剩多少？</p>
+<h2 id="数据与复现">数据与复现</h2>
+<p>这里重新分析的是 <a
+href="https://scanpy.scverse.org/en/stable/api/generated/scanpy.datasets.pbmc3k_processed.html">Scanpy
+的 PBMC3k 处理后示例</a>：2,638 个细胞、1,838
+个筛选特征，以及文件内已有的 PC、UMAP 和 Louvain 注释。所用
+<code>.raw</code> 是保存下来的对数表达矩阵，<strong>不是原始 UMI
+计数</strong>。所有面板共用同一套 UMAP 坐标；邻居在 PC
+空间计算，不在二维图上计算。</p>
+<p>这些表示和注释都来自整份数据。与已有注释一致，只能作为技术检查，不能当作独立的生物学准确率；也不能由此推断新供者上的表现。</p>
+<p>下载<a
+href="https://raw.githubusercontent.com/chanzuckerberg/cellxgene/main/example-dataset/pbmc3k.h5ad">原始
+H5AD 文件</a>，在文章目录执行：</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> examples/analyze.py ARTICLE_NAME /path/to/pbmc3k.h5ad</span></code></pre></div>
+<p>把 <code>ARTICLE_NAME</code> 换成本篇完整目录名。<a
+href="examples/analyze.py">已运行脚本</a>、<a
+href="examples/input-source.json">数据来源与 SHA-256</a>、<a
+href="examples/requirements.txt">环境版本</a>和<a
+href="examples/analysis-results.json">结果文件</a>随文保存。脚本会核对输入文件的哈希值。文中的打乱、扩散和缩放属于计算实验，不能当成新测序数据。</p>
+</body>
+</html>

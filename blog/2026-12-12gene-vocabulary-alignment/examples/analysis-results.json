@@ -1,0 +1,8 @@
+{
+  "test_cells": 1056,
+  "changed_prediction_fraction": 0.6221590909090909,
+  "reference_agreement_aligned": 0.928030303030303,
+  "reference_agreement_misordered": 0.3475378787878788,
+  "max_restored_difference": 0.0,
+  "mean_max_probability_difference": 0.6351024954457914
+}

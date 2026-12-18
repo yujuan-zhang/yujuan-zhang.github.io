@@ -1,0 +1,29 @@
+{
+  "sequence": "sp|P68871|HBB_HUMAN",
+  "length": 147,
+  "query_position_one_based": 65,
+  "output": -0.4828580136921483,
+  "reconstructed": -0.48285801369214854,
+  "attention_vs_abs_term_spearman": 0.3941132913735653,
+  "abs_term_vs_abs_mutation_spearman": 0.6338535348762292,
+  "top_attention_position": 95,
+  "top_abs_term_position": 121,
+  "top_abs_mutation_position": 65,
+  "run_date": "2026-12-18",
+  "data_kind": "Real HBB sequence; untrained diagnostic multi-head attention block and fixed random readout; not biological residue importance",
+  "versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.14.1",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.8",
+    "torch": "2.2.2",
+    "biopython": "1.86"
+  },
+  "inputs": [
+    {
+      "file": "hbb.fasta",
+      "sha256": "419e7e0ceae33eac7726c3fb0c7df5075d039adf9a415c5e8cdf318805e2b3f1"
+    }
+  ]
+}

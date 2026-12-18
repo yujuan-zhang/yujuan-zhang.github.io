@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="dcterms.date" content="2026-11-30" />
+  <title>正类加权之后，逆公式为什么没能把概率修好？</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>body{font-family:system-ui,-apple-system,sans-serif;color:#243447;line-height:1.8;max-width:930px;margin:52px auto;padding:0 26px}h1{font-size:2.5rem;line-height:1.2;max-width:800px}h2{margin-top:2.5rem;color:#15354d}a{color:#087f83}img{width:100%;height:auto}pre{overflow:auto;padding:20px;background:#f1f5f9;border-radius:10px;font-size:14px;line-height:1.55}table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{padding:10px 14px;border-bottom:1px solid #d9e2eb;text-align:left}th{background:#eaf2f5}p:has(em){color:#61758a;font-size:.9rem}nav#TOC{background:#f5f8fc;border-radius:12px;padding:16px 25px;margin:25px 0}nav#TOC ul{list-style:none;padding-left:0}nav#TOC li{margin:2px 0}nav#TOC a{text-decoration:none;font-size:.9rem}.date{color:#61758a}@media(max-width:650px){body{margin-top:85px}h1{font-size:2rem}table{font-size:.8rem}td,th{padding:7px}}</style><style>.blog-language{position:fixed;right:24px;top:20px;z-index:1000;border:1px solid #087f8c;border-radius:7px;background:white;padding:7px 16px;text-decoration:none;color:#087f8c;box-shadow:0 2px 8px #0001}</style><script>document.addEventListener('DOMContentLoaded',function(){var zh=location.pathname.endsWith('index-chinese.html');var a=document.createElement('a');a.className='blog-language';a.href=zh?'index.html':'index-chinese.html';a.textContent=zh?'English':'Chinese';a.setAttribute('aria-label',zh?'Read in English':'阅读中文版');document.body.appendChild(a);});</script>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">正类加权之后，逆公式为什么没能把概率修好？</h1>
+<p class="date">2026-11-30</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#先固定比较再看公式"
+id="toc-先固定比较再看公式">先固定比较，再看公式</a></li>
+<li><a href="#逆公式究竟承诺了什么"
+id="toc-逆公式究竟承诺了什么">逆公式究竟承诺了什么</a></li>
+<li><a href="#混淆计数比单个准确率更能解释发生了什么"
+id="toc-混淆计数比单个准确率更能解释发生了什么">混淆计数，比单个准确率更能解释发生了什么</a></li>
+<li><a href="#变化并不只发生在截距上"
+id="toc-变化并不只发生在截距上">变化并不只发生在截距上</a></li>
+<li><a href="#权重阈值和校准各自回答什么"
+id="toc-权重阈值和校准各自回答什么">权重、阈值和校准，各自回答什么</a></li>
+<li><a href="#自己重跑" id="toc-自己重跑">自己重跑</a></li>
+</ul>
+</nav>
+<p><em>本篇于 2026 年 12 月 17
+日重写并实际运行分析；目录日期保留原每日文章日期。本版替换原来的简单算术笔记。</em></p>
+<p>给正类加权以后，模型多找到了几个恶性病例。接着，我用公式把输出“修正回真实概率”，灵敏度却掉了下来。公式错了吗？没有。问题是，我让一个群体最优公式去撤销一次有限样本、带正则化的模型拟合。</p>
+<p>这次不只推导两个数，而是并排检查拟合后的概率、系数和错误。做稀有细胞、变异或实验标签预测时，这些区别都值得保留。</p>
+<h2 id="先固定比较再看公式">先固定比较，再看公式</h2>
+<p>数据来自 <a
+href="https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic">WDBC
+公开细胞核形态特征集</a>：569 个观测、30 个特征，恶性编码为正类。<a
+href="examples/input-wdbc.csv">输入文件</a>保存了与温度缩放文章相同的
+298/100/171 训练、校准、测试划分。这里<strong>没有使用中间 100
+行校准数据</strong>。它是形态特征数据，不是
+RNA-seq，也不是稀有病筛查人群。</p>
+<p>StandardScaler 只在 298 行训练数据上拟合。两种逻辑回归都使用
+C=1、最多 2,000
+次迭代：一个不加权，另一个把正类权重设为五。五是本次预先声明的比较设置，不代表估计出了最佳临床代价。</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>scaler <span class="op">=</span> StandardScaler().fit(X[tr])</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>a, b <span class="op">=</span> scaler.transform(X[tr]), scaler.transform(X[te])</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>weighted <span class="op">=</span> LogisticRegression(C<span class="op">=</span><span class="dv">1</span>, max_iter<span class="op">=</span><span class="dv">2000</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    class_weight<span class="op">=</span>{<span class="dv">0</span>: <span class="dv">1</span>, <span class="dv">1</span>: <span class="dv">5</span>}).fit(a, y[tr])</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>q <span class="op">=</span> weighted.predict_proba(b)[:, <span class="dv">1</span>]</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>corrected <span class="op">=</span> q <span class="op">/</span> (<span class="dv">5</span> <span class="op">-</span> <span class="dv">4</span><span class="op">*</span>q)</span></code></pre></div>
+<h2 id="逆公式究竟承诺了什么">逆公式究竟承诺了什么</h2>
+<p>固定特征的真实阳性概率为 η 时，只给正项加权的 BCE 群体风险是 −wη
+log(q) − (1−η)log(1−q)。逐点最优值为 q = wη/(1−η+wη)，因此可反解 η =
+q/[w−(w−1)q]。在这个理想化条件下，q≥0.5 对应 η≥1/(w+1)。</p>
+<p>这里的 w 只作用于正标签项，并不是把正负两项一起放大。PyTorch 称前者为
+<a
+href="https://docs.pytorch.org/docs/2.15/generated/torch.nn.BCEWithLogitsLoss.html">pos_weight</a>。scikit-learn
+的二分类 class_weight
+对相应观测的似然贡献加权，但汇总方式和正则化约定仍然需要看清。</p>
+<p>公式假定输出达到了逐点的群体最优。一个只有线性 logit
+的模型，加上有限样本、相关特征和 L2 正则，并不保证达到它。</p>
+<figure>
+<img src="figures/weighting-audit.png"
+alt="概率对照、可靠性与不同阈值的表现" />
+<figcaption
+aria-hidden="true">概率对照、可靠性与不同阈值的表现</figcaption>
+</figure>
+<p><em>图 1：固定测试集上的实际预测。A
+为同一病例加权与不加权输出，粉色/青色表示恶性/良性。B
+为固定分箱可靠性图，附 Wilson 区间；样本数见<a
+href="examples/reliability-bins.csv">分箱表</a>。C
+的实线为灵敏度，虚线为特异度。这些曲线描述同一批 171
+个留出观测，没有用它们选择部署阈值。</em></p>
+<h2
+id="混淆计数比单个准确率更能解释发生了什么">混淆计数，比单个准确率更能解释发生了什么</h2>
+<table>
+<thead>
+<tr>
+<th>输出，阈值均为 0.5</th>
+<th style="text-align: right;">真阳性</th>
+<th style="text-align: right;">假阴性</th>
+<th style="text-align: right;">假阳性</th>
+<th style="text-align: right;">真阴性</th>
+<th style="text-align: right;">测试 NLL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不加权</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">107</td>
+<td style="text-align: right;">0.0771</td>
+</tr>
+<tr>
+<td>正类权重五</td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">102</td>
+<td style="text-align: right;">0.0997</td>
+</tr>
+<tr>
+<td>加权后逆公式修正</td>
+<td style="text-align: right;">57</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">107</td>
+<td style="text-align: right;">0.0993</td>
+</tr>
+</tbody>
+</table>
+<p>加权后多找出三个恶性病例，同时多出五个假阳性。准确率从 97.66% 降到
+96.49%，但不能只凭这一下降判断取舍有没有用。</p>
+<p>逆修正消除了 0.5
+阈值下的假阳性，却也丢掉了加权模型原来找出的六个真阳性。修正后的 AUROC
+与<strong>加权模型</strong>完全相同，因为 w
+为正时逆变换保持排序；它却不等于不加权模型的
+AUROC。分别训练的两个模型，已经把部分样本排出了不同顺序。</p>
+<p>修正后 Brier 分数为 0.03209，不加权模型为
+0.02154。这次实验中，逆公式既没有保证概率校准，也没有恢复不加权模型的预测。数据里的不吻合应该留下，而不是拿公式把它解释掉。</p>
+<h2 id="变化并不只发生在截距上">变化并不只发生在截距上</h2>
+<figure>
+<img src="figures/weighting-coefficients.png"
+alt="系数变化与正则化尺度对照" />
+<figcaption aria-hidden="true">系数变化与正则化尺度对照</figcaption>
+</figure>
+<p><em>图
+2：左图比较同一训练标准化空间中的系数，标注变化最大的五个特征。右图比较逆修正输出与不加权输出；橙色对照将
+C
+除以训练权重均值，控制整体权重尺度。这仍然是加权拟合，不是真实概率的参照估计器。</em></p>
+<p>如果加权只是在截距上加了
+log(w)，逆公式便能把这个偏移撤销。但左图能看到斜率也改变了。这是检查模型行为的证据，不代表系数就是生物学因果效应。</p>
+<p>还有一个实现细节：观测权重整体放大，会改变似然总和与惩罚项的相对尺度。因此我额外运行了
+C
+除以训练权重均值的对照。它能控制一种尺度变化，却不能撤销正负观测相对重要性的变化，也不能让错误指定的线性模型变正确。<a
+href="examples/analysis-results.json">结果
+JSON</a>保存了这个对照的分数。</p>
+<h2 id="权重阈值和校准各自回答什么">权重、阈值和校准，各自回答什么</h2>
+<p>阈值改变已经拟合好的分数如何变成决策；类别权重改变训练目标，系数和排序都可能跟着变；校准则尝试让分数对应合理的事件频率。这几步有联系，但没有哪一步能独自代替其他步骤。</p>
+<p>做实验标签预测时，先明确阳性定义、采样设计，以及实验预算或决策代价。如果训练样本经过病例对照式富集，部署时的先验变化又是另一回事。撤销训练权重，不等于修正真实候选库的命中率。</p>
+<p>把概率估计和决策评价分开。在开发数据里比较合理的不加权/加权基线，避免读最终测试标签来选策略，再一起看混淆计数与概率分数。即使在这
+171 个历史观测上表现很好，也不能自动外推到新实验室或新人群。</p>
+<p>逆公式有价值。它帮助理解理想目标的含义，但不是对拟合模型的一次校准认证。</p>
+<h2 id="自己重跑">自己重跑</h2>
+<p>在本文目录运行 <code>python examples/analyze.py</code>。<a
+href="examples/analyze.py">完整分析</a>、<a
+href="examples/common.py">本地辅助函数</a>、<a
+href="examples/input-wdbc.csv">包含固定划分 ID 的输入表</a>和<a
+href="examples/analysis-results.json">机器可读结果</a>均已附上。脚本读取
+scikit-learn 自带的 WDBC，重新写出划分表；可将其 SHA-256 与结果 JSON
+对照。运行环境为 Python 3.11、NumPy 2.2.6、pandas 2.3.3、SciPy
+1.14.1、scikit-learn 1.8.0、Matplotlib 3.10.8。</p>
+<p>配图的 PNG 与可编辑 SVG
+都由实际预测生成。这是公开观测数据上的计算，不是模拟队列、神经网络性能评测，也不是所引论文的实验复现。一个历史数据集和一次固定划分，不能支持临床性能承诺。</p>
+</body>
+</html>

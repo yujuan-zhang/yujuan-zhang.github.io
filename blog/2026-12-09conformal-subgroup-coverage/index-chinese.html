@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="dcterms.date" content="2026-12-09" />
+  <meta name="description" content="Measured GB1 residuals expose input-defined subgroup failures and the infinite interval required when a group has no calibration observations." />
+  <title>总体覆盖 89.6%，靠近野生型的一组却只有 59.2%</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>body{font-family:system-ui,-apple-system,sans-serif;color:#243447;line-height:1.8;max-width:930px;margin:52px auto;padding:0 26px}h1{font-size:2.5rem;line-height:1.2;max-width:800px}h2{margin-top:2.5rem;color:#15354d}a{color:#087f83}img{width:100%;height:auto}pre{overflow:auto;padding:20px;background:#f1f5f9;border-radius:10px;font-size:14px;line-height:1.55}table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{padding:10px 14px;border-bottom:1px solid #d9e2eb;text-align:left}th{background:#eaf2f5}p:has(em){color:#61758a;font-size:.9rem}nav#TOC{background:#f5f8fc;border-radius:12px;padding:16px 25px;margin:25px 0}nav#TOC ul{list-style:none;padding-left:0}nav#TOC li{margin:2px 0}nav#TOC a{text-decoration:none;font-size:.9rem}.date{color:#61758a}@media(max-width:650px){body{margin-top:85px}h1{font-size:2rem}table{font-size:.8rem}td,th{padding:7px}}</style><style>.blog-language{position:fixed;right:24px;top:20px;z-index:1000;border:1px solid #087f8c;border-radius:7px;background:white;padding:7px 16px;text-decoration:none;color:#087f8c;box-shadow:0 2px 8px #0001}</style><script>document.addEventListener('DOMContentLoaded',function(){var zh=location.pathname.endsWith('index-chinese.html');var a=document.createElement('a');a.className='blog-language';a.href=zh?'index.html':'index-chinese.html';a.textContent=zh?'English':'Chinese';a.setAttribute('aria-label',zh?'Read in English':'阅读中文版');document.body.appendChild(a);});</script>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">总体覆盖 89.6%，靠近野生型的一组却只有 59.2%</h1>
+<p class="date">2026-12-09</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#只拟合一次再分开校准与评估"
+id="toc-只拟合一次再分开校准与评估">只拟合一次，再分开校准与评估</a></li>
+<li><a href="#按组校准改变了什么"
+id="toc-按组校准改变了什么">按组校准，改变了什么？</a></li>
+<li><a href="#分组规则要在预测时就能使用"
+id="toc-分组规则要在预测时就能使用">分组规则，要在预测时就能使用</a></li>
+</ul>
+</nav>
+<p><em>2026 年 12 月 18 日重写并运行分析，保留原归档日期。</em></p>
+<p>总体覆盖率接近
+90%，不代表我们关心的每类变体都受到同样保护。进一步按组校准，也不能让稀缺证据凭空变多。</p>
+<p>这次使用实测 GB1 fitness，按输入相对野生型 <code>VDGV</code> 的
+Hamming 距离分组。分组不看预测误差，也不需要先知道测试结果。</p>
+<h2 id="只拟合一次再分开校准与评估">只拟合一次，再分开校准与评估</h2>
+<p>用四个类别残基，拟合自然对数
+<code>log(1 + 相对 fitness)</code>。固定随机划分为 20,000 条训练、3,000
+条校准、10,000 条测试；直方图梯度提升回归器最多 150
+轮，保留内部自动早停，十五个叶节点、L2 为 1。</p>
+<p><a href="examples/gb1.csv">实测源表</a>由 GraphFLA
+保存。随机文库内划分，不能证明新蛋白或新 assay
+的泛化，近缘变体也不是独立供者。</p>
+<p>对绝对残差使用有限样本 90% 排名。统一校准得到半宽
+<strong>0.05069</strong>，给所有测试变体相同的 log1p 尺度区间。</p>
+<figure>
+<img src="figures/subgroup-coverage.png"
+alt="按输入距离分组的覆盖率，以及校准残差分布。" />
+<figcaption
+aria-hidden="true">按输入距离分组的覆盖率，以及校准残差分布。</figcaption>
+</figure>
+<p><em>实际拟合与留出测量。误差线是观测比例的描述性 Wilson
+二项区间，不是 conformal
+条件保证或供者层面的不确定性。右图只使用校准残差，阈值没有用测试结果选择。</em></p>
+<p>总体测试覆盖为 <strong>89.62%</strong>，但距离为二的一组只有
+<strong>74/125，即 59.2%</strong>。距离为三时为
+<strong>79.47%</strong>；距离为四的变体有 8,166
+条，占测试集大多数，覆盖达到 <strong>92.22%</strong>。</p>
+<p>总体数字主要由人数最多的一组撑起来。边际保证从来没有承诺，每一种输入邻域都获得相同保护。</p>
+<h2 id="按组校准改变了什么">按组校准，改变了什么？</h2>
+<p>分别校准后，距离二的半宽增至 <strong>0.14096</strong>，覆盖提高到
+<strong>104/125，即 83.2%</strong>。距离三达到
+<strong>90.03%</strong>；距离四的区间变窄，覆盖为
+<strong>89.55%</strong>。</p>
+<p>总体为
+<strong>89.56%</strong>，几乎没变。真正发生的是区间宽度和保护程度重新分配，不是总分自动提高。</p>
+<figure>
+<img src="figures/subgroup-support.png"
+alt="每个组的阈值，究竟由多少证据支撑。" />
+<figcaption
+aria-hidden="true">每个组的阈值，究竟由多少证据支撑。</figcaption>
+</figure>
+<p><em>精确记录校准数、测试数和 log1p-fitness
+半宽。无穷大保留为无穷大。距离零或一的组没有校准记录，测试也只有四条。</em></p>
+<p>最近野生型的一组，<strong>校准数为零</strong>，保守排名规则只能给出无界区间。测试覆盖
+100% 很容易做到，却不说明模型理解了这类变体。</p>
+<p>距离二也只有 37 条校准记录。本次 83.2% 的覆盖，不足以单独推翻按组
+conformal
+的保证：相关保证平均了满足前提时的校准随机性，并不要求每次选定校准集后都达到
+90%。小组可能碰巧得到过于乐观的阈值。</p>
+<h2 id="分组规则要在预测时就能使用">分组规则，要在预测时就能使用</h2>
+<p>按残基模式或输入距离分组，可以在测量结果出来之前完成。按“真实高
+fitness
+变体”分组，一般不能用来给尚未测量的候选选择区间。事后按错误分组有诊断价值，但不自动成为可部署的校准规则。</p>
+<p><a
+href="https://arxiv.org/abs/2107.07511">共形预测教程</a>讨论了边际与条件保护的区别。真实单细胞任务还要考虑供者、批次和细胞依赖，逐细胞划分不能直接支持新供者的保证。</p>
+<p>运行 <code>python examples/analyze.py</code> 可从<a
+href="examples/gb1-regression-scores.csv">冻结回归输出</a>复算。<a
+href="examples/residuals.csv">残差</a>、<a
+href="examples/group-coverage.csv">分组指标</a>和<a
+href="examples/analysis-results.json">结果</a>均已保存，<code>python examples/fit-source-model.py</code>
+可重建源模型。每一个子群百分比旁边，都应该放上样本量和区间宽度。</p>
+</body>
+</html>

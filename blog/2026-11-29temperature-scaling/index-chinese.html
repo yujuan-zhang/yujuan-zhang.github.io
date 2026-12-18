@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="dcterms.date" content="2026-11-29" />
+  <title>温度缩放之后，为什么测试集反而变差了？</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>body{font-family:system-ui,-apple-system,sans-serif;color:#243447;line-height:1.8;max-width:930px;margin:52px auto;padding:0 26px}h1{font-size:2.5rem;line-height:1.2;max-width:800px}h2{margin-top:2.5rem;color:#15354d}a{color:#087f83}img{width:100%;height:auto}pre{overflow:auto;padding:20px;background:#f1f5f9;border-radius:10px;font-size:14px;line-height:1.55}table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{padding:10px 14px;border-bottom:1px solid #d9e2eb;text-align:left}th{background:#eaf2f5}p:has(em){color:#61758a;font-size:.9rem}nav#TOC{background:#f5f8fc;border-radius:12px;padding:16px 25px;margin:25px 0}nav#TOC ul{list-style:none;padding-left:0}nav#TOC li{margin:2px 0}nav#TOC a{text-decoration:none;font-size:.9rem}.date{color:#61758a}@media(max-width:650px){body{margin-top:85px}h1{font-size:2rem}table{font-size:.8rem}td,th{padding:7px}}</style><style>.blog-language{position:fixed;right:24px;top:20px;z-index:1000;border:1px solid #087f8c;border-radius:7px;background:white;padding:7px 16px;text-decoration:none;color:#087f8c;box-shadow:0 2px 8px #0001}</style><script>document.addEventListener('DOMContentLoaded',function(){var zh=location.pathname.endsWith('index-chinese.html');var a=document.createElement('a');a.className='blog-language';a.href=zh?'index.html':'index-chinese.html';a.textContent=zh?'English':'Chinese';a.setAttribute('aria-label',zh?'Read in English':'阅读中文版');document.body.appendChild(a);});</script>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">温度缩放之后，为什么测试集反而变差了？</h1>
+<p class="date">2026-11-29</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#先说清楚这次分析的是什么"
+id="toc-先说清楚这次分析的是什么">先说清楚，这次分析的是什么</a></li>
+<li><a href="#一个温度两个不同职责的数据集"
+id="toc-一个温度两个不同职责的数据集">一个温度，两个不同职责的数据集</a></li>
+<li><a href="#测试集没有跟着变好"
+id="toc-测试集没有跟着变好">测试集没有跟着变好</a></li>
+<li><a href="#再往下看哪些样本把平均值推高了"
+id="toc-再往下看哪些样本把平均值推高了">再往下看，哪些样本把平均值推高了</a></li>
+<li><a href="#如果换成细胞类型分类我会保留什么"
+id="toc-如果换成细胞类型分类我会保留什么">如果换成细胞类型分类，我会保留什么</a></li>
+<li><a href="#自己重跑" id="toc-自己重跑">自己重跑</a></li>
+</ul>
+</nav>
+<p><em>本篇于 2026 年 12 月 17
+日重写并实际运行分析；目录日期保留原每日文章日期。本版替换原来的简单算术笔记。</em></p>
+<p>我在校准集上拟合了一个温度，看到损失下降，然后打开一直没碰的测试集结果：损失反而升高了。程序没报错，它忠实地完成了指定的优化。</p>
+<p>这比一张“校准前差、校准后好”的示意图更值得看。下面把数据、选择过程和这个不太漂亮的结果一起留下。</p>
+<h2 id="先说清楚这次分析的是什么">先说清楚，这次分析的是什么</h2>
+<p><a
+href="https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic">Wisconsin
+Diagnostic Breast Cancer（WDBC）</a>有 569
+个病例，每例包含从乳腺肿块细针穿刺图像中提取的 30
+个细胞核形态特征。<strong>这不是 RNA
+表达矩阵</strong>，本次也没有读取病理原图。为方便解释，我把恶性编码成
+1；scikit-learn 原数据中恶性恰好编码为 0，直接把原来的 1
+当阳性，就会把解释反过来。</p>
+<p>使用种子 17 分层留出 171 行测试数据，再用种子 18 将其余数据拆成 298
+行训练、100 行校准。<a
+href="examples/input-wdbc.csv">输入表</a>记录每行归属。模型是直方图梯度提升分类器：100
+次迭代、最多七个叶节点、叶节点最少 15 个样本、L2 正则为
+1。参数预先固定，没有根据测试结果挑模型。这是树模型，不是校准论文中的神经网络。</p>
+<h2
+id="一个温度两个不同职责的数据集">一个温度，两个不同职责的数据集</h2>
+<p>对二分类决策分数 z，概率变为 sigmoid(z/T)，其中 T 必须为正。我只用
+<strong>100 行校准数据</strong>最小化负对数似然，在 0.1–10
+范围内搜索温度；优化的是 log(T)。测试标签不参与选择。</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>zc <span class="op">=</span> model.decision_function(X[cal])</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>objective <span class="op">=</span> <span class="kw">lambda</span> logT: log_loss(</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    y[cal], expit(zc <span class="op">/</span> np.exp(logT)), labels<span class="op">=</span>[<span class="dv">0</span>, <span class="dv">1</span>]</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>opt <span class="op">=</span> minimize_scalar(objective,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    bounds<span class="op">=</span>(np.log(<span class="fl">.1</span>), np.log(<span class="dv">10</span>)), method<span class="op">=</span><span class="st">&quot;bounded&quot;</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>T <span class="op">=</span> np.exp(opt.x)</span></code></pre></div>
+<p>实际得到 <strong>T =
+0.844</strong>，小于一。也就是说，校准数据要求模型变得更自信，而不是更保守。校准集
+NLL 从 <strong>0.0630 降到
+0.0614</strong>。“温度缩放”不等于“总是给模型降温”。</p>
+<figure>
+<img src="figures/calibration-audit.png"
+alt="温度选择、测试可靠性与逐样本概率变化" />
+<figcaption
+aria-hidden="true">温度选择、测试可靠性与逐样本概率变化</figcaption>
+</figure>
+<p><em>图 1：公开 WDBC 数据上的实际计算。A 为校准目标和所选温度。B
+将测试概率划成六个固定宽度区间，区间样本数见<a
+href="examples/reliability-bins.csv">分箱表</a>，误差线为观测恶性比例的逐点
+Wilson 95% 区间。C 展示同一测试样本缩放前后的概率，黑圈标记 0.5
+阈值下的错误。测试标签用于评价，不用于选温度；样本很少的区间不能提供精确校准证据。</em></p>
+<h2 id="测试集没有跟着变好">测试集没有跟着变好</h2>
+<table>
+<thead>
+<tr>
+<th>固定测试集指标</th>
+<th style="text-align: right;">缩放前</th>
+<th style="text-align: right;">缩放后</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>负对数似然 NLL</td>
+<td style="text-align: right;">0.10955</td>
+<td style="text-align: right;">0.11465</td>
+</tr>
+<tr>
+<td>Brier 分数</td>
+<td style="text-align: right;">0.03574</td>
+<td style="text-align: right;">0.03708</td>
+</tr>
+<tr>
+<td>AUROC</td>
+<td style="text-align: right;">0.99460</td>
+<td style="text-align: right;">0.99460</td>
+</tr>
+<tr>
+<td>0.5 阈值准确率</td>
+<td style="text-align: right;">95.32%</td>
+<td style="text-align: right;">95.32%</td>
+</tr>
+</tbody>
+</table>
+<p>这次划分中，NLL 和 Brier 都略微变差，排序和 0.5
+阈值的分类结果则完全不变。二者并不矛盾：一个样本仍然分对，不代表给它的概率更合适。</p>
+<p>可能发生了什么？温度只由 100
+行数据估计；校准集和测试集里的少数错误未必相同，而 NLL
+对自信的错误惩罚很重。模型约束也很强：一个温度能改变尖锐程度，却不能分别修正偏移、某个子群或任意形式的分数畸变。本次运行不足以区分这些因素各贡献了多少。</p>
+<p>可靠性图也要带着样本数读。只有几个病例的区间，多错一个就可能移动很远。把几个点连成线，不会让估计突然变精确。这里使用固定分箱是为了透明比较，不是说六个区间具有特殊正确性。</p>
+<h2
+id="再往下看哪些样本把平均值推高了">再往下看，哪些样本把平均值推高了</h2>
+<figure>
+<img src="figures/calibration-errors.png"
+alt="逐样本损失变化及配对 bootstrap" />
+<figcaption aria-hidden="true">逐样本损失变化及配对
+bootstrap</figcaption>
+</figure>
+<p><em>图 2：左侧按变化大小排列每个测试样本的
+ΔNLL，粉色表示分类错误。右侧对固定测试预测进行 2,000 次配对行
+bootstrap，阴影为百分位区间。没有在 bootstrap
+中重新训练模型或重新拟合温度。</em></p>
+<p>平均测试 ΔNLL 为 <strong>+0.00510</strong>，描述性的配对 bootstrap
+95% 区间约为 <strong>−0.00280 至
++0.01515</strong>，跨过零。能够支持的结论很有限：这次选出的温度没有改善所观察到的测试分数，小样本下差异也不确定。它不能证明温度缩放普遍有害。</p>
+<p>这里的 bootstrap
+只反映固定模型、固定温度下测试行的抽样变异，不包含训练集、校准集和模型选择的不确定性。重复整套拟合—校准—评估，才是在问更广的稳定性问题；外部队列又是另一个问题。本次没有执行这两种验证。</p>
+<h2
+id="如果换成细胞类型分类我会保留什么">如果换成细胞类型分类，我会保留什么</h2>
+<p><a href="https://proceedings.mlr.press/v70/guo17a.html">Guo
+等人的原论文</a>给出了有用的事后校准方法，但不能替具体模型出具改善证明。用于细胞分类时，如果目标是泛化到新供体，划分就应保留相应供体边界，预处理和校准也要放在正确的开发分区。同一供体的几百个细胞，不会自动变成几百个独立供体验证单位。</p>
+<p>还要明确概率对应什么。多分类正温度保持单个样本的获胜类别，却不保证不同样本之间的置信度排序不变；本文
+AUROC
+不变说的是<strong>二分类</strong>。稀有细胞类型也可能与总体有不同的校准表现，不能靠一条总体可靠性曲线替它作结论。</p>
+<p>这次最值得保留的不是某个获胜方法，而是一条有效的评估边界：校准集负责选
+T，未参与选择的测试集可以给出不同意见。</p>
+<h2 id="自己重跑">自己重跑</h2>
+<p>在本文目录运行 <code>python examples/analyze.py</code>。<a
+href="examples/analyze.py">完整分析</a>、<a
+href="examples/common.py">本地辅助函数</a>、<a
+href="examples/input-wdbc.csv">包含固定划分 ID 的输入表</a>和<a
+href="examples/analysis-results.json">机器可读结果</a>均已附上。脚本读取
+scikit-learn 自带的 WDBC，重新写出划分表；可将其 SHA-256 与结果 JSON
+对照。运行环境为 Python 3.11、NumPy 2.2.6、pandas 2.3.3、SciPy
+1.14.1、scikit-learn 1.8.0、Matplotlib 3.10.8。</p>
+<p>配图的 PNG 与可编辑 SVG
+都由实际预测生成。这是公开观测数据上的计算，不是模拟队列、神经网络性能评测，也不是所引论文的实验复现。一个历史数据集和一次固定划分，不能支持临床性能承诺。</p>
+</body>
+</html>

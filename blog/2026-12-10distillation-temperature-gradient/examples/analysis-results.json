@@ -1,0 +1,317 @@
+{
+  "n_train": 1582,
+  "n_test": 1056,
+  "teacher_accuracy": 0.9498106060606061,
+  "hard_only_baseline": [
+    {
+      "seed": 17,
+      "accuracy": 0.9289772727272727,
+      "nll": 0.24708070328949586
+    },
+    {
+      "seed": 18,
+      "accuracy": 0.9299242424242424,
+      "nll": 0.2430615072018225
+    }
+  ],
+  "teacher_nll": 0.1373125368827267,
+  "student_metrics": [
+    {
+      "seed": 17,
+      "T": 1.0,
+      "scaled": false,
+      "accuracy": 0.9289772727272727,
+      "nll": 0.24993748235481425
+    },
+    {
+      "seed": 17,
+      "T": 1.0,
+      "scaled": true,
+      "accuracy": 0.9289772727272727,
+      "nll": 0.24993748235481425
+    },
+    {
+      "seed": 17,
+      "T": 2.0,
+      "scaled": false,
+      "accuracy": 0.9185606060606061,
+      "nll": 0.2558203791073897
+    },
+    {
+      "seed": 17,
+      "T": 2.0,
+      "scaled": true,
+      "accuracy": 0.9327651515151515,
+      "nll": 0.20275222318465513
+    },
+    {
+      "seed": 17,
+      "T": 4.0,
+      "scaled": false,
+      "accuracy": 0.9166666666666666,
+      "nll": 0.28326888265408434
+    },
+    {
+      "seed": 17,
+      "T": 4.0,
+      "scaled": true,
+      "accuracy": 0.9308712121212122,
+      "nll": 0.2042389706308289
+    },
+    {
+      "seed": 17,
+      "T": 8.0,
+      "scaled": false,
+      "accuracy": 0.9147727272727273,
+      "nll": 0.3138729812936258
+    },
+    {
+      "seed": 17,
+      "T": 8.0,
+      "scaled": true,
+      "accuracy": 0.9232954545454546,
+      "nll": 0.2220487567494712
+    },
+    {
+      "seed": 18,
+      "T": 1.0,
+      "scaled": false,
+      "accuracy": 0.9289772727272727,
+      "nll": 0.24585527240827162
+    },
+    {
+      "seed": 18,
+      "T": 1.0,
+      "scaled": true,
+      "accuracy": 0.9289772727272727,
+      "nll": 0.24585527240827162
+    },
+    {
+      "seed": 18,
+      "T": 2.0,
+      "scaled": false,
+      "accuracy": 0.915719696969697,
+      "nll": 0.24949908384410271
+    },
+    {
+      "seed": 18,
+      "T": 2.0,
+      "scaled": true,
+      "accuracy": 0.9318181818181818,
+      "nll": 0.2005415797214911
+    },
+    {
+      "seed": 18,
+      "T": 4.0,
+      "scaled": false,
+      "accuracy": 0.9128787878787878,
+      "nll": 0.27547101375737854
+    },
+    {
+      "seed": 18,
+      "T": 4.0,
+      "scaled": true,
+      "accuracy": 0.9299242424242424,
+      "nll": 0.2038410472140156
+    },
+    {
+      "seed": 18,
+      "T": 8.0,
+      "scaled": false,
+      "accuracy": 0.9128787878787878,
+      "nll": 0.30555357610681755
+    },
+    {
+      "seed": 18,
+      "T": 8.0,
+      "scaled": true,
+      "accuracy": 0.9214015151515151,
+      "nll": 0.22202078484581
+    }
+  ],
+  "initial_gradients": [
+    {
+      "temperature": 1.0,
+      "raw_logit_gradient_l2": 0.0213212146410482,
+      "T2_scaled_logit_gradient_l2": 0.0213212146410482
+    },
+    {
+      "temperature": 2.0,
+      "raw_logit_gradient_l2": 0.009645999711133958,
+      "T2_scaled_logit_gradient_l2": 0.03858399884453583
+    },
+    {
+      "temperature": 4.0,
+      "raw_logit_gradient_l2": 0.0030687748813582666,
+      "T2_scaled_logit_gradient_l2": 0.049100398101732265
+    },
+    {
+      "temperature": 8.0,
+      "raw_logit_gradient_l2": 0.0007029781982380634,
+      "T2_scaled_logit_gradient_l2": 0.044990604687236056
+    }
+  ],
+  "class_recall": [
+    {
+      "method": "student_unscaled",
+      "cell_type": "B cells",
+      "n": 137,
+      "recall": 1.0
+    },
+    {
+      "method": "student_unscaled",
+      "cell_type": "CD14+ Monocytes",
+      "n": 192,
+      "recall": 0.9895833333333334
+    },
+    {
+      "method": "student_unscaled",
+      "cell_type": "CD4 T cells",
+      "n": 458,
+      "recall": 0.9934497816593887
+    },
+    {
+      "method": "student_unscaled",
+      "cell_type": "CD8 T cells",
+      "n": 126,
+      "recall": 0.5238095238095238
+    },
+    {
+      "method": "student_unscaled",
+      "cell_type": "Dendritic cells",
+      "n": 15,
+      "recall": 0.06666666666666667
+    },
+    {
+      "method": "student_unscaled",
+      "cell_type": "FCGR3A+ Monocytes",
+      "n": 60,
+      "recall": 0.9333333333333333
+    },
+    {
+      "method": "student_unscaled",
+      "cell_type": "Megakaryocytes",
+      "n": 6,
+      "recall": 1.0
+    },
+    {
+      "method": "student_unscaled",
+      "cell_type": "NK cells",
+      "n": 62,
+      "recall": 0.9193548387096774
+    },
+    {
+      "method": "student_scaled",
+      "cell_type": "B cells",
+      "n": 137,
+      "recall": 1.0
+    },
+    {
+      "method": "student_scaled",
+      "cell_type": "CD14+ Monocytes",
+      "n": 192,
+      "recall": 0.9895833333333334
+    },
+    {
+      "method": "student_scaled",
+      "cell_type": "CD4 T cells",
+      "n": 458,
+      "recall": 0.9934497816593887
+    },
+    {
+      "method": "student_scaled",
+      "cell_type": "CD8 T cells",
+      "n": 126,
+      "recall": 0.6190476190476191
+    },
+    {
+      "method": "student_scaled",
+      "cell_type": "Dendritic cells",
+      "n": 15,
+      "recall": 0.13333333333333333
+    },
+    {
+      "method": "student_scaled",
+      "cell_type": "FCGR3A+ Monocytes",
+      "n": 60,
+      "recall": 0.9666666666666667
+    },
+    {
+      "method": "student_scaled",
+      "cell_type": "Megakaryocytes",
+      "n": 6,
+      "recall": 1.0
+    },
+    {
+      "method": "student_scaled",
+      "cell_type": "NK cells",
+      "n": 62,
+      "recall": 0.9193548387096774
+    },
+    {
+      "method": "teacher",
+      "cell_type": "B cells",
+      "n": 137,
+      "recall": 0.9927007299270073
+    },
+    {
+      "method": "teacher",
+      "cell_type": "CD14+ Monocytes",
+      "n": 192,
+      "recall": 0.9895833333333334
+    },
+    {
+      "method": "teacher",
+      "cell_type": "CD4 T cells",
+      "n": 458,
+      "recall": 0.9694323144104804
+    },
+    {
+      "method": "teacher",
+      "cell_type": "CD8 T cells",
+      "n": 126,
+      "recall": 0.8174603174603174
+    },
+    {
+      "method": "teacher",
+      "cell_type": "Dendritic cells",
+      "n": 15,
+      "recall": 0.6666666666666666
+    },
+    {
+      "method": "teacher",
+      "cell_type": "FCGR3A+ Monocytes",
+      "n": 60,
+      "recall": 0.9833333333333333
+    },
+    {
+      "method": "teacher",
+      "cell_type": "Megakaryocytes",
+      "n": 6,
+      "recall": 1.0
+    },
+    {
+      "method": "teacher",
+      "cell_type": "NK cells",
+      "n": 62,
+      "recall": 0.8870967741935484
+    }
+  ],
+  "run_date": "2026-12-18",
+  "data_kind": "Processed PBMC archived PCs and Louvain annotations; actual logistic teacher / linear student fits; not independent biological truth",
+  "versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.14.1",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.8",
+    "torch": "2.2.2",
+    "biopython": "1.86"
+  },
+  "inputs": [
+    {
+      "file": "pbmc3k-blog.h5ad",
+      "sha256": "0db367b991dd95809732b218539ede489bea99113807f62ebd7ccc970025fe38"
+    }
+  ]
+}

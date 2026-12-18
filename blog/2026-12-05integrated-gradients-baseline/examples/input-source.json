@@ -1,0 +1,12 @@
+{
+  "url": "https://raw.githubusercontent.com/COLA-Laboratory/GraphFLA/main/data/BioSequence/Wu2016_GB1.csv",
+  "primary": "https://doi.org/10.7554/eLife.16965",
+  "note": "Measured GB1 table mirrored by GraphFLA; 149361 records. Imputed variants excluded. Source CSV bundled.",
+  "download_date": "2026-12-18",
+  "inputs": [
+    {
+      "file": "gb1.csv",
+      "sha256": "5bf1bfe87334086f3097c41ef7e4fd2d1c6cc35d284ff6884b62c583f6906479"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "train_unique_variants": 4500,
+  "members": 8,
+  "summary": [
+    {
+      "group": "position54=A shift",
+      "n": 2000,
+      "mae": 0.16603111118019523,
+      "mean_member_sd": 0.014193076347790816,
+      "sd_error_spearman": 0.6806124591531147
+    },
+    {
+      "group": "position54=V holdout",
+      "n": 2000,
+      "mae": 0.02285920521245848,
+      "mean_member_sd": 0.01531644967605385,
+      "sd_error_spearman": 0.7556227934056984
+    }
+  ],
+  "posthoc_case": {
+    "sequence": "TDNA",
+    "group": "position54=A shift",
+    "observed_log1p": 0.34751511116661127,
+    "mean": 0.00018386051565247546,
+    "between_model_sd": 0.0009391994821959777,
+    "absolute_error": 0.34733125065095877
+  },
+  "case_member_predictions": [
+    -0.0009702164513503313,
+    0.001352673889798361,
+    -0.0003283494553700909,
+    0.001093598889076015,
+    -5.210513891919195e-05,
+    0.00021979476655341917,
+    -0.0011850450566533058,
+    0.0013405326820849284
+  ],
+  "run_date": "2026-12-18",
+  "data_kind": "Measured GB1 fitness; bootstrap gradient-boosted regressors, not deep/Bayesian ensembles; residue-specific constructed input shift",
+  "versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.14.1",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.8",
+    "torch": "2.2.2",
+    "biopython": "1.86"
+  },
+  "inputs": [
+    {
+      "file": "gb1.csv",
+      "sha256": "5bf1bfe87334086f3097c41ef7e4fd2d1c6cc35d284ff6884b62c583f6906479"
+    }
+  ]
+}

@@ -125,11 +125,40 @@ ul.task-list li input[type="checkbox"] {
     <a class="nav-link" href="../../talks_pubs.html"> 
 <span class="menu-text">Publications</span></a>
   </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="../../blog.html"> <i class="bi bi-lightning-charge-fill" role="img">
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-blog" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+      <i class="bi bi-bookmark-fill" role="img">
 </i> 
-<span class="menu-text">Blog</span></a>
+ <span class="menu-text">Blog</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-blog">    
+        <li>
+    <a class="dropdown-item" href="../../blog.html">
+ <span class="dropdown-text">All Blog Posts</span></a>
   </li>  
+        <li><hr class="dropdown-divider"></li>
+        <li>
+    <a class="dropdown-item" href="../../blog.html#topic=sequencing">
+ <span class="dropdown-text">Sequencing &amp; Multiomics</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../blog.html#topic=machine-learning">
+ <span class="dropdown-text">Machine Learning &amp; DL</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../blog.html#topic=statistics">
+ <span class="dropdown-text">Statistics &amp; Study Design</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../blog.html#topic=workflows">
+ <span class="dropdown-text">Workflows &amp; Reproducibility</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../blog.html#topic=notes">
+ <span class="dropdown-text">Research Notes</span></a>
+  </li>  
+    </ul>
+  </li>
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item compact">
@@ -210,17 +239,17 @@ ul.task-list li input[type="checkbox"] {
 <p>Most bioinformatics errors are not exotic. They are an index that starts at the wrong number, a genome build nobody wrote down, or a stray space in a shell command. They are easy to make, hard to spot, and often fail silently: the pipeline finishes and the output looks reasonable.</p>
 <section id="counting-is-harder-than-it-looks" class="level2">
 <h2 class="anchored" data-anchor-id="counting-is-harder-than-it-looks">1. Counting Is Harder Than It Looks</h2>
-<p><strong>Coordinate systems differ between file formats.</strong> BED intervals are 0-based and half-open, while GTF and GFF are 1-based and closed. The first base of a chromosome is <code>0</code> in BED and <code>1</code> in GTF. Converting between them without adjusting the start position shifts every feature by one base, which is enough to change a codon or miss a splice site.</p>
+<p><strong>Coordinate systems differ between file formats.</strong> BED intervals are 0-based and half-open, while GTF and GFF are 1-based and closed. The first base of a chromosome is <code>0</code> in BED and <code>1</code> in GTF. For a nonempty interval, BED [start, end) converts to GTF/GFF [start + 1, end]. The reverse conversion subtracts one from the start and leaves the end unchanged. Missing that conversion changes the boundary and interval length; it does not necessarily translate the whole interval by one base.</p>
 <p><strong>Programming languages use different index origins.</strong> Python counts from 0; R counts from 1. Code ported from one language to the other can run without errors and still return the neighbouring element.</p>
-<p><strong>Chromosome names should not be sorted as plain text.</strong> A plain text sort places <code>chr10</code> before <code>chr2</code>, breaking the usual numeric order. Use a natural sort to obtain <code>chr1</code>, <code>chr2</code>, …, <code>chr10</code>; for interval files such as BED, also sort by start coordinate within each chromosome.</p>
+<p><strong>Chromosome ordering must match the downstream tool.</strong> Lexicographic order places <code>chr10</code> before <code>chr2</code>, but it can still be a valid sorting convention. Use the same chromosome order for all inputs, preferably the reference genome order when required; also sort by start within each chromosome. Natural sorting is convenient for display, not a universal requirement. <a href="https://bedtools.readthedocs.io/en/latest/content/tools/sort.html">BEDTools sort</a> supports explicit genome order.</p>
 <blockquote class="blockquote">
 <p><strong>Good practice:</strong> When a coordinate crosses a format or language boundary, check one known feature by hand, such as the start of a well-studied gene, before trusting the conversion.</p>
 </blockquote>
 </section>
 <section id="the-data-do-not-match-what-you-think" class="level2">
 <h2 class="anchored" data-anchor-id="the-data-do-not-match-what-you-think">2. The Data Do Not Match What You Think</h2>
-<p><strong>Genome builds must stay consistent.</strong> Reads aligned to hg19 but viewed against hg38 annotation appear to fall outside exons. Every reference file, index and annotation must come from the same assembly and, ideally, the same release.</p>
-<p><strong>Strand matters.</strong> A feature on the minus strand must be reverse-complemented before its sequence is used. Forgetting this produces a valid-looking but wrong sequence.</p>
+<p><strong>Genome builds must stay consistent.</strong> Using hg38 annotation directly on hg19 alignments can misassign coordinates and features; it does not make every read fall outside an exon. Every reference file, index and annotation must come from the same assembly and, ideally, the same release.</p>
+<p><strong>Strand matters.</strong> If you need a minus-strand feature in its biological 5′→3′ orientation, extract the reference interval and reverse-complement it, or use a strand-aware extractor. Reference-forward sequence is legitimate for tasks using that convention; not every minus-strand interval should be transformed.</p>
 <p><strong>Define how to handle reads that match multiple genes before counting.</strong> Genes can overlap or be nested. Without a rule for shared regions, features may be missed or reads counted twice.</p>
 <p><strong>Line endings are a hidden trap.</strong> Files saved on Windows end lines with <code>\r\n</code>; Unix tools expect <code>\n</code>. A missing newline at the end of the last line can also cause a simple loop to skip it. <code>dos2unix</code> and a quick <code>tail</code> check help.</p>
 <blockquote class="blockquote">
@@ -243,7 +272,7 @@ ul.task-list li input[type="checkbox"] {
 </ul>
 <p><strong>Forgetting a default.</strong></p>
 <ul>
-<li><code>cut</code> splits on tabs unless told otherwise; a CSV needs <code>-d,</code>.</li>
+<li><code>cut</code> splits on tabs by default. <code>-d,</code> works only for simple comma-delimited fields: it does not parse quoted commas or multiline CSV records. Use a CSV-aware parser such as <a href="https://docs.python.org/3/library/csv.html">Python csv</a> for general CSV files.</li>
 <li><code>mkdir</code> needs <code>-p</code> to create nested directories.</li>
 <li><code>rm</code> needs <code>-r</code> for directories.</li>
 <li><code>cat</code> on a multi-gigabyte FASTQ floods the terminal; <code>head</code> or <code>less -S</code> is safer.</li>
@@ -262,9 +291,9 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="common-mistakes-in-single-cell-analysis" class="level2">
 <h2 class="anchored" data-anchor-id="common-mistakes-in-single-cell-analysis">5. Common Mistakes in Single-Cell Analysis</h2>
-<p><strong>Treating cells as independent replicates in differential expression.</strong> When comparing conditions such as healthy and disease, each with several samples, a common approach is to pool all cells per condition and test at the cell level. Cells from the same sample are not independent, and thousands of cells make p-values artificially small, producing many false positives. <strong>Pseudobulk analysis is more reliable:</strong> aggregate counts per sample, then compare samples.</p>
-<p><strong>Over-interpreting UMAP.</strong> UMAP is a non-linear dimensionality reduction method; distances between points or clusters have no reliable quantitative meaning. Use it to visualize structure, not to judge how similar cell populations are.</p>
-<p><strong>Assuming batch correction is safe.</strong> Batch correction and data integration rely on assumptions, and over-correction can remove genuine biological signal. A benchmark of seven widely used methods found that many introduce measurable artifacts; only Harmony performed consistently well, and it was the only method the authors recommended for scRNA-seq batch correction.<a href="https://www.biorxiv.org/content/10.1101/2024.03.19.585562v1.full">Antonsson &amp; Melsted, 2024</a></p>
+<p><strong>Treating cells as independent replicates in differential expression.</strong> When comparing conditions such as healthy and disease, each with several samples, a common approach is to pool all cells per condition and test at the cell level. Cells from the same sample are not independent, and thousands of cells make p-values artificially small, producing many false positives. <strong>Pseudobulk analysis is more reliable:</strong> for a comparison within a cell type, aggregate counts per biological sample and cell type, preserve independent replicates, then fit an appropriate count model. Suitable mixed models are another option; pseudobulk is not the only valid design.</p>
+<p><strong>Over-interpreting UMAP.</strong> UMAP is a non-linear dimensionality reduction method; it aims to represent neighborhood structure but distorts distances and global geometry. Do not read cluster spacing as a calibrated biological distance; check the original representation and quantitative analyses.</p>
+<p><strong>Assuming batch correction is safe.</strong> Batch correction and data integration rely on assumptions, and over-correction can remove genuine biological signal. The <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12315870/">peer-reviewed Antonsson and Melsted study (2025)</a> tested eight methods and examined artifacts, including under artificial batch splits. The authors recommended Harmony within their evaluation. This is evidence from the tested settings, not a guarantee that Harmony is best or harmless in every dataset. Embedding integration also does not justify using altered expression counts for differential expression.</p>
 <blockquote class="blockquote">
 <p><strong>Good practice:</strong> Test differential expression at the sample level, treat UMAP as visualization only, and confirm that known biological differences survive batch correction.</p>
 </blockquote>
@@ -316,6 +345,7 @@ ul.task-list li input[type="checkbox"] {
 <p>None of these mistakes requires advanced knowledge to avoid. They require a moment of checking, which is cheaper than rerunning an analysis.</p>
 <hr>
 <p><em>The main content of this post is based on my reading of Tommy Tang’s article “<a href="https://divingintogeneticsandgenomics.com/post/stupid-mistakes-for-bioinformatics/">The Most Common Stupid Mistakes In Bioinformatics</a>” on his blog, <a href="https://divingintogeneticsandgenomics.com/">Chatomics</a>. Please read the original for his full list and additional resources.</em></p>
+<p><em>Technical review: December 17, 2026. Updated coordinate, sorting, CSV, pseudobulk and batch-correction explanations; no biological pipeline was run.</em></p>
 
 
 </section>

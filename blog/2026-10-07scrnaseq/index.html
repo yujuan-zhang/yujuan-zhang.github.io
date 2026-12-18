@@ -152,11 +152,40 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <a class="nav-link" href="../../talks_pubs.html"> 
 <span class="menu-text">Publications</span></a>
   </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="../../blog.html"> <i class="bi bi-lightning-charge-fill" role="img">
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-blog" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+      <i class="bi bi-bookmark-fill" role="img">
 </i> 
-<span class="menu-text">Blog</span></a>
+ <span class="menu-text">Blog</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-blog">    
+        <li>
+    <a class="dropdown-item" href="../../blog.html">
+ <span class="dropdown-text">All Blog Posts</span></a>
   </li>  
+        <li><hr class="dropdown-divider"></li>
+        <li>
+    <a class="dropdown-item" href="../../blog.html#topic=sequencing">
+ <span class="dropdown-text">Sequencing &amp; Multiomics</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../blog.html#topic=machine-learning">
+ <span class="dropdown-text">Machine Learning &amp; DL</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../blog.html#topic=statistics">
+ <span class="dropdown-text">Statistics &amp; Study Design</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../blog.html#topic=workflows">
+ <span class="dropdown-text">Workflows &amp; Reproducibility</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../blog.html#topic=notes">
+ <span class="dropdown-text">Research Notes</span></a>
+  </li>  
+    </ul>
+  </li>
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item compact">
@@ -238,7 +267,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <div class="reading-time">
-9 min read
+10 min read
 </div>
 <div class="lang-switch">
 <p><a href="../../blog/2026-10-07scrnaseq/index-chinese.html">Chinese</a></p>
@@ -369,10 +398,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="different-cell-calling-algorithms-or-different-input-counts">3. Different cell-calling algorithms, or different input counts?</h2>
 <p>I re-called cells in both matrices with <strong>the same QCatch code and parameters</strong>, using the OrdMag + EmptyDrops framework.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Excerpt of QCatch internals; m is a CountMatrix, cc is the cell-calling module.</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Imports, versions and matrix conversion are in analysis/; this is not a standalone script.</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>initial <span class="op">=</span> cc.initial_filtering_OrdMag(m, <span class="st">"10X_3p_v3"</span>, <span class="va">None</span>)</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> cc.find_nonambient_barcodes(m, initial, <span class="st">"10X_3p_v3"</span>, <span class="va">None</span>)</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>called <span class="op">=</span> {b.decode() <span class="cf">for</span> b <span class="kw">in</span> initial} <span class="op">|</span> <span class="bu">set</span>(res.eval_bcs[res.is_nonambient])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># The analysis/ directory is not included with this article.</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># This excerpt lacks the full setup and is not independently reproducible here.</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>initial <span class="op">=</span> cc.initial_filtering_OrdMag(m, <span class="st">"10X_3p_v3"</span>, <span class="va">None</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> cc.find_nonambient_barcodes(m, initial, <span class="st">"10X_3p_v3"</span>, <span class="va">None</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>called <span class="op">=</span> {b.decode() <span class="cf">for</span> b <span class="kw">in</span> initial} <span class="op">|</span> <span class="bu">set</span>(res.eval_bcs[res.is_nonambient])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>The Cell Ranger matrix still yields 1,221 cells and the Simpleaf matrix still yields 1,228, each identical barcode for barcode to the original results. Changing the random seed and the number of simulations did not remove the disagreement either.</p>
 <p><strong>The same implementation still disagrees, so the next place to look is the input matrices.</strong> The input differences, however, include both the counts and the range of background barcodes, so the disagreement cannot be attributed to a single factor.</p>
 <section id="three-barcodes-crossed-the-500-umi-threshold" class="level3">
@@ -464,6 +494,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ul>
 <li>AWS template: <a href="scrnaseq-comparison.yaml">scrnaseq-comparison.yaml</a>.</li>
 </ul>
+<p><em>Reproducibility review, December 17, 2026: this article directory contains the figures and CloudFormation template, but not the referenced downstream <code>analysis/</code> code, numeric result tables or input count matrices. The reported values are retained as the original analysis report; they were not independently reproduced in this review. The AWS template alone does not reproduce the downstream comparisons. Archive the scripts, cell IDs, result tables and pinned environments before describing this page as a complete reproducible analysis.</em></p>
 
 
 </section>

@@ -1,0 +1,67 @@
+{
+  "lengths": [
+    7,
+    13,
+    29,
+    61,
+    11
+  ],
+  "valid_tokens": 121,
+  "parameter_count": 187,
+  "checks": [
+    {
+      "strategy": "full",
+      "gradient_max_abs_error": 0.0,
+      "gradient_relative_l2": 0.0,
+      "gradient_cosine": 0.9999999999999999,
+      "parameter_max_abs_error": 0.0
+    },
+    {
+      "strategy": "sum_over_total",
+      "gradient_max_abs_error": 2.7755575615628914e-17,
+      "gradient_relative_l2": 1.50981654022123e-16,
+      "gradient_cosine": 1.0,
+      "parameter_max_abs_error": 5.551115123125783e-17
+    },
+    {
+      "strategy": "mean_of_means",
+      "gradient_max_abs_error": 0.10531025750430438,
+      "gradient_relative_l2": 0.3773174991976238,
+      "gradient_cosine": 0.9393811644672031,
+      "parameter_max_abs_error": 0.010531025750430467
+    }
+  ],
+  "length_sensitivity": [
+    {
+      "long_length": 7,
+      "relative_error": 1.5189677559335882e-16
+    },
+    {
+      "long_length": 15,
+      "relative_error": 0.25099106169775615
+    },
+    {
+      "long_length": 31,
+      "relative_error": 0.6566216120507994
+    },
+    {
+      "long_length": 63,
+      "relative_error": 1.128250449708885
+    },
+    {
+      "long_length": 127,
+      "relative_error": 1.2583902272392355
+    }
+  ],
+  "run_date": "2026-12-18",
+  "data_kind": "Synthetic amino-acid token sequences; actual PyTorch backward and SGD update; deterministic token classifier",
+  "versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.14.1",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.8",
+    "torch": "2.2.2",
+    "biopython": "1.86"
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "true_intercept": 1.0,
+  "true_slope": 1.5,
+  "true_sd": 0.45,
+  "repetitions": 80,
+  "n_per_repetition": 600,
+  "summary": [
+    {
+      "limit": 0.5,
+      "kind": "censored",
+      "censored_fraction": 0.6712291666666667,
+      "intercept": 1.008765632655345,
+      "slope": 1.5042186524851904,
+      "mean_curve_rmse": 0.05735768889792745
+    },
+    {
+      "limit": 0.5,
+      "kind": "clipped",
+      "censored_fraction": 0.6712291666666667,
+      "intercept": 0.30095253580923237,
+      "slope": 0.4173740192903866,
+      "mean_curve_rmse": 0.9422204631958573
+    },
+    {
+      "limit": 0.5,
+      "kind": "discard",
+      "censored_fraction": 0.6712291666666667,
+      "intercept": 0.3729065581762393,
+      "slope": 0.7853661293475745,
+      "mean_curve_rmse": 0.7538435058497215
+    },
+    {
+      "limit": 1.0,
+      "kind": "censored",
+      "censored_fraction": 0.5055625,
+      "intercept": 1.0079168597333665,
+      "slope": 1.5030784159267836,
+      "mean_curve_rmse": 0.043399595717542164
+    },
+    {
+      "limit": 1.0,
+      "kind": "clipped",
+      "censored_fraction": 0.5055625,
+      "intercept": 0.5937532303383712,
+      "slope": 0.7434847654129764,
+      "mean_curve_rmse": 0.5995802056409343
+    },
+    {
+      "limit": 1.0,
+      "kind": "discard",
+      "censored_fraction": 0.5055625,
+      "intercept": 0.6455509337171855,
+      "slope": 1.008831607653925,
+      "mean_curve_rmse": 0.45633578079750103
+    },
+    {
+      "limit": 1.5,
+      "kind": "censored",
+      "censored_fraction": 0.3386041666666667,
+      "intercept": 1.0059917117850494,
+      "slope": 1.499579724743495,
+      "mean_curve_rmse": 0.032432427736986305
+    },
+    {
+      "limit": 1.5,
+      "kind": "clipped",
+      "censored_fraction": 0.3386041666666667,
+      "intercept": 0.8034538836077811,
+      "slope": 1.0717268499768082,
+      "mean_curve_rmse": 0.3178350615338721
+    },
+    {
+      "limit": 1.5,
+      "kind": "discard",
+      "censored_fraction": 0.3386041666666667,
+      "intercept": 0.8051073893832402,
+      "slope": 1.1703364971641412,
+      "mean_curve_rmse": 0.27429356167611585
+    },
+    {
+      "limit": 2.0,
+      "kind": "censored",
+      "censored_fraction": 0.17885416666666668,
+      "intercept": 1.0037441670932292,
+      "slope": 1.4952053431132226,
+      "mean_curve_rmse": 0.026068171245484207
+    },
+    {
+      "limit": 2.0,
+      "kind": "clipped",
+      "censored_fraction": 0.17885416666666668,
+      "intercept": 0.9299847811396029,
+      "slope": 1.3215567220732145,
+      "mean_curve_rmse": 0.12630155395207837
+    },
+    {
+      "limit": 2.0,
+      "kind": "discard",
+      "censored_fraction": 0.17885416666666668,
+      "intercept": 0.9003194888704871,
+      "slope": 1.2889974155733408,
+      "mean_curve_rmse": 0.159133330013229
+    }
+  ],
+  "example_fits": {
+    "clipped": [
+      0.800289743127261,
+      1.0547664200673825,
+      -0.9857213039595247
+    ],
+    "discard": [
+      0.7993321686275189,
+      1.1489025362192964,
+      -0.9053625482541976
+    ],
+    "censored": [
+      0.9765723597865897,
+      1.4560197832628818,
+      -0.8190999375196962
+    ]
+  },
+  "run_date": "2026-12-18",
+  "data_kind": "Explicitly simulated IC50-like responses; fixed administrative censoring; fitted Gaussian linear likelihood",
+  "versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.14.1",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.8",
+    "torch": "2.2.2",
+    "biopython": "1.86"
+  }
+}

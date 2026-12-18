@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="dcterms.date" content="2026-12-03" />
+  <meta name="description" content="Twenty-four actual Tox21 classifier fits expose how missing-as-negative changes probability levels without forcing every ranking metric to worsen." />
+  <title>缺失标签填零后，有的指标还变好了，这就对了吗？</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>body{font-family:system-ui,-apple-system,sans-serif;color:#243447;line-height:1.8;max-width:930px;margin:52px auto;padding:0 26px}h1{font-size:2.5rem;line-height:1.2;max-width:800px}h2{margin-top:2.5rem;color:#15354d}a{color:#087f83}img{width:100%;height:auto}pre{overflow:auto;padding:20px;background:#f1f5f9;border-radius:10px;font-size:14px;line-height:1.55}table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{padding:10px 14px;border-bottom:1px solid #d9e2eb;text-align:left}th{background:#eaf2f5}p:has(em){color:#61758a;font-size:.9rem}nav#TOC{background:#f5f8fc;border-radius:12px;padding:16px 25px;margin:25px 0}nav#TOC ul{list-style:none;padding-left:0}nav#TOC li{margin:2px 0}nav#TOC a{text-decoration:none;font-size:.9rem}.date{color:#61758a}@media(max-width:650px){body{margin-top:85px}h1{font-size:2rem}table{font-size:.8rem}td,th{padding:7px}}</style><style>.blog-language{position:fixed;right:24px;top:20px;z-index:1000;border:1px solid #087f8c;border-radius:7px;background:white;padding:7px 16px;text-decoration:none;color:#087f8c;box-shadow:0 2px 8px #0001}</style><script>document.addEventListener('DOMContentLoaded',function(){var zh=location.pathname.endsWith('index-chinese.html');var a=document.createElement('a');a.className='blog-language';a.href=zh?'index.html':'index-chinese.html';a.textContent=zh?'English':'Chinese';a.setAttribute('aria-label',zh?'Read in English':'阅读中文版');document.body.appendChild(a);});</script>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">缺失标签填零后，有的指标还变好了，这就对了吗？</h1>
+<p class="date">2026-12-03</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#输入简单一点评估条件固定"
+id="toc-输入简单一点评估条件固定">输入简单一点，评估条件固定</a></li>
+<li><a href="#排序变好概率仍然可能变差"
+id="toc-排序变好概率仍然可能变差">排序变好，概率仍然可能变差</a></li>
+</ul>
+</nav>
+<p><em>2026 年 12 月 18 日重写并运行分析，保留原归档日期。</em></p>
+<p>多任务 assay
+表里的空白很麻烦。填成零，训练就方便了；但也相当于替实验写下一个原表没有提供的阴性结论。</p>
+<p>这次在真实 Tox21 数据上比较两种处理。有些 average precision
+填零后反而提高了。它没有把空白变成可信阴性，只说明排错不能指望所有指标都会配合着变差。</p>
+<h2 id="输入简单一点评估条件固定">输入简单一点，评估条件固定</h2>
+<p><a
+href="https://deepchem.readthedocs.io/en/latest/api_reference/moleculenet.html#tox21-datasets">DeepChem
+的 Tox21 发布表</a>有 7,831 行、十二个核受体或应激响应端点。排除本次
+RDKit 无法解析成有限描述符的八条 SMILES 后，保留 <strong>7,823
+个分子</strong>；端点记录中 <strong>17.06% 缺失</strong>。</p>
+<p>缺失只说明这份发布表没有提供可用二分类标签。不能仅凭空白，就断定实验从未做过；也可能是结果不确定、被过滤或其他原因。</p>
+<p>使用八个描述符：分子量、logP、TPSA、氢键供受体数、可旋转键数、环数及
+sp3 碳比例。按 canonical SMILES 分组随机划分，种子 17，训练 5,476
+个分子、测试 2,347
+个。相同规范化结构不跨边界，但这仍不是骨架留出或前瞻评估。</p>
+<p>Scaler 只在训练分子上拟合。每个端点训练两个相同特征、C=1
+的逻辑回归：一个只用已知标签，一个把缺失补零后使用全部训练行。<strong>两者只在同一批已知测试标签上比较</strong>，总共实际拟合二十四个模型。</p>
+<figure>
+<img src="figures/missing-label-audit.png"
+alt="真实标签矩阵，以及平均预测概率的改变。" />
+<figcaption
+aria-hidden="true">真实标签矩阵，以及平均预测概率的改变。</figcaption>
+</figure>
+<p><em>左图为前 200
+个成功解析分子，缺失、零、一使用离散颜色，不在类别间插值；右图显示十二个端点在各自已知测试标签上的结果。只标注部分名称避免拥挤，颜色对应训练缺失比例。</em></p>
+<p>十二个端点的平均预测概率全部下降。以 <strong>SR-MMP</strong> 为例，从
+<strong>0.1549 降到 0.1076</strong>，而已知测试标签中的阳性率为
+276/1,706，约 <strong>16.18%</strong>。</p>
+<h2 id="排序变好概率仍然可能变差">排序变好，概率仍然可能变差</h2>
+<figure>
+<img src="figures/missing-label-metrics.png"
+alt="两种标签处理下的逐任务指标。" />
+<figcaption aria-hidden="true">两种标签处理下的逐任务指标。</figcaption>
+</figure>
+<p><em>实际留出指标。线连接同一个任务的两种处理，不是学习曲线、显著性证据或独立生物学重复。</em></p>
+<p>SR-MMP 的 average precision 从 <strong>0.5081 升到
+0.5200</strong>，Brier 却从 <strong>0.10395 变差到
+0.11251</strong>。在已观察的结果里，排序稍好了一点，概率水平却偏得更明显。</p>
+<p>因此，不能因为排行榜上提高了一点，就认定补造标签是对的。错误的观测处理，也可能通过改变有限模型的偏好，让某个指标碰巧改善。</p>
+<p>真正训练多任务网络时，可以先选择有效测量，再计算损失：</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>observed <span class="op">=</span> torch.isfinite(target)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> observed.<span class="bu">any</span>()</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>loss <span class="op">=</span> F.binary_cross_entropy_with_logits(</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    logits[observed], target[observed]</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>这是实现片段，不是本次逻辑回归脚本。先在 NaN 标签上算
+loss，再乘零，仍可能留下 NaN。全空 batch
+需要明确处理；把全部有效条目一起平均，还会让测得多的任务权重更大，与每个任务等权不同。</p>
+<p>Mask
+也解决不了选择偏差。只在已知标签上评估，回答的是已测子集上的问题；如果实验优先测某类候选，这个子集可能不代表全部候选。<a
+href="https://doi.org/10.1039/C7SC02664A">MoleculeNet
+论文</a>提供基准背景，并不替这些简单描述符模型证明新化学系列上的可靠性。</p>
+<p>运行 <code>python examples/analyze.py</code> 可复算。<a
+href="examples/tox21.csv.gz">源快照</a>、<a
+href="examples/split.csv">划分</a>、<a
+href="examples/task-metrics.csv">任务指标</a>、<a
+href="examples/test-predictions.csv">逐分子预测</a>和<a
+href="examples/analysis-results.json">结果与版本</a>均已保存。保留缺失，首先是保留实验事实，不是保证每个分数都上涨。</p>
+</body>
+</html>

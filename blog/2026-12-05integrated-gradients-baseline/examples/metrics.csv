@@ -1,0 +1,4 @@
+label,value
+endpoint_gradient,0.0004539580773590766
+integrated_attribution,0.4999546021331888
+output_difference,0.4999546021312976

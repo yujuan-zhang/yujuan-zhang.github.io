@@ -1,0 +1,11 @@
+{
+  "url": "https://rest.uniprot.org/uniprotkb/search?query=%28gene%3AHBB%29%20AND%20%28reviewed%3Atrue%29&format=fasta&size=120",
+  "note": "First page only; 120 reviewed HBB-query records. UniProt CC BY 4.0. Exact downloaded FASTA bundled.",
+  "download_date": "2026-12-18",
+  "inputs": [
+    {
+      "file": "hbb.fasta",
+      "sha256": "419e7e0ceae33eac7726c3fb0c7df5075d039adf9a415c5e8cdf318805e2b3f1"
+    }
+  ]
+}

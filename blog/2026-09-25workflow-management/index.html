@@ -107,11 +107,40 @@ ul.task-list li input[type="checkbox"] {
     <a class="nav-link" href="../../talks_pubs.html"> 
 <span class="menu-text">Publications</span></a>
   </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="../../blog.html"> <i class="bi bi-lightning-charge-fill" role="img">
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-blog" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+      <i class="bi bi-bookmark-fill" role="img">
 </i> 
-<span class="menu-text">Blog</span></a>
+ <span class="menu-text">Blog</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-blog">    
+        <li>
+    <a class="dropdown-item" href="../../blog.html">
+ <span class="dropdown-text">All Blog Posts</span></a>
   </li>  
+        <li><hr class="dropdown-divider"></li>
+        <li>
+    <a class="dropdown-item" href="../../blog.html#topic=sequencing">
+ <span class="dropdown-text">Sequencing &amp; Multiomics</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../blog.html#topic=machine-learning">
+ <span class="dropdown-text">Machine Learning &amp; DL</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../blog.html#topic=statistics">
+ <span class="dropdown-text">Statistics &amp; Study Design</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../blog.html#topic=workflows">
+ <span class="dropdown-text">Workflows &amp; Reproducibility</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../blog.html#topic=notes">
+ <span class="dropdown-text">Research Notes</span></a>
+  </li>  
+    </ul>
+  </li>
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item compact">
@@ -202,7 +231,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="logo-row">
 <p><img src="nextflow-logo.png" class="img-fluid"> <img src="snakemake-logo.png" class="img-fluid"></p>
 </div>
-<p>By contrast, the model-training stage of deep learning is usually more cohesive. Frameworks such as <code>PyTorch</code> and <code>TensorFlow</code> provide a relatively unified programming environment: data loading, the forward pass, loss computation, backpropagation, and optimizer updates can all happen in the same codebase. There is no need to write an intermediate file and invoke a separate external program at every step. One reason is that <code>PyTorch</code> and <code>TensorFlow</code> are developed and maintained by large companies such as Meta and Google.</p>
+<p>By contrast, the model-training stage of deep learning is usually more cohesive. Frameworks such as <code>PyTorch</code> and <code>TensorFlow</code> provide a relatively unified programming environment: data loading, the forward pass, loss computation, backpropagation, and optimizer updates can all happen in the same codebase. There is no need to write an intermediate file and invoke a separate external program at every step. <code>PyTorch</code> originated at Meta and <code>TensorFlow</code> at Google, but company origins alone do not explain their APIs. PyTorch is now supported through the Linux Foundation-hosted <a href="https://pytorch.org/foundation/">PyTorch Foundation</a> and an open-source community; both frameworks have contributors beyond their originating companies.</p>
 <p><strong>End-to-end programmability</strong>: Data loading (<code>DataLoader</code>), the model’s forward pass (<code>Forward</code>), loss computation (<code>Loss</code>), backpropagation (<code>Backward</code>), and optimizer updates (<code>Optimizer</code>) can flow through a single Python script or framework object, without repeatedly writing intermediate files and calling standalone external binaries.</p>
 <p><strong>A more cohesive model-training workflow</strong>: Bioinformatics pipelines can branch into hundreds or thousands of tool combinations depending on the sequencing platform, reference genome version, and analytical goal (RNA-seq versus ChIP-seq). Deep-learning code, meanwhile, is highly modular: changing a model architecture or loss function may take only a few lines of Python, without requiring Nextflow to orchestrate separate applications.</p>
 <section id="what-does-standardization-look-like-in-deep-learning" class="level3">
@@ -220,7 +249,7 @@ ul.task-list li input[type="checkbox"] {
 </ul>
 <p><strong>Easy reuse and reproducibility</strong> <em>(a research-side analogue to nf-core)</em></p>
 <ul>
-<li><strong>Hugging Face <a href="https://huggingface.co/docs/transformers">Transformers</a> / <a href="https://github.com/huggingface/pytorch-image-models">Timm</a></strong>: In areas such as computer vision and natural language processing, these libraries serve as collections of standard building blocks. Instead of writing every training loop and low-level operation from scratch, you can use packaged models and datasets to assemble a complete workflow.</li>
+<li><strong>Hugging Face <a href="https://huggingface.co/docs/transformers">Transformers</a> / <a href="https://github.com/huggingface/pytorch-image-models">Timm</a></strong>: In areas such as computer vision and natural language processing, these libraries provide model implementations and related utilities. They do not by themselves supply a validated dataset or a complete scientific workflow; dataset preparation, evaluation design and experiment tracking remain separate responsibilities.</li>
 </ul>
 </section>
 </section>
