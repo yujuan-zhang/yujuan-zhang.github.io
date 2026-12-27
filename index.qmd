@@ -9,6 +9,9 @@ about:
     - text: GitHub
       icon: github
       href: https://github.com/yujuan-zhang
+    - text: LinkedIn
+      icon: linkedin
+      href: https://www.linkedin.com/in/yujuan-zhang-0a86b757/
     - text: GScholar
       icon: mortarboard-fill
       href: https://scholar.google.com/citations?user=CdA1HhMAAAAJ&hl=en
@@ -29,7 +32,7 @@ Hi! I am Yujuan Zhang 👩‍🔬, a bioinformatician and BioAI scientist, with 
 
 **Ph.D. in Bioinformatics** | [Chinese Academy of Science](https://www.cas.cn/) | Sep. 2004 - Jun. 2010
 
-**B.S. in Life Science** | [Shaanxi Normal University](https://www.nwsuaf.edu.cn) | Sep. 2000 - Jul. 2004
+**B.S. in Life Science** | [Shaanxi Normal University](https://en.wikipedia.org/wiki/Shaanxi_Normal_University) | Sep. 2000 - Jul. 2004
 
 ## Experience (Bioinformatics & Computational Biology)
 
