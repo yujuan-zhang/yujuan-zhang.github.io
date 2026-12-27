@@ -27,7 +27,7 @@ about:
 
 ## Biography
 
-Hi! I am Yujuan Zhang 👩‍🔬, a bioinformatician and BioAI scientist, with 15+ years of research experience in this field.
+Hi! I am Yujuan Zhang 👩‍🔬, a bioinformatician and BioAI scientist, with 10+ years of research experience in this field.
 
 ## Selected Projects
 
@@ -35,19 +35,19 @@ Hi! I am Yujuan Zhang 👩‍🔬, a bioinformatician and BioAI scientist, with 
 
 **[EUP](https://eup.stoichioomics.com)** | Online predictor of protein ubiquitination sites across species, based on the ESM2 protein language model. Published in *PLOS Computational Biology*.
 
-**[TCM-PharmLink](https://pharmlink.truetcm.com)** | Research database linking medicinal herbs, compounds, targets and diseases, with network visualization and enrichment analysis.
+**[TCM-PharmLink](https://pharmlink.truetcm.com)** | Research database linking medicinal herbs, compounds, targets and diseases, with network visualization and enrichment analysis. Developed at Chongqing Normal University under my supervision.
 
 [See all projects](projects.qmd)
 
 ## Education
 
-**Ph.D. in Bioinformatics** | [Chinese Academy of Sciences](https://www.cas.cn/) | Sep. 2004 - Jun. 2010
+**Ph.D. in Bioinformatics** | [Chinese Academy of Sciences](https://www.cas.cn/) | Sep. 2004 - Jul. 2010
 
 **B.S. in Life Science** | [Shaanxi Normal University](https://en.wikipedia.org/wiki/Shaanxi_Normal_University) | Sep. 2000 - Jul. 2004
 
 ## Experience (Bioinformatics & Computational Biology)
 
-**Professor** | [Chongqing Normal University](https://www.cqnu.edu.cn) | Dec 2017 - Dec 2025
+**Professor** | [Chongqing Normal University](https://www.cqnu.edu.cn) | Dec 2017 - Jan 2026
 
 **Associate Professor** | [Chongqing Normal University](https://www.cqnu.edu.cn) | Dec 2012 - Nov 2017
 

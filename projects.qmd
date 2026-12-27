@@ -3,6 +3,16 @@ title: "Projects"
 subtitle: "BioAI + Biosynthesis + Kaggle"
 ---
 
+## Platforms and Databases
+
+**LUADtx: Personalized Therapy Prioritization for Lung Adenocarcinoma** | [Open platform](https://luadtx.stoichioomics.com)
+
+End-to-end precision oncology platform covering somatic variant analysis, tumor expression, HLA typing, targeted-therapy evidence, pathway interpretation, and neoantigen prioritization. Raw reads are processed with Nextflow/nf-core on local HPC; downstream analysis and reporting run on AWS with FastAPI, Streamlit, and Docker.
+
+**TCM-PharmLink: Herb, Compound, Target and Disease Database** | [Open database](https://pharmlink.truetcm.com)
+
+Research database linking medicinal herbs, compounds, targets, and diseases, with search, network visualization, 3D molecule viewing, and GO/pathway enrichment analysis. Developed at Chongqing Normal University under my supervision.
+
 ## BioAI
 
 **Interpretable Protein LLMs for Ubiquitination Prediction**
