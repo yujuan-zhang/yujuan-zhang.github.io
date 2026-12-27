@@ -2420,5 +2420,26 @@
     "title": "Small Mistakes, Big Consequences: Notes on Common Errors in Bioinformatics",
     "section": "A Short Checklist",
     "text": "A Short Checklist\n\n\n\n\n\n\n\nBefore you…\nCheck\n\n\n\n\nConvert coordinates\n0-based or 1-based? Half-open or closed?\n\n\nCombine files\nSame genome build and annotation release? Same chromosome naming (chr1 vs 1)?\n\n\nExtract sequences\nWhich strand?\n\n\nRun rm, &gt; or mv\nCorrect directory? Pattern confirmed with ls?\n\n\nPass code to awk, grep or find\nQuoted?\n\n\nCompare conditions\nAnalysed at the sample level (pseudobulk)?\n\n\nShare results\nInputs, versions and parameters documented?\n\n\n\nNone of these mistakes requires advanced knowledge to avoid. They require a moment of checking, which is cheaper than rerunning an analysis.\n\nThe main content of this post is based on my reading of Tommy Tang’s article “The Most Common Stupid Mistakes In Bioinformatics” on his blog, Chatomics. Please read the original for his full list and additional resources.\nTechnical review: December 17, 2026. Updated coordinate, sorting, CSV, pseudobulk and batch-correction explanations; no biological pipeline was run."
+  },
+  {
+    "objectID": "videos.html",
+    "href": "videos.html",
+    "title": "Videos",
+    "section": "",
+    "text": "A five-part course on making bioinformatics analyses reproducible.\n1. Why Reproducibility Matters | YouTube | Bilibili\n2. Checksums, Genome Versions & Tidy Data | YouTube | Bilibili\n3. Conda, Docker, Singularity & CUDA | YouTube | Bilibili\n4. Nextflow, nf-core, Git & Random Seeds | YouTube | Bilibili\n5. README, File Naming, Paths & Reruns | YouTube"
+  },
+  {
+    "objectID": "videos.html#reproducible-analysis",
+    "href": "videos.html#reproducible-analysis",
+    "title": "Videos",
+    "section": "",
+    "text": "A five-part course on making bioinformatics analyses reproducible.\n1. Why Reproducibility Matters | YouTube | Bilibili\n2. Checksums, Genome Versions & Tidy Data | YouTube | Bilibili\n3. Conda, Docker, Singularity & CUDA | YouTube | Bilibili\n4. Nextflow, nf-core, Git & Random Seeds | YouTube | Bilibili\n5. README, File Naming, Paths & Reruns | YouTube"
+  },
+  {
+    "objectID": "videos.html#animation",
+    "href": "videos.html#animation",
+    "title": "Videos",
+    "section": "Animation",
+    "text": "Animation\nFrom Aspirin to Cancer Vaccines: How Therapies Evolved (in Chinese) | YouTube"
   }
 ]
