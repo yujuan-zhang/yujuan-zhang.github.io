@@ -56,6 +56,12 @@ website:
       - icon: mortarboard-fill
         href: https://scholar.google.com/citations?user=CdA1HhMAAAAJ&hl=en
         aria-label: Google Scholar
+      - icon: youtube
+        href: https://www.youtube.com/channel/UCKUUp83PbcUFrJdxpp4YjRw
+        aria-label: YouTube
+      - icon: tv
+        href: https://space.bilibili.com/529510397/
+        aria-label: Bilibili
       - icon: envelope
         href: mailto:yujuan.zhang418@gmail.com
 

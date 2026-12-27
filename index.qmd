@@ -12,6 +12,12 @@ about:
     - text: GScholar
       icon: mortarboard-fill
       href: https://scholar.google.com/citations?user=CdA1HhMAAAAJ&hl=en
+    - text: YouTube
+      icon: youtube
+      href: https://www.youtube.com/channel/UCKUUp83PbcUFrJdxpp4YjRw
+    - text: Bilibili
+      icon: tv
+      href: https://space.bilibili.com/529510397/
     - text: Cancer Genomics
       href: https://luadtx.stoichioomics.com
     - text: Single-cell Annotation
