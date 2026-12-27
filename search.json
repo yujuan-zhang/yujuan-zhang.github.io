@@ -270,28 +270,28 @@
     "href": "index.html",
     "title": "Yujuan Zhang, PhD",
     "section": "",
-    "text": "Hi! I am Yujuan Zhang 👩‍🔬, a bioinformatician and BioAI scientist, with 15+ years of research experience in this field."
+    "text": "Hi! I am Yujuan Zhang 👩‍🔬, a bioinformatician and BioAI scientist, with 10+ years of research experience in this field."
   },
   {
     "objectID": "index.html#biography",
     "href": "index.html#biography",
     "title": "Yujuan Zhang, PhD",
     "section": "",
-    "text": "Hi! I am Yujuan Zhang 👩‍🔬, a bioinformatician and BioAI scientist, with 15+ years of research experience in this field."
+    "text": "Hi! I am Yujuan Zhang 👩‍🔬, a bioinformatician and BioAI scientist, with 10+ years of research experience in this field."
   },
   {
     "objectID": "index.html#education",
     "href": "index.html#education",
     "title": "Yujuan Zhang, PhD",
     "section": "Education",
-    "text": "Education\nPh.D. in Bioinformatics | Chinese Academy of Science | Sep. 2004 - Jun. 2010\nB.S. in Life Science | Shaanxi Normal University | Sep. 2000 - Jul. 2004"
+    "text": "Education\nPh.D. in Bioinformatics | Chinese Academy of Sciences | Sep. 2004 - Jul. 2010\nB.S. in Life Science | Shaanxi Normal University | Sep. 2000 - Jul. 2004"
   },
   {
     "objectID": "index.html#experience-bioinformatics-computational-biology",
     "href": "index.html#experience-bioinformatics-computational-biology",
     "title": "Yujuan Zhang, PhD",
     "section": "Experience (Bioinformatics & Computational Biology)",
-    "text": "Experience (Bioinformatics & Computational Biology)\nProfessor | Chongqing Normal University | Dec 2017 - Dec 2025\nAssociate Professor | Chongqing Normal University | Dec 2012 - Nov 2017\nAssistant Professor | Chongqing Normal University | July 2010 - Nov 2012"
+    "text": "Experience (Bioinformatics & Computational Biology)\nProfessor | Chongqing Normal University | Dec 2017 - Jan 2026\nAssociate Professor | Chongqing Normal University | Dec 2012 - Nov 2017\nAssistant Professor | Chongqing Normal University | July 2010 - Nov 2012"
   },
   {
     "objectID": "index.html#research",
@@ -306,6 +306,13 @@
     "title": "Yujuan Zhang, PhD",
     "section": "Teaching",
     "text": "Teaching\nBachelor: Bioinformatics: From Zero to Hero, English for Biology, Bioinformatics\nMaster: Advanced Bioinformatics, R Language: Statistical computing and graphics, Comparative Genomics, Proteomics and Genomics\nDoctor: Frontiers of Life Science Research"
+  },
+  {
+    "objectID": "index.html#selected-projects",
+    "href": "index.html#selected-projects",
+    "title": "Yujuan Zhang, PhD",
+    "section": "Selected Projects",
+    "text": "Selected Projects\nLUADtx | Precision oncology platform for lung adenocarcinoma, from sequencing reads to targeted-therapy evidence and neoantigen peptide prioritization. Built with Nextflow, FastAPI, Docker and AWS.\nEUP | Online predictor of protein ubiquitination sites across species, based on the ESM2 protein language model. Published in PLOS Computational Biology.\nTCM-PharmLink | Research database linking medicinal herbs, compounds, targets and diseases, with network visualization and enrichment analysis. Developed at Chongqing Normal University under my supervision.\nSee all projects"
   },
   {
     "objectID": "blog/2026-12-16censored-assay-regression/index.html",
@@ -2160,14 +2167,14 @@
     "href": "projects.html",
     "title": "Projects",
     "section": "",
-    "text": "Interpretable Protein LLMs for Ubiquitination Prediction Built an ESM2-centered pipeline linking representation extraction, dimensionality reduction, and prediction. Developed interpretable models using embedding-based interpretation and attention-based analysis; contributed to code, data processing, and manuscripts.\n\nGraph AI for Predicting Drug-Disease Links (Drug Repositioning) Built a multi-view heterogeneous GNN to integrate noisy similarity networks and meta-paths for drug-disease association prediction. Improved robustness via contrastive learning; led implementation, benchmarking, and manuscript preparation.\n\nMulti-Omics for Cancer Biomarker Discovery Performed integrative analysis of WGS, RNA-seq, antibody-based protein profiling, and clinical metadata to support biomarker discovery and cross-cohort assessment. Contributed across data preprocessing, QC, statistical analysis, and result interpretation.\n\nIntegrative Multi-Omics in the Non-model Malaria Vector (Anopheles sinensis) Generated a de novo genome assembly and analyzed gene families associated with hematophagy and disease transmission. Integrated transcriptome, microRNA, metagenome, and resequencing data from pyrethroid-susceptible/resistant populations to infer resistance mechanisms (variants, selection, regulation, temporal expression); contributed end-to-end."
+    "text": "LUADtx: Personalized Therapy Prioritization for Lung Adenocarcinoma | Open platform\nEnd-to-end precision oncology platform covering somatic variant analysis, tumor expression, HLA typing, targeted-therapy evidence, pathway interpretation, and neoantigen prioritization. Raw reads are processed with Nextflow/nf-core on local HPC; downstream analysis and reporting run on AWS with FastAPI, Streamlit, and Docker.\nTCM-PharmLink: Herb, Compound, Target and Disease Database | Open database\nResearch database linking medicinal herbs, compounds, targets, and diseases, with search, network visualization, 3D molecule viewing, and GO/pathway enrichment analysis. Developed at Chongqing Normal University under my supervision."
   },
   {
     "objectID": "projects.html#bioai",
     "href": "projects.html#bioai",
     "title": "Projects",
-    "section": "",
-    "text": "Interpretable Protein LLMs for Ubiquitination Prediction Built an ESM2-centered pipeline linking representation extraction, dimensionality reduction, and prediction. Developed interpretable models using embedding-based interpretation and attention-based analysis; contributed to code, data processing, and manuscripts.\n\nGraph AI for Predicting Drug-Disease Links (Drug Repositioning) Built a multi-view heterogeneous GNN to integrate noisy similarity networks and meta-paths for drug-disease association prediction. Improved robustness via contrastive learning; led implementation, benchmarking, and manuscript preparation.\n\nMulti-Omics for Cancer Biomarker Discovery Performed integrative analysis of WGS, RNA-seq, antibody-based protein profiling, and clinical metadata to support biomarker discovery and cross-cohort assessment. Contributed across data preprocessing, QC, statistical analysis, and result interpretation.\n\nIntegrative Multi-Omics in the Non-model Malaria Vector (Anopheles sinensis) Generated a de novo genome assembly and analyzed gene families associated with hematophagy and disease transmission. Integrated transcriptome, microRNA, metagenome, and resequencing data from pyrethroid-susceptible/resistant populations to infer resistance mechanisms (variants, selection, regulation, temporal expression); contributed end-to-end."
+    "section": "BioAI",
+    "text": "BioAI\nInterpretable Protein LLMs for Ubiquitination Prediction Built an ESM2-centered pipeline linking representation extraction, dimensionality reduction, and prediction. Developed interpretable models using embedding-based interpretation and attention-based analysis; contributed to code, data processing, and manuscripts.\n\nGraph AI for Predicting Drug-Disease Links (Drug Repositioning) Built a multi-view heterogeneous GNN to integrate noisy similarity networks and meta-paths for drug-disease association prediction. Improved robustness via contrastive learning; led implementation, benchmarking, and manuscript preparation.\n\nMulti-Omics for Cancer Biomarker Discovery Performed integrative analysis of WGS, RNA-seq, antibody-based protein profiling, and clinical metadata to support biomarker discovery and cross-cohort assessment. Contributed across data preprocessing, QC, statistical analysis, and result interpretation.\n\nIntegrative Multi-Omics in the Non-model Malaria Vector (Anopheles sinensis) Generated a de novo genome assembly and analyzed gene families associated with hematophagy and disease transmission. Integrated transcriptome, microRNA, metagenome, and resequencing data from pyrethroid-susceptible/resistant populations to infer resistance mechanisms (variants, selection, regulation, temporal expression); contributed end-to-end."
   },
   {
     "objectID": "projects.html#biosynthesis-bioai",
@@ -2182,6 +2189,13 @@
     "title": "Projects",
     "section": "Kaggle Competitions",
     "text": "Kaggle Competitions\nMy Kaggle Profile: https://www.kaggle.com/yujuanzhangai\n\nDiabetes Prediction Challenge - Playground Series - Season 5, Episode 12 (Playground · 4206 Teams)\nCAFA 6 Protein Function Prediction - Predict the biological function of a protein (Research · 2190 Teams)\nStanford RNA 3D Folding - Solve RNA structure prediction, one of biology’s remaining grand challenges (Featured · Code Competition · 1516 Teams)\nBinary Prediction of Poisonous Mushrooms - Playground Series - Season 4, Episode 8 (Playground · 2422 Teams)\nISIC 2024 - Skin Cancer Detection with 3D-TBP - Identify cancers among skin lesions cropped from 3D total body photographs (Research · Code Competition · 2739 Teams)\nNeurIPS 2024 - Predict New Medicines with BELKA - Predict small molecule-protein interactions for drug discovery (Research · Code Competition)"
+  },
+  {
+    "objectID": "projects.html#platforms-and-databases",
+    "href": "projects.html#platforms-and-databases",
+    "title": "Projects",
+    "section": "",
+    "text": "LUADtx: Personalized Therapy Prioritization for Lung Adenocarcinoma | Open platform\nEnd-to-end precision oncology platform covering somatic variant analysis, tumor expression, HLA typing, targeted-therapy evidence, pathway interpretation, and neoantigen prioritization. Raw reads are processed with Nextflow/nf-core on local HPC; downstream analysis and reporting run on AWS with FastAPI, Streamlit, and Docker.\nTCM-PharmLink: Herb, Compound, Target and Disease Database | Open database\nResearch database linking medicinal herbs, compounds, targets, and diseases, with search, network visualization, 3D molecule viewing, and GO/pathway enrichment analysis. Developed at Chongqing Normal University under my supervision."
   },
   {
     "objectID": "blog/2026-10-07scrnaseq/index.html",
