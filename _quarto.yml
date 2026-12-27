@@ -50,6 +50,25 @@ website:
             href: blog.qmd#topic=workflows
           - text: Research Notes
             href: blog.qmd#topic=notes
+      - text: Videos
+        icon: play-circle-fill
+        menu:
+          - text: "1. Why Reproducibility Matters"
+            href: https://youtu.be/3w4SpP1R9Yg
+          - text: "2. Checksums, Genome Versions & Tidy Data"
+            href: https://youtu.be/MymOeIv978M
+          - text: "3. Conda, Docker, Singularity & CUDA"
+            href: https://youtu.be/CcKN2Idqwxs
+          - text: "4. Nextflow, nf-core, Git & Random Seeds"
+            href: https://youtu.be/GgTwzRLMQ6o
+          - text: "5. README, File Naming, Paths & Reruns"
+            href: https://youtu.be/IlRaKDdxpsY
+          - text: "---"
+          - text: "How Therapies Evolved (in Chinese)"
+            href: https://youtu.be/8Oshv1oHoUk
+          - text: "---"
+          - text: All Videos
+            href: videos.qmd
     right:
       - icon: github
         href: https://github.com/yujuan-zhang

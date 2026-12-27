@@ -1,0 +1,21 @@
+---
+title: "Videos"
+---
+
+## Reproducible Analysis
+
+A five-part course on making bioinformatics analyses reproducible.
+
+**1. Why Reproducibility Matters** | [YouTube](https://youtu.be/3w4SpP1R9Yg) | [Bilibili](https://www.bilibili.com/video/BV1dV2pzREip/)
+
+**2. Checksums, Genome Versions & Tidy Data** | [YouTube](https://youtu.be/MymOeIv978M) | [Bilibili](https://www.bilibili.com/video/BV1vV2pzREbN/)
+
+**3. Conda, Docker, Singularity & CUDA** | [YouTube](https://youtu.be/CcKN2Idqwxs) | [Bilibili](https://www.bilibili.com/video/BV1qG2pzxEuB/)
+
+**4. Nextflow, nf-core, Git & Random Seeds** | [YouTube](https://youtu.be/GgTwzRLMQ6o) | [Bilibili](https://www.bilibili.com/video/BV1vG2pzxE9L/)
+
+**5. README, File Naming, Paths & Reruns** | [YouTube](https://youtu.be/IlRaKDdxpsY)
+
+## Animation
+
+**From Aspirin to Cancer Vaccines: How Therapies Evolved** (in Chinese) | [YouTube](https://youtu.be/8Oshv1oHoUk)
