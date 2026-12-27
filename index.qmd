@@ -1,6 +1,7 @@
 ---
 title: "Yujuan Zhang, PhD"
 page-layout: full
+css: home.css
 image: images/yujuan.png
 about:
   template: trestles
@@ -28,9 +29,19 @@ about:
 
 Hi! I am Yujuan Zhang 👩‍🔬, a bioinformatician and BioAI scientist, with 15+ years of research experience in this field.
 
+## Selected Projects
+
+**[LUADtx](https://luadtx.stoichioomics.com)** | Precision oncology platform for lung adenocarcinoma, from sequencing reads to targeted-therapy evidence and neoantigen peptide prioritization. Built with Nextflow, FastAPI, Docker and AWS.
+
+**[EUP](https://eup.stoichioomics.com)** | Online predictor of protein ubiquitination sites across species, based on the ESM2 protein language model. Published in *PLOS Computational Biology*.
+
+**[TCM-PharmLink](https://pharmlink.truetcm.com)** | Research database linking medicinal herbs, compounds, targets and diseases, with network visualization and enrichment analysis.
+
+[See all projects](projects.qmd)
+
 ## Education
 
-**Ph.D. in Bioinformatics** | [Chinese Academy of Science](https://www.cas.cn/) | Sep. 2004 - Jun. 2010
+**Ph.D. in Bioinformatics** | [Chinese Academy of Sciences](https://www.cas.cn/) | Sep. 2004 - Jun. 2010
 
 **B.S. in Life Science** | [Shaanxi Normal University](https://en.wikipedia.org/wiki/Shaanxi_Normal_University) | Sep. 2000 - Jul. 2004
 
