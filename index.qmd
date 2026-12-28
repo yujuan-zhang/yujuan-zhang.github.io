@@ -16,10 +16,6 @@ about:
     - text: GScholar
       icon: mortarboard-fill
       href: https://scholar.google.com/citations?user=CdA1HhMAAAAJ&hl=en
-    - text: Cancer Genomics
-      href: https://luadtx.stoichioomics.com
-    - text: Single-cell Annotation
-      href: https://singlecell-ai.streamlit.app/
     - text: Email
       icon: envelope
       href: mailto:yujuan.zhang418@gmail.com
